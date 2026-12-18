@@ -1,0 +1,1002 @@
+{
+  "schema_version": "1.0",
+  "project_id": 33,
+  "as_of": "2026-12-17",
+  "authorization": "PLANNING_ONLY_IMPLEMENTATION_HOLD",
+  "owner_decisions_pending": [
+    "D01",
+    "D02",
+    "D03",
+    "D04",
+    "D05",
+    "D06",
+    "D07",
+    "D08",
+    "D09"
+  ],
+  "packages": [
+    {
+      "id": "P00",
+      "milestone": "M0",
+      "task": "RUST-1",
+      "depends": [],
+      "title": "Freeze planning snapshot",
+      "scope": "Define scope, owner, objectives, prohibitions, HOLD status, source index and task map.",
+      "deliverable": "Charter + decision log",
+      "acceptance": "Every objective has measurable criteria; no code changes.",
+      "phase": "planning",
+      "status": "drafted",
+      "authorization": "planning_only",
+      "sessionBudget": "one specification checkpoint"
+    },
+    {
+      "id": "P01",
+      "milestone": "M0",
+      "task": "RUST-2",
+      "depends": [
+        "P00"
+      ],
+      "title": "Source audit & provenance",
+      "scope": "Record source hashes, distinguish public facts, hypotheses and rights, reconstruct metrics without copying code.",
+      "deliverable": "Source dossier + claim register",
+      "acceptance": "Reproducible references; GOPS unverified; license not OSS.",
+      "phase": "planning",
+      "status": "not_started",
+      "authorization": "planning_only",
+      "sessionBudget": "one specification checkpoint"
+    },
+    {
+      "id": "P02",
+      "milestone": "M0",
+      "task": "RUST-3",
+      "depends": [
+        "P00"
+      ],
+      "title": "Competitive inventory",
+      "scope": "Evaluate BitNet, T-MAC, llama.cpp, oneDNN, Quintrit, Candle, tract, mistral.rs and BitNet-rs at pinned commits: API, ISA, features, maturity, limitations and activity.",
+      "deliverable": "Comparison matrix",
+      "acceptance": "Each candidate has a pin, license, supported ISA, evidence and gaps; unknowns explicit.",
+      "phase": "planning",
+      "status": "not_started",
+      "authorization": "planning_only",
+      "sessionBudget": "one specification checkpoint"
+    },
+    {
+      "id": "P03",
+      "milestone": "M0",
+      "task": "RUST-4",
+      "depends": [
+        "P01",
+        "P02"
+      ],
+      "title": "IP & supply-chain admission",
+      "scope": "Review SPDX, NOTICE, transitive dependencies, model licenses and provenance; identify patent/commercialization questions for legal review.",
+      "deliverable": "IP register + dependency allowlist",
+      "acceptance": "No proprietary source reuse; unverified materials excluded.",
+      "phase": "planning",
+      "status": "not_started",
+      "authorization": "planning_only",
+      "sessionBudget": "one specification checkpoint"
+    },
+    {
+      "id": "P04",
+      "milestone": "M0",
+      "task": "RUST-12",
+      "depends": [
+        "P00"
+      ],
+      "title": "Product boundary specification",
+      "scope": "Specify consumers, library, non-goals, inputs/outputs, ownership, dependency boundaries, errors and lifecycle.",
+      "deliverable": "PRD + system context + boundary matrix",
+      "acceptance": "Every component has responsibility, contract and forbidden dependencies.",
+      "phase": "planning",
+      "status": "not_started",
+      "authorization": "planning_only",
+      "sessionBudget": "one specification checkpoint"
+    },
+    {
+      "id": "P05",
+      "milestone": "M0",
+      "task": "RUST-13",
+      "depends": [
+        "P04"
+      ],
+      "title": "Architecture governance crosswalk",
+      "scope": "Map Canon001/004/006/019, PAQ-12, Gating and Inspecting; define native checks and future profile fixtures.",
+      "deliverable": "Canon crosswalk + proposal",
+      "acceptance": "No new IDs or PASS claims; paired PAQ prerequisite explicit.",
+      "phase": "planning",
+      "status": "not_started",
+      "authorization": "planning_only",
+      "sessionBudget": "one specification checkpoint"
+    },
+    {
+      "id": "P06",
+      "milestone": "M0",
+      "task": "RUST-14",
+      "depends": [
+        "P04",
+        "P05"
+      ],
+      "title": "Rust design conventions",
+      "scope": "Define role-first modules, dependency DAG, visibility, traits, errors, unsafe policy, tooling and single-crate versus workspace ADR.",
+      "deliverable": "Architecture spec + ADRs",
+      "acceptance": "No Ports and Adapters or /src/Domain/; no scaffold; proposed until canon approved.",
+      "phase": "planning",
+      "status": "not_started",
+      "authorization": "planning_only",
+      "sessionBudget": "one specification checkpoint"
+    },
+    {
+      "id": "P07",
+      "milestone": "M0",
+      "task": "RUST-4",
+      "depends": [
+        "P02",
+        "P03",
+        "P04",
+        "P06"
+      ],
+      "title": "Preliminary build/reuse decision",
+      "scope": "Shortlist adopt, extend, build or stop; weight criteria; defer decision until comparisons.",
+      "deliverable": "ADR-001 provisional",
+      "acceptance": "No product scope freeze or code; IP and correctness hard gates.",
+      "phase": "planning",
+      "status": "not_started",
+      "authorization": "planning_only",
+      "sessionBudget": "one specification checkpoint"
+    },
+    {
+      "id": "P08",
+      "milestone": "M1",
+      "task": "RUST-15",
+      "depends": [
+        "P04"
+      ],
+      "title": "Numerical API contract",
+      "scope": "Specify shapes, strides, dtype, group scales, accumulation, zero-length policy, bounds, aliasing, Result, memory limits and output validity.",
+      "deliverable": "Interface and numerical specification",
+      "acceptance": "Negative cases and checked size/overflow proofs included.",
+      "phase": "planning",
+      "status": "not_started",
+      "authorization": "planning_only",
+      "sessionBudget": "one specification checkpoint"
+    },
+    {
+      "id": "P09",
+      "milestone": "M1",
+      "task": "RUST-22",
+      "depends": [
+        "P08",
+        "P02"
+      ],
+      "title": "Benchmark protocol pre-registration",
+      "scope": "Freeze synthetic/real fixtures, baselines, topology, affinity, repeats, warm/cold, density axes, statistics and exact versus quality comparisons.",
+      "deliverable": "Benchmark protocol + evidence schema",
+      "acceptance": "Different workloads explicitly identified; metric denominators distinct.",
+      "phase": "planning",
+      "status": "not_started",
+      "authorization": "planning_only",
+      "sessionBudget": "one specification checkpoint"
+    },
+    {
+      "id": "P10",
+      "milestone": "M1",
+      "task": "RUST-5",
+      "depends": [
+        "P08",
+        "P09"
+      ],
+      "title": "Scalar oracle & reference harness design",
+      "scope": "Design independent Python/NumPy and Rust i64 verification, golden vectors, exhaustive small matrices, edge cases, benchmark wrapper and failure criteria.",
+      "deliverable": "Test design + oracle spec",
+      "acceptance": "Unknown does not equal PASS; plan only.",
+      "phase": "planning",
+      "status": "not_started",
+      "authorization": "planning_only",
+      "sessionBudget": "one specification checkpoint"
+    },
+    {
+      "id": "P11",
+      "milestone": "M6",
+      "task": "RUST-10",
+      "depends": [
+        "P09"
+      ],
+      "title": "Lab and host plan",
+      "scope": "Plan inventory: R730xd E5-2680 v4, R740xd Gold 6130, actual CPUID, memory channels, power/thermal and isolated lab.",
+      "deliverable": "Hardware qualification procedure",
+      "acceptance": "AVX2 versus AVX512F/BW; no VNNI/VBMI/AMX assumption; availability unverified.",
+      "phase": "planning",
+      "status": "not_started",
+      "authorization": "planning_only",
+      "sessionBudget": "one specification checkpoint"
+    },
+    {
+      "id": "P12",
+      "milestone": "M2",
+      "task": "RUST-16",
+      "depends": [
+        "P08"
+      ],
+      "title": "Quantization specification",
+      "scope": "Define ternary/pentary alphabets, rounding ties, scales/groups, calibration, clipping and accuracy; defer four-level until justified.",
+      "deliverable": "Math spec + vector catalogue",
+      "acceptance": "Lossless packing separated from lossy quantization; no unknown scale defaults.",
+      "phase": "planning",
+      "status": "not_started",
+      "authorization": "planning_only",
+      "sessionBudget": "one specification checkpoint"
+    },
+    {
+      "id": "P13",
+      "milestone": "M2",
+      "task": "RUST-17",
+      "depends": [
+        "P12"
+      ],
+      "title": "Representation specification",
+      "scope": "Compare dense trits/base5, bitplanes, bitmap plus codes and block-sparse; specify tails, canonical encoding, invalid bytes, alignment, metadata and limits.",
+      "deliverable": "Format spec + memory formulas",
+      "acceptance": "All 125 base5 tuples, reject 125..255 if canonical triplet; partial block policy documented.",
+      "phase": "planning",
+      "status": "not_started",
+      "authorization": "planning_only",
+      "sessionBudget": "one specification checkpoint"
+    },
+    {
+      "id": "P14",
+      "milestone": "M3",
+      "task": "RUST-18",
+      "depends": [
+        "P08",
+        "P13"
+      ],
+      "title": "Kernel architecture design",
+      "scope": "Design scalar then SIMD, tiling, GEMV/GEMM distinction, safe CPU dispatch wrappers, ISA contract and unsafe boundaries.",
+      "deliverable": "Kernel and dispatch spec",
+      "acceptance": "No unsupported instruction path; hot loop allocation/IO prohibited.",
+      "phase": "planning",
+      "status": "not_started",
+      "authorization": "planning_only",
+      "sessionBudget": "one specification checkpoint"
+    },
+    {
+      "id": "P15",
+      "milestone": "M3",
+      "task": "RUST-19",
+      "depends": [
+        "P14"
+      ],
+      "title": "Executor design",
+      "scope": "Immutable prepared W, exclusive scratch, disjoint outputs, resource budget, cancellation safe points, pooling/NUMA decision.",
+      "deliverable": "Lifecycle + concurrency spec",
+      "acceptance": "No global mutable state; no nested oversubscription; deterministic exact outputs.",
+      "phase": "planning",
+      "status": "not_started",
+      "authorization": "planning_only",
+      "sessionBudget": "one specification checkpoint"
+    },
+    {
+      "id": "P16",
+      "milestone": "M4",
+      "task": "RUST-20",
+      "depends": [
+        "P13",
+        "P14",
+        "P15"
+      ],
+      "title": "Planner and adaptive policy design",
+      "scope": "Specify selection inputs, cost components, static baseline, tuning holdout, fallback, cache invalidation; distinguish W vs X sparsity.",
+      "deliverable": "Planner spec + decision table",
+      "acceptance": "No adaptive selection without measured break-even; include conversions.",
+      "phase": "planning",
+      "status": "not_started",
+      "authorization": "planning_only",
+      "sessionBudget": "one specification checkpoint"
+    },
+    {
+      "id": "P17",
+      "milestone": "M5",
+      "task": "RUST-21",
+      "depends": [
+        "P08",
+        "P15",
+        "P02"
+      ],
+      "title": "Integration boundary design",
+      "scope": "Choose candidate framework custom op, CLI thin shell, format loader, optional Python, explicit deferred FFI, no graph/runtime rewrite.",
+      "deliverable": "Integration spec + compatibility matrix",
+      "acceptance": "Library independent from shell; weights and framework license distinct.",
+      "phase": "planning",
+      "status": "not_started",
+      "authorization": "planning_only",
+      "sessionBudget": "one specification checkpoint"
+    },
+    {
+      "id": "P18",
+      "milestone": "M5",
+      "task": "RUST-9",
+      "depends": [
+        "P09",
+        "P17"
+      ],
+      "title": "Real-model validation design",
+      "scope": "Pre-register same-model parity, calibrated alternate model quality, prompt/context, retrieval, perplexity, token/energy, dataset and licenses.",
+      "deliverable": "Model acceptance protocol",
+      "acceptance": "No comparison of incompatible quantizations as exact parity; target thresholds before experiments.",
+      "phase": "planning",
+      "status": "not_started",
+      "authorization": "planning_only",
+      "sessionBudget": "one specification checkpoint"
+    },
+    {
+      "id": "P19",
+      "milestone": "M6",
+      "task": "RUST-23",
+      "depends": [
+        "P09",
+        "P11",
+        "P18"
+      ],
+      "title": "Economic validation design",
+      "scope": "Define TCO formula and measured denominator, memory/energy benefits, confidence, acceptance waves and stop criteria.",
+      "deliverable": "Acceptance scorecard",
+      "acceptance": "At least one useful measured advantage and quality gate; no marketing claim from synthetic only.",
+      "phase": "planning",
+      "status": "not_started",
+      "authorization": "planning_only",
+      "sessionBudget": "one specification checkpoint"
+    },
+    {
+      "id": "P20",
+      "milestone": "M7",
+      "task": "RUST-11",
+      "depends": [
+        "P03",
+        "P05",
+        "P07",
+        "P19"
+      ],
+      "title": "Release and ownership design",
+      "scope": "Prepare research repository admission, versioning, licensing, signing, verification, experimental status and rollback. Documentation-only naming is separately authorized.",
+      "deliverable": "Release plan + naming shortlist",
+      "acceptance": "No product release/code or production mutations.",
+      "phase": "planning",
+      "status": "not_started",
+      "authorization": "planning_only",
+      "sessionBudget": "one specification checkpoint"
+    },
+    {
+      "id": "P21",
+      "milestone": "M0",
+      "task": "RUST-1",
+      "depends": [
+        "P07",
+        "P10",
+        "P11",
+        "P12",
+        "P13",
+        "P14",
+        "P15",
+        "P16",
+        "P17",
+        "P18",
+        "P19",
+        "P20"
+      ],
+      "title": "Planning review and owner checkpoint",
+      "scope": "Review traceability, ADR queue, blockers, package fit and budget; obtain explicit authorization for selected execution batch.",
+      "deliverable": "Planning readiness receipt",
+      "acceptance": "All docs reviewed; unresolved decisions explicit; HOLD persists until owner GO.",
+      "phase": "planning",
+      "status": "not_started",
+      "authorization": "planning_only",
+      "sessionBudget": "one specification checkpoint"
+    },
+    {
+      "id": "E00",
+      "milestone": "M0",
+      "task": "RUST-4",
+      "depends": [
+        "P21"
+      ],
+      "title": "Admission & isolated research workspace",
+      "scope": "After explicit GO: select scope and approved isolated checkout/toolchain; verify source pins, dependencies, licenses and execution permissions.",
+      "deliverable": "Admission receipt",
+      "acceptance": "Documentation-only repository permitted; no product implementation before reuse gate; stop on permission/licensing uncertainty.",
+      "phase": "execution",
+      "status": "not_started",
+      "authorization": "HOLD_OWNER_GO",
+      "sessionBudget": "one bounded implementation/qualification checkpoint; split on limit"
+    },
+    {
+      "id": "E01",
+      "milestone": "M1",
+      "task": "RUST-5",
+      "depends": [
+        "E00"
+      ],
+      "title": "Independent reference harness",
+      "scope": "Write minimal oracle, deterministic fixtures, exact contract tests and machine-readable output in isolated research scope.",
+      "deliverable": "Oracle + tests + receipts",
+      "acceptance": "Golden/negative/overflow vectors pass; no SIMD before oracle.",
+      "phase": "execution",
+      "status": "not_started",
+      "authorization": "HOLD_OWNER_GO",
+      "sessionBudget": "one bounded implementation/qualification checkpoint; split on limit"
+    },
+    {
+      "id": "E02",
+      "milestone": "M1",
+      "task": "RUST-3",
+      "depends": [
+        "E01"
+      ],
+      "title": "Qualify strongest existing Rust candidates",
+      "scope": "Run selected compatible Rust upstreams, verify output, capture ISA and raw metrics; one candidate per session if needed.",
+      "deliverable": "Per-upstream receipts",
+      "acceptance": "Same inputs and precision; incompatible cases explicitly separated.",
+      "phase": "execution",
+      "status": "not_started",
+      "authorization": "HOLD_OWNER_GO",
+      "sessionBudget": "one bounded implementation/qualification checkpoint; split on limit"
+    },
+    {
+      "id": "E03",
+      "milestone": "M1",
+      "task": "RUST-5",
+      "depends": [
+        "E01"
+      ],
+      "title": "Qualify strongest non-Rust baselines",
+      "scope": "Run BitNet/T-MAC/llama.cpp and appropriate INT8 baseline where comparable.",
+      "deliverable": "Baseline receipts",
+      "acceptance": "Pinned versions, matching workload, actual CPU fields and statistical output.",
+      "phase": "execution",
+      "status": "not_started",
+      "authorization": "HOLD_OWNER_GO",
+      "sessionBudget": "one bounded implementation/qualification checkpoint; split on limit"
+    },
+    {
+      "id": "E04",
+      "milestone": "M0",
+      "task": "RUST-4",
+      "depends": [
+        "E02",
+        "E03"
+      ],
+      "title": "Final build/reuse go/no-go",
+      "scope": "Decide adopt/contribute/extend/build/stop; freeze product scope only with owner approval; require measurable gap or credible testable hypothesis. Computing is the research repository name.",
+      "deliverable": "Final ADR + owner decision",
+      "acceptance": "If no gap, avoid standalone product; implementation branch blocked unless authorized.",
+      "phase": "execution",
+      "status": "not_started",
+      "authorization": "HOLD_OWNER_GO",
+      "sessionBudget": "one bounded implementation/qualification checkpoint; split on limit"
+    },
+    {
+      "id": "E05",
+      "milestone": "M2",
+      "task": "RUST-16",
+      "depends": [
+        "E04"
+      ],
+      "title": "Scalar quantization and exact semantics",
+      "scope": "Implement admitted quantization formats only; start ternary/pentary if justified, i64 bounds, independent oracle.",
+      "deliverable": "Math tests and documented APIs",
+      "acceptance": "Exact discrete parity; float error metric preregistered.",
+      "phase": "execution",
+      "status": "not_started",
+      "authorization": "HOLD_OWNER_GO",
+      "sessionBudget": "one bounded implementation/qualification checkpoint; split on limit"
+    },
+    {
+      "id": "E06",
+      "milestone": "M2",
+      "task": "RUST-17",
+      "depends": [
+        "E05"
+      ],
+      "title": "Dense codecs and prepared weights",
+      "scope": "Implement selected lossless dense encoding, tail and metadata validation; property/fuzz test.",
+      "deliverable": "Codec tests + memory receipts",
+      "acceptance": "Exhaustive roundtrip, malformed rejection, included overhead.",
+      "phase": "execution",
+      "status": "not_started",
+      "authorization": "HOLD_OWNER_GO",
+      "sessionBudget": "one bounded implementation/qualification checkpoint; split on limit"
+    },
+    {
+      "id": "E07",
+      "milestone": "M2",
+      "task": "RUST-17",
+      "depends": [
+        "E06"
+      ],
+      "title": "Sparse layout prototype",
+      "scope": "Implement independent bitmap/block candidate only where gap confirmed; measure size/density and decode cost.",
+      "deliverable": "Sparse codec receipts",
+      "acceptance": "Exact parity, malformed masks, density break-even measured.",
+      "phase": "execution",
+      "status": "not_started",
+      "authorization": "HOLD_OWNER_GO",
+      "sessionBudget": "one bounded implementation/qualification checkpoint; split on limit"
+    },
+    {
+      "id": "E08",
+      "milestone": "M3",
+      "task": "RUST-18",
+      "depends": [
+        "E06"
+      ],
+      "title": "Portable scalar GEMV",
+      "scope": "Validated GEMV B=1 with exact oracle, no allocation in inner loop.",
+      "deliverable": "Scalar GEMV + bench",
+      "acceptance": "Random/edge/tail/stride cases pass.",
+      "phase": "execution",
+      "status": "not_started",
+      "authorization": "HOLD_OWNER_GO",
+      "sessionBudget": "one bounded implementation/qualification checkpoint; split on limit"
+    },
+    {
+      "id": "E09",
+      "milestone": "M3",
+      "task": "RUST-18",
+      "depends": [
+        "E08"
+      ],
+      "title": "Portable scalar GEMM",
+      "scope": "Validate batch >1 and distinct outputs; blocking experiments outside oracle.",
+      "deliverable": "Scalar GEMM + bench",
+      "acceptance": "Exact equality with independent oracle.",
+      "phase": "execution",
+      "status": "not_started",
+      "authorization": "HOLD_OWNER_GO",
+      "sessionBudget": "one bounded implementation/qualification checkpoint; split on limit"
+    },
+    {
+      "id": "E10",
+      "milestone": "M3",
+      "task": "RUST-18",
+      "depends": [
+        "E09"
+      ],
+      "title": "ISA dispatch and safety envelope",
+      "scope": "Runtime CPUID+OS state, safe entry points, unsupported ISA negative tests.",
+      "deliverable": "Dispatch receipt + unsafe inventory",
+      "acceptance": "Scalar fallback on all targets; no unconditional AVX.",
+      "phase": "execution",
+      "status": "not_started",
+      "authorization": "HOLD_OWNER_GO",
+      "sessionBudget": "one bounded implementation/qualification checkpoint; split on limit"
+    },
+    {
+      "id": "E11",
+      "milestone": "M3",
+      "task": "RUST-18",
+      "depends": [
+        "E10"
+      ],
+      "title": "AVX2 GEMV",
+      "scope": "Prototype small variants LUT/bitplane etc, test exactness then benchmark.",
+      "deliverable": "AVX2 GEMV results",
+      "acceptance": "Correct fallback, tail/overflow and measured comparison.",
+      "phase": "execution",
+      "status": "not_started",
+      "authorization": "HOLD_OWNER_GO",
+      "sessionBudget": "one bounded implementation/qualification checkpoint; split on limit"
+    },
+    {
+      "id": "E12",
+      "milestone": "M3",
+      "task": "RUST-18",
+      "depends": [
+        "E11"
+      ],
+      "title": "AVX2 GEMM",
+      "scope": "Tile/block batch and weight reuse; compare variants with held-out sizes.",
+      "deliverable": "AVX2 GEMM results",
+      "acceptance": "Exact and measured against strongest comparable baseline.",
+      "phase": "execution",
+      "status": "not_started",
+      "authorization": "HOLD_OWNER_GO",
+      "sessionBudget": "one bounded implementation/qualification checkpoint; split on limit"
+    },
+    {
+      "id": "E13",
+      "milestone": "M3",
+      "task": "RUST-18",
+      "depends": [
+        "E10"
+      ],
+      "title": "AVX512F/BW GEMV",
+      "scope": "Qualify exact ISA and freq effect on available Gold 6130 class hardware.",
+      "deliverable": "AVX512 GEMV receipt",
+      "acceptance": "No VNNI/VBMI assumption; compare AVX2 same host.",
+      "phase": "execution",
+      "status": "not_started",
+      "authorization": "HOLD_OWNER_GO",
+      "sessionBudget": "one bounded implementation/qualification checkpoint; split on limit"
+    },
+    {
+      "id": "E14",
+      "milestone": "M3",
+      "task": "RUST-18",
+      "depends": [
+        "E13"
+      ],
+      "title": "AVX512F/BW GEMM",
+      "scope": "Separate batch prefill kernels; vary tile and frequency.",
+      "deliverable": "AVX512 GEMM receipt",
+      "acceptance": "Exact and repeatable; if hardware unavailable, BLOCKED.",
+      "phase": "execution",
+      "status": "not_started",
+      "authorization": "HOLD_OWNER_GO",
+      "sessionBudget": "one bounded implementation/qualification checkpoint; split on limit"
+    },
+    {
+      "id": "E15",
+      "milestone": "M3",
+      "task": "RUST-19",
+      "depends": [
+        "E09",
+        "E10"
+      ],
+      "title": "Session, scratch and error handling",
+      "scope": "Implement validated preparation/session/lifetime, bounded scratch, cancellation and invalid output semantics.",
+      "deliverable": "Lifecycle tests",
+      "acceptance": "Input immutable, scratch exclusive, no hidden allocations warmed.",
+      "phase": "execution",
+      "status": "not_started",
+      "authorization": "HOLD_OWNER_GO",
+      "sessionBudget": "one bounded implementation/qualification checkpoint; split on limit"
+    },
+    {
+      "id": "E16",
+      "milestone": "M3",
+      "task": "RUST-19",
+      "depends": [
+        "E15"
+      ],
+      "title": "Multicore and NUMA",
+      "scope": "Bound thread policy, work partition, affinity/NUMA experiments; compare single/multi without oversubscription.",
+      "deliverable": "Scaling curves + concurrency tests",
+      "acceptance": "Determinism exact, thread caps, no races.",
+      "phase": "execution",
+      "status": "not_started",
+      "authorization": "HOLD_OWNER_GO",
+      "sessionBudget": "one bounded implementation/qualification checkpoint; split on limit"
+    },
+    {
+      "id": "E17",
+      "milestone": "M4",
+      "task": "RUST-20",
+      "depends": [
+        "E07",
+        "E11",
+        "E15"
+      ],
+      "title": "Sparse kernel and density crossover",
+      "scope": "Implement one measured sparse kernel; sweep W and X separately + structured patterns.",
+      "deliverable": "Sparse comparison evidence",
+      "acceptance": "Measured break-even with exact output; no gain means remove/disable.",
+      "phase": "execution",
+      "status": "not_started",
+      "authorization": "HOLD_OWNER_GO",
+      "sessionBudget": "one bounded implementation/qualification checkpoint; split on limit"
+    },
+    {
+      "id": "E18",
+      "milestone": "M4",
+      "task": "RUST-20",
+      "depends": [
+        "E17",
+        "E12",
+        "E16"
+      ],
+      "title": "Adaptive planner and fallback",
+      "scope": "Implement deterministic decision table, memory limits and holdout tuning; use only qualified ISA paths.",
+      "deliverable": "Planner + regression receipts",
+      "acceptance": "Beats static or justified; fallback reproducible; no hidden repacking.",
+      "phase": "execution",
+      "status": "not_started",
+      "authorization": "HOLD_OWNER_GO",
+      "sessionBudget": "one bounded implementation/qualification checkpoint; split on limit"
+    },
+    {
+      "id": "E19",
+      "milestone": "M5",
+      "task": "RUST-21",
+      "depends": [
+        "E15",
+        "E18"
+      ],
+      "title": "Minimal CLI and evidence shell",
+      "scope": "Thin file input/validation, capability report, run, bench/verify; versioned JSON, exit codes.",
+      "deliverable": "CLI acceptance",
+      "acceptance": "No I/O inside core; malformed input fail closed.",
+      "phase": "execution",
+      "status": "not_started",
+      "authorization": "HOLD_OWNER_GO",
+      "sessionBudget": "one bounded implementation/qualification checkpoint; split on limit"
+    },
+    {
+      "id": "E20",
+      "milestone": "M5",
+      "task": "RUST-21",
+      "depends": [
+        "E19"
+      ],
+      "title": "Upstream custom operator",
+      "scope": "Integrate minimal chosen framework without duplicated graph/tokenizer; license and version pinned.",
+      "deliverable": "Integration tests",
+      "acceptance": "Same model exact/tolerance contract, rollback to upstream.",
+      "phase": "execution",
+      "status": "not_started",
+      "authorization": "HOLD_OWNER_GO",
+      "sessionBudget": "one bounded implementation/qualification checkpoint; split on limit"
+    },
+    {
+      "id": "E21",
+      "milestone": "M5",
+      "task": "RUST-9",
+      "depends": [
+        "E20"
+      ],
+      "title": "Document science & model quality",
+      "scope": "Run embedding/retrieval and low-bit LLM test sets, separate prefill/decode, same quality threshold.",
+      "deliverable": "Model quality receipts",
+      "acceptance": "Quality threshold preregistered; no synthetic-only claim.",
+      "phase": "execution",
+      "status": "not_started",
+      "authorization": "HOLD_OWNER_GO",
+      "sessionBudget": "one bounded implementation/qualification checkpoint; split on limit"
+    },
+    {
+      "id": "E22",
+      "milestone": "M6",
+      "task": "RUST-10",
+      "depends": [
+        "E12",
+        "E16",
+        "E18"
+      ],
+      "title": "R730xd native qualification",
+      "scope": "Actual machine, physical cores/SMT/NUMA, clock/thermal, wall/RAPL as available.",
+      "deliverable": "R730xd report",
+      "acceptance": "Actual configuration recorded; missing host = BLOCKED.",
+      "phase": "execution",
+      "status": "not_started",
+      "authorization": "HOLD_OWNER_GO",
+      "sessionBudget": "one bounded implementation/qualification checkpoint; split on limit"
+    },
+    {
+      "id": "E23",
+      "milestone": "M6",
+      "task": "RUST-10",
+      "depends": [
+        "E14",
+        "E16",
+        "E18"
+      ],
+      "title": "R740xd native qualification",
+      "scope": "Actual Gold 6130 system, AVX2 vs AVX512 BW, socket scaling and frequency.",
+      "deliverable": "R740xd report",
+      "acceptance": "No unmeasured extrapolation; missing host = BLOCKED.",
+      "phase": "execution",
+      "status": "not_started",
+      "authorization": "HOLD_OWNER_GO",
+      "sessionBudget": "one bounded implementation/qualification checkpoint; split on limit"
+    },
+    {
+      "id": "E24",
+      "milestone": "M6",
+      "task": "RUST-23",
+      "depends": [
+        "E21",
+        "E22",
+        "E23"
+      ],
+      "title": "Economic and product acceptance",
+      "scope": "Evaluate worthwhile gap at equal quality and comparable workload, include memory, energy, maintenance, throughput.",
+      "deliverable": "Go/no-go scorecard",
+      "acceptance": "Target ≥1.5x or measured meaningful alternative; 30% energy stretch target; no result fabrication.",
+      "phase": "execution",
+      "status": "not_started",
+      "authorization": "HOLD_OWNER_GO",
+      "sessionBudget": "one bounded implementation/qualification checkpoint; split on limit"
+    },
+    {
+      "id": "E25",
+      "milestone": "M7",
+      "task": "RUST-13",
+      "depends": [
+        "E04"
+      ],
+      "title": "Canonical Rust profile qualification",
+      "scope": "Only after PAQ paired baseline: approved common rule mapping/native checks; positive/negative fixtures and reviewed governance changes.",
+      "deliverable": "Paired profile receipts",
+      "acceptance": "No duplicate Canon IDs or unqualified PASS; independent of research.",
+      "phase": "execution",
+      "status": "not_started",
+      "authorization": "HOLD_OWNER_GO",
+      "sessionBudget": "one bounded implementation/qualification checkpoint; split on limit"
+    },
+    {
+      "id": "E26",
+      "milestone": "M7",
+      "task": "RUST-11",
+      "depends": [
+        "E24",
+        "E25"
+      ],
+      "title": "Research release decision",
+      "scope": "If owner approves, signed reviewed publication of qualified scope; docs/NOTICE/SBOM/changelog/limitations.",
+      "deliverable": "Versioned research release receipt",
+      "acceptance": "No production activation, Release Broker or runtime change.",
+      "phase": "execution",
+      "status": "not_started",
+      "authorization": "HOLD_OWNER_GO",
+      "sessionBudget": "one bounded implementation/qualification checkpoint; split on limit"
+    },
+    {
+      "id": "E27",
+      "milestone": "M7",
+      "task": "RUST-11",
+      "depends": [
+        "E26"
+      ],
+      "title": "Post-release debt and optional roadmap",
+      "scope": "Record regressions, unsupported targets, next ISA, models, commercialization and extension options.",
+      "deliverable": "Debt register + next decision",
+      "acceptance": "No auto-expansion; owner approves follow-on.",
+      "phase": "execution",
+      "status": "not_started",
+      "authorization": "HOLD_OWNER_GO",
+      "sessionBudget": "one bounded implementation/qualification checkpoint; split on limit"
+    }
+  ],
+  "source_tasks": [
+    {
+      "id": 497,
+      "identifier": "RUST-1",
+      "title": "MASTER — Rust R&D charter, evidence index & roadmap",
+      "done": false
+    },
+    {
+      "id": 498,
+      "identifier": "RUST-2",
+      "title": "Discovery dossier — ZVD-120D source, claims & outreach",
+      "done": false
+    },
+    {
+      "id": 499,
+      "identifier": "RUST-3",
+      "title": "M0.1 — Open-source landscape: Rust-first competitors and reuse matrix",
+      "done": false
+    },
+    {
+      "id": 500,
+      "identifier": "RUST-4",
+      "title": "M0.2 — IP, license, architecture and build-vs-reuse ADR",
+      "done": false
+    },
+    {
+      "id": 501,
+      "identifier": "RUST-5",
+      "title": "M1 — Independent correctness, benchmark and baseline harness",
+      "done": false
+    },
+    {
+      "id": 502,
+      "identifier": "RUST-6",
+      "title": "M2 — Multi-radix storage and scalar Rust reference",
+      "done": false
+    },
+    {
+      "id": 503,
+      "identifier": "RUST-7",
+      "title": "M3 — Native kernels: AVX2 and AVX-512BW on Rust",
+      "done": false
+    },
+    {
+      "id": 504,
+      "identifier": "RUST-8",
+      "title": "M4 — Adaptive sparse and mixed-radix execution",
+      "done": false
+    },
+    {
+      "id": 505,
+      "identifier": "RUST-9",
+      "title": "M5 — Real AI inference integration and quality",
+      "done": false
+    },
+    {
+      "id": 506,
+      "identifier": "RUST-10",
+      "title": "M6 — Native server qualification: R730xd and R740xd",
+      "done": false
+    },
+    {
+      "id": 507,
+      "identifier": "RUST-11",
+      "title": "M7 — Product decision, Rust canonization and research release",
+      "done": false
+    },
+    {
+      "id": 518,
+      "identifier": "RUST-12",
+      "title": "M0.A — Product functional architecture & system boundaries",
+      "done": false
+    },
+    {
+      "id": 519,
+      "identifier": "RUST-13",
+      "title": "M0.B — Canonization/Gating/Inspecting Rust profile admission",
+      "done": false
+    },
+    {
+      "id": 520,
+      "identifier": "RUST-14",
+      "title": "M0.C — Rust architectural patterns, module and dependency contract",
+      "done": false
+    },
+    {
+      "id": 521,
+      "identifier": "RUST-15",
+      "title": "M1.A — Typed public IO, lifecycle and numerical semantics",
+      "done": false
+    },
+    {
+      "id": 522,
+      "identifier": "RUST-16",
+      "title": "M2.A — Quantization and mathematical representation spec",
+      "done": false
+    },
+    {
+      "id": 523,
+      "identifier": "RUST-17",
+      "title": "M2.B — Dense and sparse codecs, memory accounting and prepared weights",
+      "done": false
+    },
+    {
+      "id": 524,
+      "identifier": "RUST-18",
+      "title": "M3.A — Scalar reference, GEMV/GEMM kernels and SIMD dispatch",
+      "done": false
+    },
+    {
+      "id": 525,
+      "identifier": "RUST-19",
+      "title": "M3.B — Execution sessions, workspace and multi-core scheduling",
+      "done": false
+    },
+    {
+      "id": 526,
+      "identifier": "RUST-20",
+      "title": "M4.A — Adaptive planner and kernel cost model",
+      "done": false
+    },
+    {
+      "id": 527,
+      "identifier": "RUST-21",
+      "title": "M5.A — Thin product shell, CLI and upstream integration",
+      "done": false
+    },
+    {
+      "id": 528,
+      "identifier": "RUST-22",
+      "title": "M1.B — Evidence, benchmark pipeline and quality inspection",
+      "done": false
+    },
+    {
+      "id": 529,
+      "identifier": "RUST-23",
+      "title": "M6.A — Acceptance waves and economic/product proof",
+      "done": false
+    }
+  ],
+  "notes": "Documentation-only initialization authorized. All execution requires separate owner GO; no implementation evidence.",
+  "repository": "smartresponsor/computing"
+}

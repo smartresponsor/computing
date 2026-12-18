@@ -1,0 +1,15 @@
+# Computing
+CPU-native low-bit and adaptive sparse numerical computing R&D, with Rust as the candidate implementation language.
+
+**Status: planning only; implementation HOLD.** No released library, benchmark results, performance claims, or open-source license decision yet. This repository records research and proposed engineering contracts, not a promise to build a competing engine.
+
+Research goal: establish whether selected low-bit tensor representations and CPU kernels offer demonstrable value on commodity and older server CPUs, at equivalent quality, relative to the best existing libraries. Prefer adoption or upstream contribution where sufficient.
+
+- [Architecture and numerical contracts](docs/architecture.md)
+- [Research and provenance](docs/research.md)
+- [Benchmark and qualification plan](docs/qualification.md)
+- [Roadmap and decision gates](docs/roadmap.md)
+- [Machine-readable work packages](docs/backlog.json)
+- [Governance and risk](docs/governance.md)
+
+Computing is the repository name, not a frozen product or crate name. The initial repository contains documentation only. Research source licenses and model terms must be verified before any dependency is admitted. No proprietary third-party code is authorized.

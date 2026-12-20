@@ -438,8 +438,8 @@
       "deliverable": "Per-upstream receipts",
       "acceptance": "Same inputs and precision; incompatible cases explicitly separated.",
       "phase": "execution",
-      "status": "not_started",
-      "authorization": "HOLD_OWNER_GO",
+      "status": "in_progress",
+      "authorization": "OWNER_GO_2026-12-19_E02_QUINTRIT_ONLY",
       "sessionBudget": "one bounded implementation/qualification checkpoint; split on limit"
     },
     {
@@ -997,6 +997,6 @@
       "done": false
     }
   ],
-  "notes": "Documentation-only initialization authorized. Owner GO 2026-12-19 (docs/owner-decisions.md OD-2026-12-19-E01) authorizes E01 oracle harness only, bypassing P21/E00 sequence for E01; all other execution remains HOLD_OWNER_GO. E01 merged to master in PR #1 (merge commit 3e081e0e45792a84f971f0dac1136d49ade3531e, 2026-12-19); status vocabulary has no completed value, so E01 remains in_progress pending owner vocabulary decision. P02 competitive inventory drafted 2026-12-19 in docs/p02-competitive-inventory.md (planning_only; E02/E03 not authorized by it).",
+  "notes": "Documentation-only initialization authorized. Owner GO 2026-12-19 (docs/owner-decisions.md OD-2026-12-19-E01) authorizes E01 oracle harness only, bypassing P21/E00 sequence for E01; all other execution remains HOLD_OWNER_GO. E01 merged to master in PR #1 (merge commit 3e081e0e45792a84f971f0dac1136d49ade3531e, 2026-12-19); status vocabulary has no completed value, so E01 remains in_progress pending owner vocabulary decision. P02 competitive inventory drafted 2026-12-19 in docs/p02-competitive-inventory.md (planning_only; E02/E03 not authorized by it). E02 Quintrit qualification executed 2026-12-19 under OD-2026-12-19-E02 (docs/e02-quintrit-qualification.md): exact vs E01 oracle on all compatible cases, AVX2 path is the only vectorized path reachable on lab Gold 6130/E5-2680 v4; Candle remains as second E02 candidate, E03 still HOLD_OWNER_GO.",
   "repository": "smartresponsor/computing"
 }

@@ -31,3 +31,25 @@ silent edit.
   admission.
 - Evidence: `cargo test`, `cargo clippy --all-targets -- -D warnings`,
   and `cargo fmt --check` results are recorded in the E01 pull request.
+
+## OD-2026-12-19-E02 — GO extension for E02 Quintrit qualification
+
+- Date/time: 2026-12-19 22:23 CST (America/Chicago).
+- Decision: the owner explicitly extended the GO to package E02 for
+  Quintrit as the first candidate: "Расширяю GO на E02 — квалифицируй
+  Quintrit" ("I extend the GO to E02 — qualify Quintrit"), following
+  the P02 competitive inventory merged in PR #2.
+- Scope of this GO: qualify `quintrit-core` at the P02 pin
+  `7069d80c91de34178204a7baf1ee915bff62ef1c` against the E01 oracle —
+  build and upstream tests, exactness on identical inputs, ISA
+  dispatch capture, raw local metrics, and a receipt document
+  (`docs/e02-quintrit-qualification.md`). No Quintrit code is copied
+  into this repository and no dependency is admitted to the library
+  crate by this decision.
+- Not authorized by this GO: E03 baselines, Candle qualification
+  (remaining E02 scope, separate session), kernel implementation,
+  performance claims against baselines, license grant (D08 remains
+  open), release, or production activation. All other E-series
+  packages remain HOLD_OWNER_GO.
+- Governance note: PAQ-12 qualification is not complete and no Rust
+  PASS is claimed; this receipt is evidence, not canon admission.

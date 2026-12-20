@@ -106,9 +106,10 @@
       "deliverable": "Canon crosswalk + proposal",
       "acceptance": "No new IDs or PASS claims; paired PAQ prerequisite explicit.",
       "phase": "planning",
-      "status": "not_started",
+      "status": "drafted",
       "authorization": "planning_only",
-      "sessionBudget": "one specification checkpoint"
+      "sessionBudget": "one specification checkpoint",
+      "notes": "Crosswalk drafted 2026-12-19: Canon001/004/006/019 mapped against current tree (compliant by construction, no executable Rust gate), PAQ-12 paired prerequisite explicit, no new IDs or PASS claims. See docs/p05-canon-crosswalk.md."
     },
     {
       "id": "P06",

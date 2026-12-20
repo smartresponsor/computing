@@ -11,6 +11,7 @@ Research goal: establish whether selected low-bit tensor representations and CPU
 - [P02 competitive inventory](docs/p02-competitive-inventory.md)
 - [P03 IP & supply-chain admission](docs/p03-ip-supply-chain.md)
 - [P04 product boundary specification](docs/p04-product-boundary.md)
+- [P05 architecture governance crosswalk](docs/p05-canon-crosswalk.md)
 - [E02 Quintrit qualification receipt](docs/e02-quintrit-qualification.md)
 - [E03 BitNet baseline receipt](docs/e03-bitnet-baseline.md)
 - [Benchmark and qualification plan](docs/qualification.md)

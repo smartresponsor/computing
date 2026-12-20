@@ -49,8 +49,12 @@ expose gaps, they do not license lab conclusions.
 - Remaining measured or structural gaps, none yet proven valuable:
   1. AVX512F/BW without VBMI/VNNI (Gold 6130 class): both admitted
      upstreams fall back to AVX2 there; the wide units idle.
-  2. 5-trit density (Quintrit/llama.cpp TQ1_0 packing, 28% smaller
-     than I2_S) combined with a batched AVX2 kernel: density exists,
+  2. 5-trit density (Quintrit/llama.cpp TQ1_0 packing: 5 weights
+     per byte = 1.6 bits/weight vs 2 bits/weight for I2_S, i.e.
+     20% smaller by pure packing; the real memory saving must be
+     measured together with metadata — scales, alignment, and
+     auxiliary structures — so the pure figure is not a memory
+     measurement) combined with a batched AVX2 kernel: density exists,
      batch exists, not in the same admitted kernel.
   3. Adaptive sparse execution: no admitted candidate measured;
      value depends on density distribution of a real model.

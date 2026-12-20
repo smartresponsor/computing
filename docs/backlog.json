@@ -197,9 +197,10 @@
       "deliverable": "Test design + oracle spec",
       "acceptance": "Unknown does not equal PASS; plan only.",
       "phase": "planning",
-      "status": "not_started",
+      "status": "drafted",
       "authorization": "planning_only",
-      "sessionBudget": "one specification checkpoint"
+      "sessionBudget": "one specification checkpoint",
+      "notes": "Oracle verification plan drafted 2026-12-20: three independent computations (E01 Rust i64 oracle exists; Python arbitrary-precision reference and NumPy int64 cross-check designed, not built), golden vectors G1-G8 with concrete inputs/outputs incl. E02 saturation regression (81280) and group-scale exact partials, exhaustive codec/K=1/weight-tuple cases, edge matrix (-128, saturation, f32/i32 bounds, tails, empty shapes, scales, threading, upstream constraints), property/differential checks, benchmark wrapper design feeding the P09 exactness gate, verdict vocabulary PASS/FAIL/BLOCKED/UNKNOWN with unknown never equal to PASS. Planning only, P07 not confirmed, no code or runs authorized. See docs/p10-oracle-verification-plan.md."
     },
     {
       "id": "P11",

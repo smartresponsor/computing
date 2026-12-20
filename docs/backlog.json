@@ -214,9 +214,10 @@
       "deliverable": "Hardware qualification procedure",
       "acceptance": "AVX2 versus AVX512F/BW; no VNNI/VBMI/AMX assumption; availability unverified.",
       "phase": "planning",
-      "status": "not_started",
+      "status": "drafted",
       "authorization": "planning_only",
-      "sessionBudget": "one specification checkpoint"
+      "sessionBudget": "one specification checkpoint",
+      "notes": "Lab and host plan drafted 2026-12-20: claimed vs verified distinction for R740xd dual Gold 6130 and R730xd dual E5-2680 v4 (both unverified, lab claims BLOCKED per P01 C06), per-host confirmation list (CPUID AVX2 vs AVX512F/BW, explicit VNNI/VBMI/AMX from flags never model name, topology/NUMA, memory channels, OS/kernel, governor/turbo/thermal readability, toolchain), read-only collection commands for a later owner GO, receipt format, Rust toolchain vs prebuilt-binary-with-provenance routes, access safety (no credentials in chat), and per-host unblocking conditions. Planning only: no host access, no runs, P07 not confirmed. See docs/p11-lab-hardware-plan.md."
     },
     {
       "id": "P12",

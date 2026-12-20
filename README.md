@@ -1,7 +1,7 @@
 # Computing
 CPU-native low-bit and adaptive sparse numerical computing R&D, with Rust as the candidate implementation language.
 
-**Status: planning baseline; E01 oracle harness merged and E02 Quintrit qualification executed under owner GO on 2026-12-19; all other implementation remains HOLD** (see [Owner decisions](docs/owner-decisions.md)). No released library, benchmark results, performance claims, or open-source license decision yet. This repository records research and proposed engineering contracts, not a promise to build a competing engine.
+**Status: planning baseline; E01 oracle harness merged, E02 Quintrit qualification and E03 BitNet baseline executed under owner GO on 2026-12-19; all other implementation remains HOLD** (see [Owner decisions](docs/owner-decisions.md)). No released library, benchmark results, performance claims, or open-source license decision yet. This repository records research and proposed engineering contracts, not a promise to build a competing engine.
 
 Research goal: establish whether selected low-bit tensor representations and CPU kernels offer demonstrable value on commodity and older server CPUs, at equivalent quality, relative to the best existing libraries. Prefer adoption or upstream contribution where sufficient.
 
@@ -9,6 +9,7 @@ Research goal: establish whether selected low-bit tensor representations and CPU
 - [Research and provenance](docs/research.md)
 - [P02 competitive inventory](docs/p02-competitive-inventory.md)
 - [E02 Quintrit qualification receipt](docs/e02-quintrit-qualification.md)
+- [E03 BitNet baseline receipt](docs/e03-bitnet-baseline.md)
 - [Benchmark and qualification plan](docs/qualification.md)
 - [Roadmap and decision gates](docs/roadmap.md)
 - [Machine-readable work packages](docs/backlog.json)

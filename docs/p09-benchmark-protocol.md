@@ -7,14 +7,16 @@ recorded the external review of P07 as an external check only, with
 the decision later.
 
 Dependency note: P09 depends on P08 (Numerical API contract) and P02.
-P02 is drafted; **P08 is not started**. Scales, strides, aliasing,
-and output-validity rules are therefore not frozen. This protocol is
-written against the raw unit-scale integer contract already exercised
-by E01/E02/E03, and is provisional until P08 closes. Before any run
-may claim to be final under P09, the P08 contract must be checked
-against this document and the check recorded; if P08 changes shapes,
-scales, or semantics, this protocol is amended and re-registered
-*before* measuring, never after seeing results.
+Both are drafted. This protocol was registered provisional on P08;
+**P08 was drafted and checked against this document on 2026-12-20**
+(see the P09 cross-check in `docs/p08-numerical-api-contract.md`).
+Scales, strides, aliasing, and output-validity rules are now frozen
+by P08 (dense row-major only, unit scales for the registered
+fixtures, output invalid on error), and the check required no change
+to shapes, seeds, statistics, or accounting: the registration stands
+unamended. Any future contract change that alters shapes, scales, or
+semantics still requires this protocol to be amended and
+re-registered *before* measuring, never after seeing results.
 
 Purpose: fix, in advance, what will be measured, on which inputs,
 with which denominators, so that a later number cannot be shaped by
@@ -338,5 +340,7 @@ result.
   pre-timing gate against the E01 oracle; quality requires an
   admitted model and owner-approved metric, neither of which this
   protocol invents.
-- Open dependency: P08 not started; protocol provisional until the
-  P08 contract is checked against it and the check recorded.
+- Dependency P08: drafted and checked against this protocol
+  2026-12-20; no amendment required, registration stands. This
+  authorizes no run: owner decision, lab authorization, host access,
+  and toolchain choices above remain open.

@@ -161,9 +161,10 @@
       "deliverable": "Interface and numerical specification",
       "acceptance": "Negative cases and checked size/overflow proofs included.",
       "phase": "planning",
-      "status": "not_started",
+      "status": "drafted",
       "authorization": "planning_only",
-      "sessionBudget": "one specification checkpoint"
+      "sessionBudget": "one specification checkpoint",
+      "notes": "Numerical API contract drafted 2026-12-20: exact i64 core Y[B,M]=X[B,K]*W[M,K]^T, dense row-major only, zero-length semantics, term/accumulator/f32-transport bounds proven (f32 exact only K<=131072 ternary, 128-bound), scales as explicit f64 epilogue (unit/whole-tensor/per-row/group), typed error vocabulary incl. upstream panic/shape mapping (Quintrit M tile, BitNet K%128) checked before the call, ownership/aliasing/threading/memory limits, prepared-format versioning, negative cases. P09 checked against it same change: no protocol amendment required, dependency note updated. Planning only, P07 not confirmed, no code or runs authorized. See docs/p08-numerical-api-contract.md."
     },
     {
       "id": "P09",
@@ -181,7 +182,7 @@
       "status": "drafted",
       "authorization": "planning_only",
       "sessionBudget": "one specification checkpoint",
-      "notes": "Benchmark protocol pre-registered 2026-12-20: eight named workloads, primary shapes S1-S8 computable by both qualified candidates, seeded hashed inputs, exactness gate vs E01 oracle before timing, phase-separated accounting, distinct denominators (time, dense-equivalent GOPS, executed terms, memory incl. metadata, energy), ABBA interleaving, drift sentinel, invalid-run rules, evidence schema. Provisional until P08 (not started) closes and is checked against the protocol; authorizes no runs, lab claims BLOCKED, P07 not confirmed. See docs/p09-benchmark-protocol.md."
+      "notes": "Benchmark protocol pre-registered 2026-12-20: eight named workloads, primary shapes S1-S8 computable by both qualified candidates, seeded hashed inputs, exactness gate vs E01 oracle before timing, phase-separated accounting, distinct denominators (time, dense-equivalent GOPS, executed terms, memory incl. metadata, energy), ABBA interleaving, drift sentinel, invalid-run rules, evidence schema. P08 drafted and checked against the protocol 2026-12-20 (see docs/p08-numerical-api-contract.md P09 cross-check): no shape/seed/statistic/accounting amendment required, registration stands; authorizes no runs, lab claims BLOCKED, P07 not confirmed. See docs/p09-benchmark-protocol.md."
     },
     {
       "id": "P10",

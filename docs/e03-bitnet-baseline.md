@@ -166,7 +166,10 @@ compatible case in both builds, true batched GEMM without VNNI,
 arbitrary M/B, MIT license. Its costs as a baseline/adoption
 source: framework form factor, compile-time ISA dispatch,
 K multiple of 128, whole-tensor scale only, 2 bits/weight
-(28% larger than 5-trit packing), f32 output bound, and a fork
+(25% larger than 5-trit packing by pure packing: 2 vs
+1.6 bits/weight; real memory must be measured together with
+metadata — scales, alignment, and auxiliary structures), f32
+output bound, and a fork
 of llama.cpp whose divergence from upstream ggml is itself a
 maintenance surface (P03 territory).
 

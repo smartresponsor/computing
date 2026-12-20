@@ -53,3 +53,27 @@ silent edit.
   packages remain HOLD_OWNER_GO.
 - Governance note: PAQ-12 qualification is not complete and no Rust
   PASS is claimed; this receipt is evidence, not canon admission.
+
+## OD-2026-12-19-E03 — GO extension for E03 BitNet baseline
+
+- Date/time: 2026-12-19 22:35 CST (America/Chicago).
+- Decision: the owner explicitly extended the GO to package E03 for
+  BitNet as the first non-Rust baseline: "Расширяю GO на E03 —
+  BitNet baseline" ("I extend the GO to E03 — BitNet baseline"),
+  following the E02 Quintrit qualification merged in PR #3.
+- Scope of this GO: qualify `microsoft/BitNet` at the P02 pin
+  `0b341e582afbf9e1011f24744b554c96a3477eb5` (ggml fork submodule
+  `390c307752ab78fd8189f359d6954c9ba1be74af`) at kernel level
+  against the E01 oracle — build, exactness on identical inputs,
+  ISA capture, raw local metrics, and a receipt document
+  (`docs/e03-bitnet-baseline.md`). No BitNet code is copied into
+  this repository and no dependency is admitted to the library
+  crate by this decision.
+- Not authorized by this GO: T-MAC, llama.cpp, oneDNN baselines
+  (remaining E03 scope), Candle qualification (remaining E02
+  scope), kernel implementation, performance claims for lab
+  hardware, license grant (D08 remains open), release, or
+  production activation. All other E-series packages remain
+  HOLD_OWNER_GO.
+- Governance note: PAQ-12 qualification is not complete and no Rust
+  PASS is claimed; this receipt is evidence, not canon admission.

@@ -178,9 +178,10 @@
       "deliverable": "Benchmark protocol + evidence schema",
       "acceptance": "Different workloads explicitly identified; metric denominators distinct.",
       "phase": "planning",
-      "status": "not_started",
+      "status": "drafted",
       "authorization": "planning_only",
-      "sessionBudget": "one specification checkpoint"
+      "sessionBudget": "one specification checkpoint",
+      "notes": "Benchmark protocol pre-registered 2026-12-20: eight named workloads, primary shapes S1-S8 computable by both qualified candidates, seeded hashed inputs, exactness gate vs E01 oracle before timing, phase-separated accounting, distinct denominators (time, dense-equivalent GOPS, executed terms, memory incl. metadata, energy), ABBA interleaving, drift sentinel, invalid-run rules, evidence schema. Provisional until P08 (not started) closes and is checked against the protocol; authorizes no runs, lab claims BLOCKED, P07 not confirmed. See docs/p09-benchmark-protocol.md."
     },
     {
       "id": "P10",

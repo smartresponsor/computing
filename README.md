@@ -9,6 +9,7 @@ Research goal: establish whether selected low-bit tensor representations and CPU
 - [Research and provenance](docs/research.md)
 - [P01 source audit & provenance](docs/p01-source-provenance.md)
 - [P02 competitive inventory](docs/p02-competitive-inventory.md)
+- [P03 IP & supply-chain admission](docs/p03-ip-supply-chain.md)
 - [E02 Quintrit qualification receipt](docs/e02-quintrit-qualification.md)
 - [E03 BitNet baseline receipt](docs/e03-bitnet-baseline.md)
 - [Benchmark and qualification plan](docs/qualification.md)

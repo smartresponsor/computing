@@ -1,5 +1,5 @@
 //! End-to-end backend selection and exactness regression tests.
-use computing_prototype::{execute, Backend, ExecutedBackend, Failure, Request};
+use computing_prototype::{execute, profile_quintrit, Backend, ExecutedBackend, Failure, Request};
 
 #[test]
 fn wide_matches_oracle_on_full_range_and_tails() {
@@ -24,6 +24,7 @@ fn wide_matches_oracle_on_full_range_and_tails() {
     if std::is_x86_feature_detected!("avx2") {
         assert_eq!(auto.backend, ExecutedBackend::QuintritWideAvx2);
         assert_eq!(execute(Backend::Quintrit, request).unwrap(), auto);
+        assert_eq!(profile_quintrit(request).unwrap().0, reference.values);
     }
 }
 
@@ -43,6 +44,10 @@ fn fallback_is_explicit_and_required_backend_rejects_shape() {
         execute(Backend::Quintrit, request),
         Err(Failure::UnsupportedBackend)
     );
+    assert!(matches!(
+        profile_quintrit(request),
+        Err(Failure::UnsupportedBackend)
+    ));
 }
 
 #[test]

@@ -1,6 +1,8 @@
 // Unit-scale I2_S kernel bridge; independent protocol implementation.
 // Links the exact E03 pinned ggml CPU library. No upstream source copied.
+#define _POSIX_C_SOURCE 200809L
 #include <errno.h>
+#include <time.h>
 #include <math.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -41,9 +43,17 @@ static int write_i64(int64_t value) {
     return fwrite(bytes, 1, sizeof bytes, stdout) == sizeof bytes;
 }
 
+static double clock_ms(void) {
+    struct timespec t;
+    if (clock_gettime(CLOCK_MONOTONIC, &t)) abort();
+    return 1000.0 * (double)t.tv_sec + (double)t.tv_nsec / 1000000.0;
+}
+
 int main(int argc, char **argv) {
     size_t b, m, k;
-    if (argc != 4 || !supported() ||
+    int profile = argc == 5 && strcmp(argv[4], "--profile") == 0;
+    double pack = 0, prepare = 0, kernel = 0, epilogue = 0;
+    if ((argc != 4 && !profile) || !supported() ||
         !dimension(argv[1], &b) || !dimension(argv[2], &m) || !dimension(argv[3], &k))
         return 2;
     // Raw (code*x), not just corrected ternary output, must fit exact f32:
@@ -68,9 +78,12 @@ int main(int argc, char **argv) {
     for (size_t i = 0; i < m*k; i++) if (w[i] < -1 || w[i] > 1) goto cleanup;
     for (size_t offset = 0; offset < k; offset += tile_max) {
         size_t tile = k - offset < tile_max ? k - offset : tile_max;
-        memset(packed, 0, m*tile/4 + 4096);
+        double start = profile ? clock_ms() : 0;
         for (size_t row = 0; row < b; row++)
             memcpy(xtile + row*tile, x + row*k + offset, tile);
+        if (profile) prepare += clock_ms() - start;
+        start = profile ? clock_ms() : 0;
+        memset(packed, 0, m*tile/4 + 4096);
         for (size_t row = 0; row < m; row++) {
             for (size_t col = 0; col < tile; col++) {
                 int value = w[row*k+offset+col];
@@ -79,12 +92,18 @@ int main(int argc, char **argv) {
                 packed[index] |= (uint8_t)((unsigned)(value+1) << (6-2*(within/32)));
             }
         }
+        if (profile) pack += clock_ms() - start;
+        start = profile ? clock_ms() : 0;
         for (size_t i = 0; i < b*m; i++) out[i] = NAN;
         for (size_t i = b*m; i < b*m+4096; i++) out[i] = -777777.0f;
+        if (profile) prepare += clock_ms() - start;
+        start = profile ? clock_ms() : 0;
         size_t batch = b - b%4;
         if (batch) ggml_gemm_i2_i8_s((int)tile, out, m, packed, xtile, (int)batch, (int)m);
         for (size_t row = batch; row < b; row++)
             ggml_gemv_i2_i8_s((int)tile, out+row*m, m, packed, xtile+row*tile, 1, (int)m);
+        if (profile) kernel += clock_ms() - start;
+        start = profile ? clock_ms() : 0;
         for (size_t i = b*m; i < b*m+4096; i++) if (out[i] != -777777.0f) goto cleanup;
         for (size_t row = 0; row < b; row++) {
             int64_t sum = 0;
@@ -97,9 +116,11 @@ int main(int argc, char **argv) {
                 total[row*m+col] += corrected;
             }
         }
+        if (profile) epilogue += clock_ms() - start;
     }
     for (size_t i = 0; i < b*m; i++) if (!write_i64(total[i])) goto cleanup;
     if (fflush(stdout) != 0) goto cleanup;
+    if (profile) fprintf(stderr, "phases_ms %.9f %.9f %.9f %.9f\n", pack, prepare, kernel, epilogue);
     rc = 0;
 cleanup:
     free(x); free(w); free(xtile); free(packed); free(out); free(total);

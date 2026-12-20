@@ -103,3 +103,12 @@ prototype only, with the existing E03 pin linked in an isolated native
 worker, exact reference checks and explicit backend selection.
 No new optimized kernels, lab performance claim, model release or
 final E04 product decision. No proprietary source copied.
+
+## OD-2026-12-20-E04-SCREEN — GO for bounded comparative screening
+
+Following PR #19 the owner replied "Go" to the proposed comparative
+benchmark of the three integrated backends. Scope is the isolated VM
+screening harness, exactness and separately measured phases only.
+The physical Xeon lab, P09 decision-grade qualification, new optimized
+kernels, release and final E04 product decision remain unauthorized.
+See `docs/e04-backend-screen.md`.

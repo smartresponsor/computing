@@ -1,0 +1,17 @@
+[package]
+name = "computing-runner"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.98"
+publish = false
+
+[dependencies]
+computing-prototype = { path = ".." }
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[lints.clippy]
+all = "warn"
+pedantic = "warn"

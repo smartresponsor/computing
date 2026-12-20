@@ -214,3 +214,14 @@ adopt/extend/build/stop still requires the remaining E02/E03 scope
 and an owner decision. Owner inputs that unblock legal review: D08
 posture, ZVD relationship (P01 questions), and whether model-weight
 verification should be attempted now or deferred to the model lane.
+
+### Bounded BitNet integration supplement (2026-12-20)
+
+Owner GO extends the existing qualification-linked use to the research
+prototype only. The native worker is built from our own bridge and
+dynamically links the exact E03 BitNet/ggml pinned build. No foreign
+source copied, modified or translated; no upstream source vendored.
+The separately linked code stays outside the Rust numerical crate.
+The fork provenance/chain-of-title review remains required before
+source reuse or distribution; MIT notices must accompany distribution.
+No additional registry dependency or model material is admitted.

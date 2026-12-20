@@ -93,3 +93,13 @@ consumer remains undecided. Quintrit is isolated in a standalone
 `prototype/` crate with its own pinned lockfile and Rust 1.98 minimum.
 This exercises P06's explicit different MSRV/unsafe-dependency revisit
 trigger and leaves the independent E01 oracle dependency-free.
+
+## OD-2026-12-20-E04-BITNET — GO for second existing backend
+
+The owner replied "Go" to the next-step proposal after PR #16:
+connect BitNet to the same numerical API so both existing backends
+can be compared independently. Scope: extend the bounded integration
+prototype only, with the existing E03 pin linked in an isolated native
+worker, exact reference checks and explicit backend selection.
+No new optimized kernels, lab performance claim, model release or
+final E04 product decision. No proprietary source copied.

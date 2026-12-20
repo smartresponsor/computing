@@ -184,3 +184,17 @@ merely exist. Whether it can is a lab-measurement question.
 Remaining E03 scope: T-MAC, llama.cpp TQ1_0/PTQ1_0, oneDNN s8
 denominator, TL2 path, and all lab-host runs — each still
 HOLD_OWNER_GO beyond this BitNet-only extension.
+
+## Subsequent integration correction (2026-12-20)
+
+The original results above remain historical measurements of their
+tested inputs. The second-backend integration expanded the test matrix
+to include K=16,384 at full negative activation extremum and all +1
+weights. Untiled AVX2 GEMV returned +2,097,152 instead of -2,097,152,
+due to 16-bit accumulation across blocks before widening. The Computing
+worker fences calls to at most 15 blocks (1920 K) and reduces corrected
+partials in i64. The regression now passes. Do not treat the previous
+random large-K result as full-range qualification, and do not compare
+historical untiled numbers against a newly corrected implementation
+without disclosing the differing exactness and timing contracts.
+See [the integration receipt](../prototype/bitnet/README.md).

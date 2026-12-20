@@ -54,3 +54,12 @@ pub fn execute(backend: Backend, request: Request<'_>) -> Result<ResultMatrix, F
         backend: selected,
     })
 }
+
+/// Measure the admitted Quintrit implementation, excluding validation from phases.
+/// # Errors
+/// Returns the same typed failures as explicitly selecting Quintrit.
+pub fn profile_quintrit(request: Request<'_>) -> Result<(Vec<i64>, crate::PhaseTimes), Failure> {
+    validate_request(request)?;
+    planner::select(Backend::Quintrit, request)?;
+    kernel::wide_impl(request, true)
+}

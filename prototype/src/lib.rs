@@ -5,4 +5,4 @@ pub mod executor;
 mod kernel;
 mod planner;
 pub use contract::{Backend, ExecutedBackend, Failure, Request, ResultMatrix};
-pub use executor::execute;
+pub use executor::{execute, validate_request};

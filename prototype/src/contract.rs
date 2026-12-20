@@ -9,6 +9,8 @@ pub enum Backend {
     Oracle,
     /// Require the admitted Quintrit wide AVX2 path; never fall back silently.
     Quintrit,
+    /// Require the isolated `BitNet` native runner (only available in the outer executor).
+    BitNet,
 }
 
 /// Actual backend used.
@@ -18,6 +20,8 @@ pub enum ExecutedBackend {
     Oracle,
     /// Quintrit wide AVX2 GEMV repeated per activation row.
     QuintritWideAvx2,
+    /// `BitNet` `I2_S` AVX2 kernel via the isolated runner.
+    BitNetAvx2,
 }
 
 /// Dense row-major unit-scale ternary multiplication, Y[B,M] = X[B,K] * W[M,K]^T.

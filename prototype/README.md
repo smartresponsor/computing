@@ -30,8 +30,8 @@ cargo test --release --locked
 No production consumer, scaled or pentary optimized backend, prepared
 weight cache, performance claim, lab qualification or release is included.
 Proof of exactness is restricted to the tested cases and qualified upstream
-domain. D08 remains open. Next: independent BitNet baseline adapter and
-P09-matched lab comparison, following separate scope approval.
+domain. D08 remains open. The second backend is documented in [BitNet isolated integration](bitnet/README.md).
+P09-matched lab comparison remains a separate scope.
 
 ## First validation receipt (2026-12-20)
 

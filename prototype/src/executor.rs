@@ -4,13 +4,18 @@ use crate::contract::{Backend, ExecutedBackend, Failure, Request, ResultMatrix};
 use crate::{kernel, planner};
 use computing_oracle::{gemm_ternary, Activations, Ternary, TernaryWeights};
 
-/// Execute an exact unit-scale ternary operation under prototype limits.
+/// Validate the shared consumer input without invoking a numerical backend.
 ///
 /// # Errors
-/// Returns typed input, resource, backend selection or backend execution failures.
-pub fn execute(backend: Backend, request: Request<'_>) -> Result<ResultMatrix, Failure> {
+/// Returns typed input or resource errors.
+pub fn validate_request(request: Request<'_>) -> Result<(), Failure> {
+    validated_weights(request).map(|_| ())
+}
+
+fn validated_weights(request: Request<'_>) -> Result<Vec<Ternary>, Failure> {
     planner::bound(request)?;
-    let acts = Activations::new(request.activations, request.batch, request.cols)?;
+    Activations::new(request.activations, request.batch, request.cols)?;
+
     let expected = request.rows * request.cols;
     if request.weights.len() != expected {
         return Err(computing_oracle::Error::LengthMismatch {
@@ -27,11 +32,22 @@ pub fn execute(backend: Backend, request: Request<'_>) -> Result<ResultMatrix, F
     for &weight in request.weights {
         validated.push(Ternary::try_from(weight)?);
     }
+    Ok(validated)
+}
+
+/// Execute an exact unit-scale ternary operation under prototype limits.
+///
+/// # Errors
+/// Returns typed input, resource, backend selection or backend execution failures.
+pub fn execute(backend: Backend, request: Request<'_>) -> Result<ResultMatrix, Failure> {
+    let validated = validated_weights(request)?;
+    let acts = Activations::new(request.activations, request.batch, request.cols)?;
     let weights = TernaryWeights::new(&validated, request.rows, request.cols)?;
     let selected = planner::select(backend, request)?;
     let values = match selected {
         ExecutedBackend::Oracle => gemm_ternary(&acts, &weights)?,
         ExecutedBackend::QuintritWideAvx2 => kernel::wide(request)?,
+        ExecutedBackend::BitNetAvx2 => return Err(Failure::UnsupportedBackend),
     };
     Ok(ResultMatrix {
         values,

@@ -19,6 +19,7 @@ Research goal: establish whether selected low-bit tensor representations and CPU
 - [P09 benchmark protocol pre-registration](docs/p09-benchmark-protocol.md)
 - [P10 scalar oracle & reference harness design](docs/p10-oracle-verification-plan.md)
 - [P11 lab and host plan](docs/p11-lab-hardware-plan.md)
+- [P12 quantization specification](docs/p12-quantization-specification.md)
 - [E02 Quintrit qualification receipt](docs/e02-quintrit-qualification.md)
 - [E03 BitNet baseline receipt](docs/e03-bitnet-baseline.md)
 - [Benchmark and qualification plan](docs/qualification.md)

@@ -231,9 +231,10 @@
       "deliverable": "Math spec + vector catalogue",
       "acceptance": "Lossless packing separated from lossy quantization; no unknown scale defaults.",
       "phase": "planning",
-      "status": "not_started",
+      "status": "drafted",
       "authorization": "planning_only",
-      "sessionBudget": "one specification checkpoint"
+      "sessionBudget": "one specification checkpoint",
+      "notes": "Quantization specification drafted 2026-12-20: ternary/pentary alphabets and dequantization, round-ties-away-from-zero with counted clamping, declared scale-selection methods (absmax/MSE grid/percentile; learned scales consumer-side), no default scales/group size/method, symmetric int8 activation quantization (-127..127, -128 not produced), calibration/evaluation separation with dataset provenance, error attribution (quantization lossy vs packing lossless vs kernel exact vs epilogue rounding), pentary as untested hypothesis (P01 C10, no quality claim), format conversion only via decode/re-encode (Quintrit/BitNet I2_S/TQ1_0), negative cases NaN/Inf/zero scale, vector catalogue V1-V8. No model admitted (P03), no quality claim (C11 metric unpreregistered), planning only. See docs/p12-quantization-specification.md."
     },
     {
       "id": "P13",

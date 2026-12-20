@@ -1,0 +1,33 @@
+# Owner decisions
+
+Decision log for choices only the repository owner can make. Entries are
+append-only; a later entry supersedes an earlier one explicitly, never by
+silent edit.
+
+## OD-2026-12-19-E01 — GO for E01 oracle harness despite implementation HOLD
+
+- Date/time: 2026-12-19 21:40 CST (America/Chicago).
+- Decision: the owner explicitly authorized starting code despite the
+  planning-only implementation HOLD recorded in the planning baseline
+  (master `2d579b7aead643d8ad894ba21643afce39ed05fc`): "Даю GO на код
+  вопреки HOLD — зафиксируй решение" ("I give GO for code despite the
+  HOLD — record the decision").
+- Scope of this GO: exactly one package, E01 independent reference
+  harness — validated ternary/pentary contracts, exact base-3/base-5
+  codecs, and a naive scalar i64 GEMV/GEMM oracle with contract tests.
+  This is the first code package; the P21 owner checkpoint and E00
+  admission sequence in the roadmap is bypassed for E01 only, by owner
+  decision, not by completion.
+- Not authorized by this GO: SIMD/AVX kernels, benchmarks, performance
+  claims, group scales or quantization implementation, sparse formats,
+  dependency admission, license grant (D08 remains open), release, or
+  production activation. All other E-series packages remain
+  HOLD_OWNER_GO; planning packages P01–P21 remain open.
+- Governance note: `smartresponsor/gating` is now public and was checked
+  at HEAD `33757c64f41134917aaab95c16d6f55814004d31` on 2026-12-19. Its
+  `docs/canon-rule-contract.md` states the Rust profile remains deferred;
+  PAQ-12 qualification is not complete. No Rust PASS is claimed for this
+  work; native checks (rustfmt, clippy, tests) are evidence, not canon
+  admission.
+- Evidence: `cargo test`, `cargo clippy --all-targets -- -D warnings`,
+  and `cargo fmt --check` results are recorded in the E01 pull request.

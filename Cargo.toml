@@ -1,0 +1,18 @@
+[package]
+name = "computing-oracle"
+version = "0.1.0"
+edition = "2021"
+description = "Exact scalar oracle harness for Computing low-bit numerical contracts (E01)"
+publish = false
+
+# No external dependencies: the oracle must stay independent and auditable.
+# No license field: the license decision (D08) is still open.
+[dependencies]
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[lints.clippy]
+all = "warn"
+pedantic = "warn"

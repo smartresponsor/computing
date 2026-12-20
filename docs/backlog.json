@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "project_id": 33,
-  "as_of": "2026-12-17",
+  "as_of": "2026-12-19",
   "authorization": "PLANNING_ONLY_IMPLEMENTATION_HOLD",
   "owner_decisions_pending": [
     "D01",
@@ -422,8 +422,8 @@
       "deliverable": "Oracle + tests + receipts",
       "acceptance": "Golden/negative/overflow vectors pass; no SIMD before oracle.",
       "phase": "execution",
-      "status": "not_started",
-      "authorization": "HOLD_OWNER_GO",
+      "status": "in_progress",
+      "authorization": "OWNER_GO_2026-12-19_E01_ONLY",
       "sessionBudget": "one bounded implementation/qualification checkpoint; split on limit"
     },
     {
@@ -997,6 +997,6 @@
       "done": false
     }
   ],
-  "notes": "Documentation-only initialization authorized. All execution requires separate owner GO; no implementation evidence.",
+  "notes": "Documentation-only initialization authorized. Owner GO 2026-12-19 (docs/owner-decisions.md OD-2026-12-19-E01) authorizes E01 oracle harness only, bypassing P21/E00 sequence for E01; all other execution remains HOLD_OWNER_GO.",
   "repository": "smartresponsor/computing"
 }

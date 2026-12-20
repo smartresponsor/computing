@@ -1,7 +1,7 @@
 # Computing
 CPU-native low-bit and adaptive sparse numerical computing R&D, with Rust as the candidate implementation language.
 
-**Status: planning only; implementation HOLD.** No released library, benchmark results, performance claims, or open-source license decision yet. This repository records research and proposed engineering contracts, not a promise to build a competing engine.
+**Status: planning baseline, with E01 oracle harness authorized by owner GO on 2026-12-19; all other implementation remains HOLD** (see [Owner decisions](docs/owner-decisions.md)). No released library, benchmark results, performance claims, or open-source license decision yet. This repository records research and proposed engineering contracts, not a promise to build a competing engine.
 
 Research goal: establish whether selected low-bit tensor representations and CPU kernels offer demonstrable value on commodity and older server CPUs, at equivalent quality, relative to the best existing libraries. Prefer adoption or upstream contribution where sufficient.
 

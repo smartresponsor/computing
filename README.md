@@ -1,10 +1,11 @@
 # Computing
 CPU-native low-bit and adaptive sparse numerical computing R&D, with Rust as the candidate implementation language.
 
-**Status: planning baseline; E01 oracle harness merged, E02 Quintrit qualification and E03 BitNet baseline executed under owner GO on 2026-12-19; all other implementation remains HOLD** (see [Owner decisions](docs/owner-decisions.md)). No released library, benchmark results, performance claims, or open-source license decision yet. This repository records research and proposed engineering contracts, not a promise to build a competing engine.
+**Status: planning baseline; E01 oracle harness merged, E02 Quintrit qualification and E03 BitNet baseline executed under owner GO on 2026-12-19; a bounded existing-backend integration prototype is authorized; custom kernels and other implementation remain HOLD** (see [Owner decisions](docs/owner-decisions.md)). No released library, lab benchmark results, performance claims, or open-source license decision yet. This repository records research and proposed engineering contracts, not a promise to build a competing engine.
 
 Research goal: establish whether selected low-bit tensor representations and CPU kernels offer demonstrable value on commodity and older server CPUs, at equivalent quality, relative to the best existing libraries. Prefer adoption or upstream contribution where sufficient.
 
+- [First backend integration prototype](prototype/README.md)
 - [Architecture and numerical contracts](docs/architecture.md)
 - [Research and provenance](docs/research.md)
 - [P01 source audit & provenance](docs/p01-source-provenance.md)
@@ -25,4 +26,4 @@ Research goal: establish whether selected low-bit tensor representations and CPU
 - [Machine-readable work packages](docs/backlog.json)
 - [Governance and risk](docs/governance.md)
 
-Computing is the repository name, not a frozen product or crate name. The initial repository contains documentation only. Research source licenses and model terms must be verified before any dependency is admitted. No proprietary third-party code is authorized.
+Computing is the repository name, not a frozen product or crate name. The initial repository contained documentation only; the independent oracle and the bounded integration prototype are now research code. Research source licenses and model terms must be verified before any dependency is admitted. No proprietary third-party code is authorized.

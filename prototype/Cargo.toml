@@ -1,0 +1,19 @@
+[package]
+name = "computing-prototype"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.98"
+publish = false
+description = "Experimental unit-scale ternary backend integration"
+
+[dependencies]
+computing-oracle = { path = ".." }
+quintrit-core = { git = "https://github.com/velurex-labs/quintrit", rev = "7069d80c91de34178204a7baf1ee915bff62ef1c" }
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[lints.clippy]
+all = "warn"
+pedantic = "warn"

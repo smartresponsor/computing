@@ -77,3 +77,19 @@ silent edit.
   HOLD_OWNER_GO.
 - Governance note: PAQ-12 qualification is not complete and no Rust
   PASS is claimed; this receipt is evidence, not canon admission.
+
+## OD-2026-12-20-E04-PROTOTYPE — GO for bounded integration prototype
+
+On 2026-12-20 (America/Chicago) the owner replied "Do it" to the
+proposal to start the independent Computing numerical API and connect
+a first existing backend now, while postponing custom optimized kernels
+until measurements on the Xeon lab. This authorizes a bounded prototype
+using admitted upstream code. It does not finalize E04's product decision
+or authorize a production release, proprietary reuse, new SIMD kernels,
+model downloads, or wider E-series execution. D08 remains open.
+
+The first integration consumer is the research test harness; a production
+consumer remains undecided. Quintrit is isolated in a standalone
+`prototype/` crate with its own pinned lockfile and Rust 1.98 minimum.
+This exercises P06's explicit different MSRV/unsafe-dependency revisit
+trigger and leaves the independent E01 oracle dependency-free.

@@ -71,6 +71,17 @@ crates' own `Cargo.toml` in the local registry cache:
 | crossbeam-epoch | 0.9.21 | MIT OR Apache-2.0 | `dc74980687109a3b14c72fd458107bf0baa1da1a1a805e178d15501ba9b86d9d` |
 | crossbeam-utils | 0.8.23 | MIT OR Apache-2.0 | `a31eee39dddec8330830986fcd7625edb5a24ec90ea038215273bbc3adb08ac6` |
 
+Prototype admission supplement (2026-12-20): the independently generated
+`prototype/Cargo.lock` matched all five recorded registry checksums above
+and exposed the previously omitted transitive dependency `either`
+1.19.0 (MIT OR Apache-2.0, repository rayon-rs/either; checksum
+`0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be`).
+Its downloaded Cargo manifest and license declarations were checked.
+Only the pinned core graph is included; no full workspace or model weights.
+Keep the upstream LICENSE/NOTICE and dependency notices with any
+distribution, and perform the outstanding advisory scan before release.
+The prototype is not published as a binary or library release.
+
 The full Quintrit workspace lockfile contains 124 packages (server,
 Python bindings, tokenizers, CUDA helpers, etc.). Those are **not**
 admitted: only the `quintrit-core` subgraph above was audited.

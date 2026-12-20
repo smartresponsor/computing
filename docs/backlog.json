@@ -266,9 +266,10 @@
       "deliverable": "Kernel and dispatch spec",
       "acceptance": "No unsupported instruction path; hot loop allocation/IO prohibited.",
       "phase": "planning",
-      "status": "not_started",
+      "status": "drafted",
       "authorization": "planning_only",
-      "sessionBudget": "one specification checkpoint"
+      "sessionBudget": "one specification checkpoint",
+      "notes": "Kernel architecture design drafted 2026-12-20: scalar E01 oracle first and permanent fallback, admitted Quintrit/BitNet as default ternary execution, own SIMD only for a measured gap one lane at a time (AVX512F/BW without VBMI/VNNI, 5-trit density with batched AVX2, adaptive sparse and pentary as gated hypotheses); dispatch probed once in planner including OS vector state, no unsupported instruction path, static dispatch in hot loops, no allocation/IO/locks in hot loops; tails via P13 canonical zero padding; P08 accumulator bounds with written tile proofs, saturating arithmetic forbidden in every lane (Quintrit non-wide LUT named as canonical failure); unsafe only as smallest intrinsic leaves in safe wrappers under P06, owner-level decision to relax forbid(unsafe_code), per-leaf oracle proof per P10; build-vs-adopt gates and P07 kill criteria restated per lane. Planning only: no code, measurements, lane choice, or P07 confirmation. See docs/p14-kernel-architecture-design.md."
     },
     {
       "id": "P15",

@@ -7,6 +7,7 @@ Research goal: establish whether selected low-bit tensor representations and CPU
 
 - [Architecture and numerical contracts](docs/architecture.md)
 - [Research and provenance](docs/research.md)
+- [P02 competitive inventory](docs/p02-competitive-inventory.md)
 - [Benchmark and qualification plan](docs/qualification.md)
 - [Roadmap and decision gates](docs/roadmap.md)
 - [Machine-readable work packages](docs/backlog.json)

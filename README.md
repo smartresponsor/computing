@@ -14,6 +14,7 @@ Research goal: establish whether selected low-bit tensor representations and CPU
 - [P05 architecture governance crosswalk](docs/p05-canon-crosswalk.md)
 - [P06 Rust design conventions](docs/p06-rust-conventions.md)
 - [P07 preliminary build/reuse decision](docs/p07-preliminary-decision.md)
+- [P09 benchmark protocol pre-registration](docs/p09-benchmark-protocol.md)
 - [E02 Quintrit qualification receipt](docs/e02-quintrit-qualification.md)
 - [E03 BitNet baseline receipt](docs/e03-bitnet-baseline.md)
 - [Benchmark and qualification plan](docs/qualification.md)

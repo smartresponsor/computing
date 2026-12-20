@@ -248,9 +248,10 @@
       "deliverable": "Format spec + memory formulas",
       "acceptance": "All 125 base5 tuples, reject 125..255 if canonical triplet; partial block policy documented.",
       "phase": "planning",
-      "status": "not_started",
+      "status": "drafted",
       "authorization": "planning_only",
-      "sessionBudget": "one specification checkpoint"
+      "sessionBudget": "one specification checkpoint",
+      "notes": "Representation specification drafted 2026-12-20: compared dense base-3/base-5, bitplanes, bitmap+codes and block-sparse; canonical v1 is dense rowwise base-3 ternary (5/byte, codes 0..=242) and base-5 pentary (3/byte, all 125 tuples, codes 0..=124 rejected above), first weight least-significant digit, per-row tails padded with zero-weight digits and validated canonical, scales as separate f64 section (f32 variant only if exact widening) with declared form/group size, 64-byte payload alignment without per-row alignment, memory formulas including descriptor/scales/alignment/aux, deterministic validation order, worked byte examples, Quintrit/BitNet I2_S/TQ formats as distinct versioned formats via decode/re-encode only. Bitmap/block-sparse deferred pending admitted density data; planning only, no implementation or measurements authorized. See docs/p13-representation-specification.md."
     },
     {
       "id": "P14",

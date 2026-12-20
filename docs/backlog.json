@@ -144,9 +144,10 @@
       "deliverable": "ADR-001 provisional",
       "acceptance": "No product scope freeze or code; IP and correctness hard gates.",
       "phase": "planning",
-      "status": "not_started",
+      "status": "drafted",
       "authorization": "planning_only",
-      "sessionBudget": "one specification checkpoint"
+      "sessionBudget": "one specification checkpoint",
+      "notes": "Preliminary decision drafted 2026-12-20: adopt/extend for ternary, build only for a measured gap, stop remains defensible; hard IP/correctness/evidence gates, measurable kill criteria, owner decision required, no implementation authorization, lab claims BLOCKED. See docs/p07-preliminary-decision.md."
     },
     {
       "id": "P08",

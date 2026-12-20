@@ -104,3 +104,130 @@ fn process_failures_do_not_return_fallback_or_partial_output() {
         Err(Failure::BackendFailure)
     );
 }
+
+#[test]
+fn prepared_weights_reused_with_exact_extremes_and_tiles() {
+    let executor = executor();
+    for (rows, cols) in [(32, 128), (32, 2048), (32, 16384), (18, 4096)] {
+        let mut weights = vec![1i8; rows * cols];
+        let reference_weights = weights.clone();
+        let bitnet = executor
+            .prepare(Backend::BitNet, &weights, rows, cols)
+            .unwrap();
+        let quintrit = if rows % 32 == 0 {
+            Some(
+                executor
+                    .prepare(Backend::Quintrit, &weights, rows, cols)
+                    .unwrap(),
+            )
+        } else {
+            None
+        };
+        weights.fill(-1);
+        assert_eq!(bitnet.packed_bytes(), rows * cols / 4);
+        for (batch, fill) in [(1, -128), (5, 127), (4, -1), (3, 0)] {
+            let x = vec![fill; batch * cols];
+            let oracle = executor
+                .execute(
+                    Backend::Oracle,
+                    Request {
+                        activations: &x,
+                        weights: &reference_weights,
+                        batch,
+                        rows,
+                        cols,
+                    },
+                )
+                .unwrap();
+            let actual = bitnet.execute(&x, batch).unwrap();
+            assert_eq!(actual.backend, ExecutedBackend::BitNetAvx2);
+            assert_eq!(actual.values, oracle.values);
+            if let Some(q) = &quintrit {
+                assert_eq!(q.execute(&x, batch).unwrap().values, oracle.values);
+            }
+        }
+        assert!(matches!(bitnet.execute(&[], 1), Err(Failure::Contract(_))));
+        assert!(matches!(
+            bitnet.execute(&[], 0),
+            Err(Failure::UnsupportedBackend)
+        ));
+        assert!(matches!(
+            bitnet.execute(&[], usize::MAX),
+            Err(Failure::ResourceLimit)
+        ));
+    }
+}
+
+#[test]
+fn prepared_weight_pattern_parity_and_refusals() {
+    let executor = executor();
+    let (rows, cols, batch) = (64, 2048, 5);
+    let w: Vec<_> = [-1i8, 0, 1].into_iter().cycle().take(rows * cols).collect();
+    let x: Vec<_> = [-128i8, 127, 0, -1, 1]
+        .into_iter()
+        .cycle()
+        .take(batch * cols)
+        .collect();
+    let reference = executor
+        .execute(
+            Backend::Oracle,
+            Request {
+                activations: &x,
+                weights: &w,
+                batch,
+                rows,
+                cols,
+            },
+        )
+        .unwrap();
+    for backend in [Backend::Quintrit, Backend::BitNet] {
+        let p = executor.prepare(backend, &w, rows, cols).unwrap();
+        assert_eq!(p.execute(&x, batch).unwrap().values, reference.values);
+        assert!(matches!(
+            executor.prepare(backend, &[2; 4096], 32, 128),
+            Err(Failure::Contract(_))
+        ));
+        assert!(matches!(
+            executor.prepare(backend, &[], usize::MAX, 128),
+            Err(Failure::ResourceLimit)
+        ));
+    }
+    assert!(matches!(
+        executor.prepare(Backend::Auto, &w, rows, cols),
+        Err(Failure::UnsupportedBackend)
+    ));
+    assert!(matches!(
+        executor.prepare(Backend::BitNet, &[1; 127], 1, 127),
+        Err(Failure::UnsupportedBackend)
+    ));
+    let failed = Executor::new(std::path::Path::new("/bin/true")).unwrap();
+    assert!(matches!(
+        failed.prepare(Backend::BitNet, &[1; 128], 1, 128),
+        Err(Failure::InvalidBackendOutput)
+    ));
+}
+
+#[test]
+fn native_prepared_protocol_rejects_malformed_bytes() {
+    use std::io::Write;
+    use std::process::{Command, Stdio};
+    let path = std::env::var_os("COMPUTING_BITNET_WORKER").unwrap();
+    for (mode, bytes) in [
+        ("--prepared-v1", vec![0u8; 159]),   // short
+        ("--prepared-v1", vec![0u8; 161]),   // trailing byte
+        ("--prepared-v1", vec![255u8; 160]), // reserved lanes
+        ("--pack-v1", vec![2u8; 128]),       // invalid weight
+        ("--prepared-v2", vec![0u8; 160]),   // unknown version
+    ] {
+        let mut child = Command::new(&path)
+            .args(["1", "1", "128", mode])
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .spawn()
+            .unwrap();
+        let _ = child.stdin.take().unwrap().write_all(&bytes);
+        let result = child.wait_with_output().unwrap();
+        assert!(!result.status.success());
+        assert_eq!(result.stdout, [] as [u8; 0]);
+    }
+}

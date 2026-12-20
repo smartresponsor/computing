@@ -1,7 +1,10 @@
 //! Process-isolated integration of `BitNet` with the shared prototype API.
 #![forbid(unsafe_code)]
 
-use computing_prototype::{execute as execute_local, validate_request};
+use computing_prototype::{
+    execute as execute_local, validate_activations, validate_request, validate_weights,
+    PreparedQuintrit,
+};
 pub use computing_prototype::{Backend, ExecutedBackend, Failure, Request, ResultMatrix};
 use std::fs::{self, File, OpenOptions};
 use std::io::{Read, Seek, SeekFrom, Write};
@@ -33,6 +36,55 @@ impl Executor {
         })
     }
 
+    /// Prepare an immutable weight matrix using an explicitly selected accelerated backend.
+    /// The plan borrows this executor and cannot export or import packed bytes.
+    /// # Errors
+    /// Rejects invalid weights, limits, unsupported shapes/ISA and worker failures.
+    pub fn prepare(
+        &self,
+        backend: Backend,
+        weights: &[i8],
+        rows: usize,
+        cols: usize,
+    ) -> Result<PreparedWeights<'_>, Failure> {
+        let variant = match backend {
+            Backend::Quintrit => {
+                PreparedVariant::Quintrit(PreparedQuintrit::new(weights, rows, cols)?)
+            }
+            Backend::BitNet => {
+                validate_weights(weights, rows, cols)?;
+                if !bitnet_eligible(Request {
+                    activations: &[],
+                    weights,
+                    batch: 1,
+                    rows,
+                    cols,
+                }) {
+                    return Err(Failure::UnsupportedBackend);
+                }
+                let packed = run_process(
+                    &self.worker,
+                    [1, rows, cols],
+                    Some("--pack-v1"),
+                    &[weights],
+                    &[],
+                    rows * cols / 4,
+                )?;
+                if packed.iter().any(|v| v & (v >> 1) & 0x55 != 0) {
+                    return Err(Failure::InvalidBackendOutput);
+                }
+                PreparedVariant::BitNet(packed)
+            }
+            _ => return Err(Failure::UnsupportedBackend),
+        };
+        Ok(PreparedWeights {
+            executor: self,
+            variant,
+            rows,
+            cols,
+        })
+    }
+
     /// Execute through the common request and result contract.
     /// Auto retains the original Quintrit/oracle policy until comparative
     /// lab evidence justifies a different automatic choice.
@@ -52,6 +104,57 @@ impl Executor {
             values,
             backend: ExecutedBackend::BitNetAvx2,
         })
+    }
+}
+
+enum PreparedVariant {
+    Quintrit(PreparedQuintrit),
+    BitNet(Vec<u8>),
+}
+
+/// Immutable prepared weights, scoped to one executor. No global cache or persistent worker.
+pub struct PreparedWeights<'a> {
+    executor: &'a Executor,
+    variant: PreparedVariant,
+    rows: usize,
+    cols: usize,
+}
+
+impl PreparedWeights<'_> {
+    /// Retained prepared weight bytes, excluding allocation overhead and execution scratch.
+    #[must_use]
+    pub fn packed_bytes(&self) -> usize {
+        match &self.variant {
+            PreparedVariant::Quintrit(p) => p.packed_bytes(),
+            PreparedVariant::BitNet(p) => p.len(),
+        }
+    }
+
+    /// Execute a new activation matrix against the original immutable weights.
+    /// # Errors
+    /// Returns the same input/resource/backend failures as explicit one-shot execution.
+    pub fn execute(&self, activations: &[i8], batch: usize) -> Result<ResultMatrix, Failure> {
+        match &self.variant {
+            PreparedVariant::Quintrit(p) => p.execute(activations, batch),
+            PreparedVariant::BitNet(packed) => {
+                validate_activations(activations, batch, self.rows, self.cols)?;
+                if batch == 0 {
+                    return Err(Failure::UnsupportedBackend);
+                }
+                let bytes = run_process(
+                    &self.executor.worker,
+                    [batch, self.rows, self.cols],
+                    Some("--prepared-v1"),
+                    &[activations],
+                    packed,
+                    batch * self.rows * 8,
+                )?;
+                Ok(ResultMatrix {
+                    values: decode_output(&bytes, self.cols)?,
+                    backend: ExecutedBackend::BitNetAvx2,
+                })
+            }
+        }
     }
 }
 
@@ -105,11 +208,30 @@ fn create_file(path: &Path) -> Result<File, Failure> {
 }
 
 fn run_worker(worker: &Path, request: Request<'_>) -> Result<Vec<i64>, Failure> {
+    let bytes = run_process(
+        worker,
+        [request.batch, request.rows, request.cols],
+        None,
+        &[request.activations, request.weights],
+        &[],
+        request.batch * request.rows * 8,
+    )?;
+    decode_output(&bytes, request.cols)
+}
+
+fn run_process(
+    worker: &Path,
+    dimensions: [usize; 3],
+    mode: Option<&str>,
+    raw: &[&[i8]],
+    packed: &[u8],
+    expected_bytes: usize,
+) -> Result<Vec<u8>, Failure> {
     let scratch = Scratch::new()?;
     let mut input = create_file(&scratch.0.join("input"))?;
     let mut output = create_file(&scratch.0.join("output"))?;
     // i8 -> byte is intentional two's-complement transfer, not numeric conversion.
-    for slice in [request.activations, request.weights] {
+    for slice in raw {
         let mut chunk = [0u8; 4096];
         for part in slice.chunks(chunk.len()) {
             for (dst, src) in chunk.iter_mut().zip(part) {
@@ -121,12 +243,17 @@ fn run_worker(worker: &Path, request: Request<'_>) -> Result<Vec<i64>, Failure> 
         }
     }
     input
+        .write_all(packed)
+        .map_err(|_| Failure::BackendFailure)?;
+    input
         .seek(SeekFrom::Start(0))
         .map_err(|_| Failure::BackendFailure)?;
-    let mut child = Command::new(worker)
-        .arg(request.batch.to_string())
-        .arg(request.rows.to_string())
-        .arg(request.cols.to_string())
+    let mut command = Command::new(worker);
+    command.args(dimensions.map(|d| d.to_string()));
+    if let Some(mode) = mode {
+        command.arg(mode);
+    }
+    let mut child = command
         .current_dir(&scratch.0)
         .env_clear()
         .stdin(Stdio::from(input))
@@ -148,29 +275,40 @@ fn run_worker(worker: &Path, request: Request<'_>) -> Result<Vec<i64>, Failure> 
             }
         }
     }
-    let elements = request.batch * request.rows; // shared validation checked these.
     if output
         .metadata()
         .map_err(|_| Failure::BackendFailure)?
         .len()
-        != (elements * 8) as u64
+        != expected_bytes as u64
     {
         return Err(Failure::InvalidBackendOutput);
     }
     output
         .seek(SeekFrom::Start(0))
         .map_err(|_| Failure::BackendFailure)?;
-    let bound = 128 * i64::try_from(request.cols).map_err(|_| Failure::ResourceLimit)?;
+    let mut bytes = Vec::new();
+    bytes
+        .try_reserve_exact(expected_bytes)
+        .map_err(|_| Failure::ResourceLimit)?;
+    bytes.resize(expected_bytes, 0);
+    output
+        .read_exact(&mut bytes)
+        .map_err(|_| Failure::InvalidBackendOutput)?;
+    Ok(bytes)
+}
+
+fn decode_output(bytes: &[u8], cols: usize) -> Result<Vec<i64>, Failure> {
+    let bound = 128 * i64::try_from(cols).map_err(|_| Failure::ResourceLimit)?;
     let mut values = Vec::new();
     values
-        .try_reserve_exact(elements)
+        .try_reserve_exact(bytes.len() / 8)
         .map_err(|_| Failure::ResourceLimit)?;
-    let mut bytes = [0u8; 8];
-    for _ in 0..elements {
-        output
-            .read_exact(&mut bytes)
-            .map_err(|_| Failure::InvalidBackendOutput)?;
-        let value = i64::from_le_bytes(bytes);
+    let (chunks, remainder) = bytes.as_chunks::<8>();
+    if !remainder.is_empty() {
+        return Err(Failure::InvalidBackendOutput);
+    }
+    for chunk in chunks {
+        let value = i64::from_le_bytes(*chunk);
         if !(-bound..=bound).contains(&value) {
             return Err(Failure::InvalidBackendOutput);
         }

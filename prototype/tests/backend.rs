@@ -118,3 +118,56 @@ fn wide_extremes_reproduce_qualification() {
         }
     }
 }
+
+#[test]
+fn prepared_quintrit_is_exact_across_independent_calls() {
+    use computing_prototype::PreparedQuintrit;
+    #[cfg(target_arch = "x86_64")]
+    if !std::is_x86_feature_detected!("avx2") {
+        return;
+    }
+    let (rows, cols) = (32, 161);
+    let mut weights: Vec<i8> = [-1, 0, 1].into_iter().cycle().take(rows * cols).collect();
+    let expected_weights = weights.clone();
+    let prepared = PreparedQuintrit::new(&weights, rows, cols).unwrap();
+    weights.fill(0);
+    assert!(prepared.packed_bytes() > 0);
+    for batch in [1, 3, 16] {
+        let x: Vec<_> = [-128i8, 127, 0, 1, -1]
+            .into_iter()
+            .cycle()
+            .take(batch * cols)
+            .collect();
+        let reference = execute(
+            Backend::Oracle,
+            Request {
+                activations: &x,
+                weights: &expected_weights,
+                batch,
+                rows,
+                cols,
+            },
+        )
+        .unwrap();
+        assert_eq!(
+            prepared.execute(&x, batch).unwrap().values,
+            reference.values
+        );
+    }
+    assert!(matches!(
+        prepared.execute(&[], 1),
+        Err(Failure::Contract(_))
+    ));
+    assert!(matches!(
+        prepared.execute(&[], 0),
+        Err(Failure::UnsupportedBackend)
+    ));
+    assert!(matches!(
+        prepared.execute(&[], usize::MAX),
+        Err(Failure::ResourceLimit)
+    ));
+    assert!(matches!(
+        PreparedQuintrit::new(&[2; 32], 32, 1),
+        Err(Failure::Contract(_))
+    ));
+}

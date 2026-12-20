@@ -12,9 +12,46 @@ pub fn validate_request(request: Request<'_>) -> Result<(), Failure> {
     validated_weights(request).map(|_| ())
 }
 
+/// Validate output and activation extents against the shared prototype resource limits.
+/// # Errors
+/// Returns a typed shape or resource failure before computation.
+pub fn validate_activations(
+    activations: &[i8],
+    batch: usize,
+    rows: usize,
+    cols: usize,
+) -> Result<(), Failure> {
+    planner::bound(Request {
+        activations,
+        weights: &[],
+        batch,
+        rows,
+        cols,
+    })?;
+    Activations::new(activations, batch, cols)?;
+    Ok(())
+}
+
+/// Validate a weight matrix once, before backend-specific preparation.
+/// # Errors
+/// Returns the shared shape, weight or resource error.
+pub fn validate_weights(weights: &[i8], rows: usize, cols: usize) -> Result<(), Failure> {
+    validate_request(Request {
+        weights,
+        rows,
+        cols,
+        batch: 0,
+        activations: &[],
+    })
+}
+
 fn validated_weights(request: Request<'_>) -> Result<Vec<Ternary>, Failure> {
-    planner::bound(request)?;
-    Activations::new(request.activations, request.batch, request.cols)?;
+    validate_activations(
+        request.activations,
+        request.batch,
+        request.rows,
+        request.cols,
+    )?;
 
     let expected = request.rows * request.cols;
     if request.weights.len() != expected {

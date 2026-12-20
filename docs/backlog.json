@@ -484,7 +484,7 @@
       "status": "in_progress",
       "authorization": "OWNER_GO_2026-12-20_E04_INTEGRATION_PROTOTYPE_ONLY",
       "sessionBudget": "one bounded implementation/qualification checkpoint; split on limit",
-      "notes": "Owner authorized the bounded Quintrit and BitNet integration prototype; BitNet exactness correction recorded. Final E04 product decision and other E-packages remain HOLD. See docs/owner-decisions.md and prototype/README.md. Integrated exploratory comparison and exactness evidence recorded in docs/e04-backend-screen.md; P09 full shapes and lab confirmation remain blocked."
+      "notes": "Owner authorized the bounded Quintrit and BitNet integration prototype; BitNet exactness correction recorded. Final E04 product decision and other E-packages remain HOLD. See docs/owner-decisions.md and prototype/README.md. Integrated exploratory comparison and exactness evidence recorded in docs/e04-backend-screen.md; P09 full shapes and lab confirmation remain blocked. Immutable prepared weights for both accelerated paths and exploratory reuse measurements are recorded in docs/e04-prepared-weights.md; per-call BitNet process transport remains."
     },
     {
       "id": "E05",

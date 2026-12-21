@@ -182,7 +182,7 @@
       "status": "drafted",
       "authorization": "planning_only",
       "sessionBudget": "one specification checkpoint",
-      "notes": "Benchmark protocol pre-registered 2026-12-20: eight named workloads, primary shapes S1-S8 computable by both qualified candidates, seeded hashed inputs, exactness gate vs E01 oracle before timing, phase-separated accounting, distinct denominators (time, dense-equivalent GOPS, executed terms, memory incl. metadata, energy), ABBA interleaving, drift sentinel, invalid-run rules, evidence schema. P08 drafted and checked against the protocol 2026-12-20 (see docs/p08-numerical-api-contract.md P09 cross-check): no shape/seed/statistic/accounting amendment required, registration stands; authorizes no runs, lab claims BLOCKED, P07 not confirmed. See docs/p09-benchmark-protocol.md."
+      "notes": "Benchmark protocol pre-registered 2026-12-20: eight named workloads, primary shapes S1-S8 computable by both qualified candidates, seeded hashed inputs, exactness gate vs E01 oracle before timing, phase-separated accounting, distinct denominators (time, dense-equivalent GOPS, executed terms, memory incl. metadata, energy), ABBA interleaving, drift sentinel, invalid-run rules, evidence schema. P08 drafted and checked against the protocol 2026-12-20 (see docs/p08-numerical-api-contract.md P09 cross-check): no shape/seed/statistic/accounting amendment required, registration stands; authorizes no runs, lab claims BLOCKED, P07 not confirmed. See docs/p09-benchmark-protocol.md. Current prototype coverage after PR #25 is S1/S2/S8 by shape bounds only; S3/S4 exceed work and S5–S7 exceed weight limit. Resolve the full-range INT8 versus literal 0% zero-rate wording before decisions; no registered shapes dropped."
     },
     {
       "id": "P10",
@@ -269,7 +269,7 @@
       "status": "drafted",
       "authorization": "planning_only",
       "sessionBudget": "one specification checkpoint",
-      "notes": "Kernel architecture design drafted 2026-12-20: scalar E01 oracle first and permanent fallback, admitted Quintrit/BitNet as default ternary execution, own SIMD only for a measured gap one lane at a time (AVX512F/BW without VBMI/VNNI, 5-trit density with batched AVX2, adaptive sparse and pentary as gated hypotheses); dispatch probed once in planner including OS vector state, no unsupported instruction path, static dispatch in hot loops, no allocation/IO/locks in hot loops; tails via P13 canonical zero padding; P08 accumulator bounds with written tile proofs, saturating arithmetic forbidden in every lane (Quintrit non-wide LUT named as canonical failure); unsafe only as smallest intrinsic leaves in safe wrappers under P06, owner-level decision to relax forbid(unsafe_code), per-leaf oracle proof per P10; build-vs-adopt gates and P07 kill criteria restated per lane. Planning only: no code, measurements, lane choice, or P07 confirmation. See docs/p14-kernel-architecture-design.md."
+      "notes": "Kernel architecture design drafted 2026-12-20: scalar E01 oracle first and permanent fallback, admitted Quintrit/BitNet as default ternary execution, own SIMD only for a measured gap one lane at a time (AVX512F/BW without VBMI/VNNI, 5-trit density with batched AVX2, adaptive sparse and pentary as gated hypotheses); dispatch probed once in planner including OS vector state, no unsupported instruction path, static dispatch in hot loops, no allocation/IO/locks in hot loops; tails via P13 canonical zero padding; P08 accumulator bounds with written tile proofs, saturating arithmetic forbidden in every lane (Quintrit non-wide LUT named as canonical failure); unsafe only as smallest intrinsic leaves in safe wrappers under P06, owner-level decision to relax forbid(unsafe_code), per-leaf oracle proof per P10; build-vs-adopt gates and P07 kill criteria restated per lane. Planning only: no code, measurements, lane choice, or P07 confirmation. See docs/p14-kernel-architecture-design.md. PR #19 corrected the untiled BitNet extreme-input overflow with 1920-wide exactness fences; old raw timing is not the corrected wrapper."
     },
     {
       "id": "P15",
@@ -286,7 +286,7 @@
       "status": "drafted",
       "authorization": "planning_only",
       "sessionBudget": "one specification checkpoint",
-      "notes": "Executor design drafted 2026-12-20: validate-prepare-plan-execute lifecycle with immutable hand-offs; prepared weights and plans owned, immutable, shareable and reusable without revalidation rescan or silent transcoding; activations borrowed, output and workspace exclusive and non-aliasing, one writer per output tile; resource budget covering prepared/scratch/output bytes, total thread/process ceiling counting upstream internal parallelism and runner processes, aggregate concurrency and checked work bounds before allocation or worker startup; cooperative cancellation at plan-declared safe points with bounded upstream chunks and invalid output on any error; worker/upstream failure mapped to WorkerFailure with deterministic first-error identity, upstream panics prevented by prevalidation rather than catch_unwind; pooling/NUMA decision recorded as no library-global pool and no NUMA policy in v1, revisit only on verified-host measured evidence; no global mutable state or hidden caches; exact outputs bit-identical across thread counts, variants, reuse and concurrent calls, verified per P10. Planning only: no code, measurements, backend/lane choice, prototype limit change, or P07 confirmation. See docs/p15-executor-design.md."
+      "notes": "Executor design drafted 2026-12-20: validate-prepare-plan-execute lifecycle with immutable hand-offs; prepared weights and plans owned, immutable, shareable and reusable without revalidation rescan or silent transcoding; activations borrowed, output and workspace exclusive and non-aliasing, one writer per output tile; resource budget covering prepared/scratch/output bytes, total thread/process ceiling counting upstream internal parallelism and runner processes, aggregate concurrency and checked work bounds before allocation or worker startup; cooperative cancellation at plan-declared safe points with bounded upstream chunks and invalid output on any error; worker/upstream failure mapped to WorkerFailure with deterministic first-error identity, upstream panics prevented by prevalidation rather than catch_unwind; pooling/NUMA decision recorded as no library-global pool and no NUMA policy in v1, revisit only on verified-host measured evidence; no global mutable state or hidden caches; exact outputs bit-identical across thread counts, variants, reuse and concurrent calls, verified per P10. Planning only: no code, measurements, backend/lane choice, prototype limit change, or P07 confirmation. See docs/p15-executor-design.md. PRs #24/#25 establish finite groups and a bounded weight cap only; caller cancellation, general plan, peak budget and thread/concurrency policy are not yet implemented."
     },
     {
       "id": "P16",
@@ -305,7 +305,7 @@
       "status": "drafted",
       "authorization": "planning_only",
       "sessionBudget": "one specification checkpoint",
-      "notes": "Planner and adaptive policy design drafted 2026-12-20: no adaptive selection without a measured break-even beyond noise on a matching P11 host fingerprint; cloud-VM records (PR #20) explicitly excluded as evidence for lab hosts; until lab cost records exist Auto resolves to the scalar oracle at one thread and accelerated backends run only on explicit consumer choice within eligibility and P15 budget, explicit ineligible requests failing closed; cost model prices prepare amortized over the declared reuse horizon, conversions both ways, process startup/transport amortized only over a declared finite session bound (PR #24), kernel by measured shape class/thread/tile, and epilogue, with memory as a budget constraint; weight sparsity recorded at prepare time kept distinct from consumer-declared activation-sparsity bounds, assumptions affecting cost never semantics; cost records immutable and versioned with full P09 provenance, expiring by identity mismatch (pin, host, format); tuning and holdout shape sets separated before tuning, policy losing on holdout rejected not re-tuned; consumer-owned plan cache keyed by full input tuple including fingerprint and cost-record version, mismatch invalid; every plan carries its explanation as data and planning is deterministic with written tie-breaking; executed results bit-identical under any plan. Planning only: no code, measurements, autotuning, backend/lane choice, or P07 confirmation. See docs/p16-planner-design.md."
+      "notes": "Planner and adaptive policy design drafted 2026-12-20: no adaptive selection without a measured break-even beyond noise on a matching P11 host fingerprint; cloud-VM records (PR #20) explicitly excluded as evidence for lab hosts; until lab cost records exist Auto resolves to the scalar oracle at one thread and accelerated backends run only on explicit consumer choice within eligibility and P15 budget, explicit ineligible requests failing closed; cost model prices prepare amortized over the declared reuse horizon, conversions both ways, process startup/transport amortized only over a declared finite session bound (PR #24), kernel by measured shape class/thread/tile, and epilogue, with memory as a budget constraint; weight sparsity recorded at prepare time kept distinct from consumer-declared activation-sparsity bounds, assumptions affecting cost never semantics; cost records immutable and versioned with full P09 provenance, expiring by identity mismatch (pin, host, format); tuning and holdout shape sets separated before tuning, policy losing on holdout rejected not re-tuned; consumer-owned plan cache keyed by full input tuple including fingerprint and cost-record version, mismatch invalid; every plan carries its explanation as data and planning is deterministic with written tie-breaking; executed results bit-identical under any plan. Planning only: no code, measurements, autotuning, backend/lane choice, or P07 confirmation. See docs/p16-planner-design.md. Target scalar default is distinct from existing prototype Auto (eligible Quintrit else Oracle); no cost-record-driven selection exists. See docs/implementation-status.md."
     },
     {
       "id": "P17",
@@ -436,7 +436,8 @@
       "phase": "execution",
       "status": "in_progress",
       "authorization": "OWNER_GO_2026-12-19_E01_ONLY",
-      "sessionBudget": "one bounded implementation/qualification checkpoint; split on limit"
+      "sessionBudget": "one bounded implementation/qualification checkpoint; split on limit",
+      "notes": "Bounded Rust oracle and digit-group tests pass; independent Python/NumPy cross-reference and complete verification matrix remain planned under P10."
     },
     {
       "id": "E02",
@@ -452,7 +453,8 @@
       "phase": "execution",
       "status": "in_progress",
       "authorization": "OWNER_GO_2026-12-19_E02_QUINTRIT_ONLY",
-      "sessionBudget": "one bounded implementation/qualification checkpoint; split on limit"
+      "sessionBudget": "one bounded implementation/qualification checkpoint; split on limit",
+      "notes": "Quintrit candidate qualified on the tested domain only; broader Rust candidates not qualified."
     },
     {
       "id": "E03",
@@ -468,7 +470,8 @@
       "phase": "execution",
       "status": "in_progress",
       "authorization": "OWNER_GO_2026-12-19_E03_BITNET_ONLY",
-      "sessionBudget": "one bounded implementation/qualification checkpoint; split on limit"
+      "sessionBudget": "one bounded implementation/qualification checkpoint; split on limit",
+      "notes": "BitNet candidate qualified in the corrected tiled wrapper; earlier raw timings are not equivalent; other baseline candidates remain unqualified."
     },
     {
       "id": "E04",
@@ -486,7 +489,7 @@
       "status": "in_progress",
       "authorization": "OWNER_GO_2026-12-20_E04_INTEGRATION_PROTOTYPE_ONLY",
       "sessionBudget": "one bounded implementation/qualification checkpoint; split on limit",
-      "notes": "Owner authorized the bounded Quintrit and BitNet integration prototype; BitNet exactness correction recorded. Final E04 product decision and other E-packages remain HOLD. See docs/owner-decisions.md and prototype/README.md. Integrated exploratory comparison and exactness evidence recorded in docs/e04-backend-screen.md; P09 full shapes and lab confirmation remain blocked. Immutable prepared weights for both accelerated paths and exploratory reuse measurements are recorded in docs/e04-prepared-weights.md; per-call BitNet process transport remains. Finite independent groups amortize BitNet startup and transfer, with exactness evidence in docs/e04-finite-session.md. No interactive/persistent worker, full P09 lab decision remains open. The 18-Mi logical weight limit now admits synthetic BitNet 2B-4T projections with exact oracle parity; activation/output/work caps unchanged. See docs/e04-model-projections.md; full P09 lab evidence remains outstanding."
+      "notes": "Owner authorized the bounded Quintrit and BitNet integration prototype; BitNet exactness correction recorded. Final E04 product decision and other E-packages remain HOLD. See docs/owner-decisions.md and prototype/README.md. Integrated exploratory comparison and exactness evidence recorded in docs/e04-backend-screen.md; P09 full shapes and lab confirmation remain blocked. Immutable prepared weights for both accelerated paths and exploratory reuse measurements are recorded in docs/e04-prepared-weights.md; per-call BitNet process transport remains. Finite independent groups amortize BitNet startup and transfer, with exactness evidence in docs/e04-finite-session.md. No interactive/persistent worker, full P09 lab decision remains open. The 18-Mi logical weight limit now admits synthetic BitNet 2B-4T projections with exact oracle parity; activation/output/work caps unchanged. See docs/e04-model-projections.md; full P09 lab evidence remains outstanding. Specification/prototype crosswalk and next host checkpoint: docs/implementation-status.md. Final decision remains open."
     },
     {
       "id": "E05",

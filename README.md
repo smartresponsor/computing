@@ -5,7 +5,8 @@ CPU-native low-bit and adaptive sparse numerical computing R&D, with Rust as the
 
 Research goal: establish whether selected low-bit tensor representations and CPU kernels offer demonstrable value on commodity and older server CPUs, at equivalent quality, relative to the best existing libraries. Prefer adoption or upstream contribution where sufficient.
 
-- [First backend integration prototype](prototype/README.md)
+- [Current implementation status and specification crosswalk](docs/implementation-status.md)
+- [Backend integration prototype](prototype/README.md)
 - [Architecture and numerical contracts](docs/architecture.md)
 - [Research and provenance](docs/research.md)
 - [P01 source audit & provenance](docs/p01-source-provenance.md)
@@ -26,6 +27,10 @@ Research goal: establish whether selected low-bit tensor representations and CPU
 - [P16 planner and adaptive policy design](docs/p16-planner-design.md)
 - [E02 Quintrit qualification receipt](docs/e02-quintrit-qualification.md)
 - [E03 BitNet baseline receipt](docs/e03-bitnet-baseline.md)
+- [E04 integrated backend screen](docs/e04-backend-screen.md)
+- [E04 prepared-weight reuse](docs/e04-prepared-weights.md)
+- [E04 finite independent groups](docs/e04-finite-session.md)
+- [E04 model-shaped projections](docs/e04-model-projections.md)
 - [Benchmark and qualification plan](docs/qualification.md)
 - [Roadmap and decision gates](docs/roadmap.md)
 - [Machine-readable work packages](docs/backlog.json)

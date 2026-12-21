@@ -13,7 +13,7 @@ protocol), P10 (oracle verification), and P13 (representation).
 The bounded prototypes merged in PR #16 (Quintrit), PR #19 (BitNet
 through an isolated runner), PR #20 (exploratory backend screen), and
 PR #22 (immutable prepared-weight reuse for both accelerated paths)
-are evidence about integration costs, not the executor contract. In
+plus PR #24 (finite noninteractive groups) and PR #25 (bounded model-shaped weight arrays) are evidence about integration costs, not the executor contract. In
 particular, PR #20 showed preparation/packing and per-call process
 transport can dominate whole-API time on a cloud VM, and PR #22
 showed reuse removes the repeated packing while per-call BitNet
@@ -225,9 +225,11 @@ thread pool and makes no NUMA placement decisions.**
 - The plan bounds cancellation latency by bounding tile/chunk work:
   a single upstream call that cannot be interrupted must be small
   enough that waiting for it is acceptable, or the variant is not
-  selectable for cancellable execution. Chunking for cancellation
-  (as with the BitNet runner's fenced column blocks, PR #19) must
-  preserve exactness bounds per chunk and count its overhead.
+  selectable for cancellable execution. The BitNet column fences introduced by PR #19 establish exactness
+  bounds, not cooperative cancellation. The prototype has a 30-second
+  child-process wait deadline and reaping, but no caller cancellation
+  handle. A future cancellable executor must define safe points and
+  count chunking overhead separately.
 - For an isolated runner process, cancellation may terminate the
   child process, but only with reaping (no zombie/orphan workers),
   bounded wait, and the same invalid-output rule. Killing a process

@@ -321,9 +321,10 @@
       "deliverable": "Integration spec + compatibility matrix",
       "acceptance": "Library independent from shell; weights and framework license distinct.",
       "phase": "planning",
-      "status": "not_started",
+      "status": "drafted",
       "authorization": "planning_only",
-      "sessionBudget": "one specification checkpoint"
+      "sessionBudget": "one specification checkpoint",
+      "notes": "Integration boundary design drafted 2026-12-20: library independent from every shell, only typed values inward and results, typed errors, plan explanations and measured facts outward; Rust in-process consumer is the primary designed surface under P08/P15 rules with no added async or stability promise while publish=false, D08 and first consumer Q1 remain open; Candle named candidate framework custom-op host from P02 without being chosen, under translation-only, no-graph-semantics, typed-error rules, tract and mistral.rs deferred as runtime duplicates of P04 non-goals; CLI designed as thin shell owning arguments, files, loading and append-only exit-code mapping with no CLI-only numerical path; format loading and transcoding consumer-owned through discrete weights with provenance and P03 admission intact, prepared weights remaining an in-memory contract; Python optional and deferred, C ABI explicitly deferred with named reopening triggers (named non-Rust consumer, D08/distribution decision, stability commitment); backend Cargo features opt-in, additive and semantics-neutral with scalar oracle always compiled and Auto unchanged; API, prepared-format and shell versions on separate axes; Computing, admitted backend, framework host and model weights licenses kept distinct, weights unverified-excluded, no publication claimed. Planning only: no code, binding, CLI, consumer or framework choice, or P07 confirmation. See docs/p17-integration-boundary-design.md."
     },
     {
       "id": "P18",

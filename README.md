@@ -1,4 +1,3 @@
-
 # Computing
 CPU-native low-bit and adaptive sparse numerical computing R&D, with Rust as the candidate implementation language.
 
@@ -24,6 +23,7 @@ Research goal: establish whether selected low-bit tensor representations and CPU
 - [P13 representation specification](docs/p13-representation-specification.md)
 - [P14 kernel architecture design](docs/p14-kernel-architecture-design.md)
 - [P15 executor design](docs/p15-executor-design.md)
+- [P16 planner and adaptive policy design](docs/p16-planner-design.md)
 - [E02 Quintrit qualification receipt](docs/e02-quintrit-qualification.md)
 - [E03 BitNet baseline receipt](docs/e03-bitnet-baseline.md)
 - [Benchmark and qualification plan](docs/qualification.md)

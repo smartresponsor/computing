@@ -302,9 +302,10 @@
       "deliverable": "Planner spec + decision table",
       "acceptance": "No adaptive selection without measured break-even; include conversions.",
       "phase": "planning",
-      "status": "not_started",
+      "status": "drafted",
       "authorization": "planning_only",
-      "sessionBudget": "one specification checkpoint"
+      "sessionBudget": "one specification checkpoint",
+      "notes": "Planner and adaptive policy design drafted 2026-12-20: no adaptive selection without a measured break-even beyond noise on a matching P11 host fingerprint; cloud-VM records (PR #20) explicitly excluded as evidence for lab hosts; until lab cost records exist Auto resolves to the scalar oracle at one thread and accelerated backends run only on explicit consumer choice within eligibility and P15 budget, explicit ineligible requests failing closed; cost model prices prepare amortized over the declared reuse horizon, conversions both ways, process startup/transport amortized only over a declared finite session bound (PR #24), kernel by measured shape class/thread/tile, and epilogue, with memory as a budget constraint; weight sparsity recorded at prepare time kept distinct from consumer-declared activation-sparsity bounds, assumptions affecting cost never semantics; cost records immutable and versioned with full P09 provenance, expiring by identity mismatch (pin, host, format); tuning and holdout shape sets separated before tuning, policy losing on holdout rejected not re-tuned; consumer-owned plan cache keyed by full input tuple including fingerprint and cost-record version, mismatch invalid; every plan carries its explanation as data and planning is deterministic with written tie-breaking; executed results bit-identical under any plan. Planning only: no code, measurements, autotuning, backend/lane choice, or P07 confirmation. See docs/p16-planner-design.md."
     },
     {
       "id": "P17",

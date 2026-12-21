@@ -428,3 +428,107 @@ fn session_worker_failure_and_truncation_are_atomic() {
         }
     }
 }
+
+#[test]
+fn model_projection_shapes_match_reference_on_raw_prepared_and_group_paths() {
+    use computing_runner::ActivationBatch;
+    let executor = executor();
+    for (rows, cols) in [(6912, 2560), (2560, 6912), (2560, 2560)] {
+        // All positive weights and extreme activations exercise accumulation
+        // across many 1920-column native tiles (and the exact f32 conversion).
+        let weights = vec![1i8; rows * cols];
+        let negative = vec![-128i8; cols];
+        let positive = vec![127i8; 2 * cols];
+        let frames = [
+            ActivationBatch {
+                activations: &negative,
+                batch: 1,
+            },
+            ActivationBatch {
+                activations: &positive,
+                batch: 2,
+            },
+        ];
+        let oracle: Vec<_> = frames
+            .iter()
+            .map(|f| {
+                executor
+                    .execute(
+                        Backend::Oracle,
+                        Request {
+                            activations: f.activations,
+                            weights: &weights,
+                            batch: f.batch,
+                            rows,
+                            cols,
+                        },
+                    )
+                    .unwrap()
+                    .values
+            })
+            .collect();
+        assert_eq!(oracle[0], vec![-128 * i64::try_from(cols).unwrap(); rows]);
+        assert_eq!(
+            oracle[1],
+            vec![127 * i64::try_from(cols).unwrap(); 2 * rows]
+        );
+        for backend in [Backend::Quintrit, Backend::BitNet] {
+            let prepared = executor.prepare(backend, &weights, rows, cols).unwrap();
+            let expected: Vec<_> = frames
+                .iter()
+                .map(|f| {
+                    executor
+                        .execute(
+                            backend,
+                            Request {
+                                activations: f.activations,
+                                weights: &weights,
+                                batch: f.batch,
+                                rows,
+                                cols,
+                            },
+                        )
+                        .unwrap()
+                })
+                .collect();
+            for (i, result) in expected.iter().enumerate() {
+                assert_eq!(result.values, oracle[i]);
+                assert_eq!(
+                    prepared
+                        .execute(frames[i].activations, frames[i].batch)
+                        .unwrap(),
+                    *result
+                );
+            }
+            assert_eq!(prepared.execute_many(&frames).unwrap(), expected);
+        }
+    }
+}
+
+#[test]
+fn native_projection_budget_rejects_weight_or_aggregate_overflow() {
+    use std::io::Write;
+    use std::process::{Command, Stdio};
+    let path = std::env::var_os("COMPUTING_BITNET_WORKER").unwrap();
+    for (args, input) in [
+        (["1", "4609", "4096", "--pack-v1"], vec![]),
+        (["8", "6912", "2560", "--prepared-v1"], vec![]),
+        (
+            ["2", "6912", "2560", "--session-v1"],
+            [4u32.to_le_bytes(), 4u32.to_le_bytes()].concat(),
+        ),
+        (["32769", "1", "128", "--prepared-v1"], vec![]),
+        (["32769", "128", "128", "--prepared-v1"], vec![]),
+    ] {
+        let mut child = Command::new(&path)
+            .args(args)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .spawn()
+            .unwrap();
+        let _ = child.stdin.take().unwrap().write_all(&input);
+        let r = child.wait_with_output().unwrap();
+        assert_eq!(r.status.code(), Some(2)); // admission, not short input
+        assert_eq!(r.stdout, [] as [u8; 0]);
+    }
+}

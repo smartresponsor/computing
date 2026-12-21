@@ -171,3 +171,36 @@ fn prepared_quintrit_is_exact_across_independent_calls() {
         Err(Failure::Contract(_))
     ));
 }
+
+#[test]
+fn projection_weight_budget_changes_without_loosening_other_limits() {
+    use computing_prototype::validate_dimensions;
+    for (rows, cols) in [(6912, 2560), (2560, 6912), (2560, 2560), (4608, 4096)] {
+        assert!(validate_dimensions(1, rows, cols).is_ok());
+    }
+    assert_eq!(
+        validate_dimensions(1, 4609, 4096),
+        Err(Failure::ResourceLimit)
+    );
+    assert_eq!(
+        validate_dimensions(32_769, 1, 128),
+        Err(Failure::ResourceLimit)
+    );
+    assert_eq!(
+        validate_dimensions(32_769, 128, 1),
+        Err(Failure::ResourceLimit)
+    );
+    assert!(validate_dimensions(8, 4096, 4096).is_ok());
+    assert_eq!(
+        validate_dimensions(9, 4096, 4096),
+        Err(Failure::ResourceLimit)
+    );
+    assert_eq!(
+        validate_dimensions(8, 6912, 2560),
+        Err(Failure::ResourceLimit)
+    );
+    assert_eq!(
+        validate_dimensions(1, usize::MAX, usize::MAX),
+        Err(Failure::ResourceLimit)
+    );
+}

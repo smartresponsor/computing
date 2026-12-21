@@ -131,3 +131,15 @@ and exploratory VM comparison. No background service, runtime
 activation, custom kernel, physical lab authorization, limit increase,
 production release or final E04 product decision.
 See `docs/e04-finite-session.md`.
+
+## OD-2026-12-20-E04-PROJECTIONS — GO for bounded realistic shapes
+
+After PR #24 the owner replied "Go" to the proposed realistic
+synthetic LLM projection qualification and comparative benchmark.
+Scope: raise only the prototype logical weight cap to the bounded
+18-Mi-element limit, qualify the published BitNet 2B-4T dimensions
+with exact synthetic inputs and exploratory VM performance. Activation,
+output, work, ISA and group bounds remain unchanged. No actual model
+weights, arbitrary unbounded limits, P15 policy change, physical lab
+authorization, custom kernels, production release or final E04 decision.
+See `docs/e04-model-projections.md`.

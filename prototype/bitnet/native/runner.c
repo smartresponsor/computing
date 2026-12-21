@@ -64,6 +64,8 @@ static void pack_tile(uint8_t *packed, const int8_t *w, size_t m,
 }
 
 #define SESSION_FRAMES 64
+// Match the Rust prototype planner; only the logical weight cap changes.
+#define MAX_WEIGHT_ELEMENTS (18u * 1048576u)
 #define TILE_MAX (15u * 128u)
 
 typedef struct { double pack, prepare, kernel, epilogue; } PhaseTimes;
@@ -139,7 +141,7 @@ int main(int argc, char **argv) {
         return 2;
     // Raw (code*x), not just corrected ternary output, must fit exact f32:
     // |code*x| <= 256, so K <= 65536. All shape products fit size_t on x86-64.
-    if ((pack_only && first != 1) || k % 128 || k > 65536 || m*k > 4194304 ||
+    if ((pack_only && first != 1) || k % 128 || k > 65536 || m*k > MAX_WEIGHT_ELEMENTS ||
         (session && first > SESSION_FRAMES)) return 2;
     size_t count = session ? first : 1;
     size_t batches[SESSION_FRAMES], b = 0, max_batch = 0;

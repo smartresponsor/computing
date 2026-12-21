@@ -10,7 +10,8 @@ unit-scale ternary matrix products.
 - `Quintrit` explicitly refuses an unsupported CPU or shape; backend
   failures are errors, never an invisible fallback.
 - We validate all weight values, shapes, extent products and prototype
-  resource limits (131072 per dimension, 4194304 elements per matrix,
+  resource limits (131072 per dimension, 18874368 elements per weight
+  matrix, 4194304 per activation/output matrix,
   134217728 multiply-add terms). Quintrit's output transport must be
   finite, integral and within the declared integer bound.
 - Quintrit code is pinned, not copied; the standalone crate quarantines

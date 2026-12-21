@@ -283,9 +283,10 @@
       "deliverable": "Lifecycle + concurrency spec",
       "acceptance": "No global mutable state; no nested oversubscription; deterministic exact outputs.",
       "phase": "planning",
-      "status": "not_started",
+      "status": "drafted",
       "authorization": "planning_only",
-      "sessionBudget": "one specification checkpoint"
+      "sessionBudget": "one specification checkpoint",
+      "notes": "Executor design drafted 2026-12-20: validate-prepare-plan-execute lifecycle with immutable hand-offs; prepared weights and plans owned, immutable, shareable and reusable without revalidation rescan or silent transcoding; activations borrowed, output and workspace exclusive and non-aliasing, one writer per output tile; resource budget covering prepared/scratch/output bytes, total thread/process ceiling counting upstream internal parallelism and runner processes, aggregate concurrency and checked work bounds before allocation or worker startup; cooperative cancellation at plan-declared safe points with bounded upstream chunks and invalid output on any error; worker/upstream failure mapped to WorkerFailure with deterministic first-error identity, upstream panics prevented by prevalidation rather than catch_unwind; pooling/NUMA decision recorded as no library-global pool and no NUMA policy in v1, revisit only on verified-host measured evidence; no global mutable state or hidden caches; exact outputs bit-identical across thread counts, variants, reuse and concurrent calls, verified per P10. Planning only: no code, measurements, backend/lane choice, prototype limit change, or P07 confirmation. See docs/p15-executor-design.md."
     },
     {
       "id": "P16",

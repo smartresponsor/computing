@@ -23,6 +23,7 @@ Research goal: establish whether selected low-bit tensor representations and CPU
 - [P12 quantization specification](docs/p12-quantization-specification.md)
 - [P13 representation specification](docs/p13-representation-specification.md)
 - [P14 kernel architecture design](docs/p14-kernel-architecture-design.md)
+- [P15 executor design](docs/p15-executor-design.md)
 - [E02 Quintrit qualification receipt](docs/e02-quintrit-qualification.md)
 - [E03 BitNet baseline receipt](docs/e03-bitnet-baseline.md)
 - [Benchmark and qualification plan](docs/qualification.md)

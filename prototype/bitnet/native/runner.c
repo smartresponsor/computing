@@ -63,30 +63,108 @@ static void pack_tile(uint8_t *packed, const int8_t *w, size_t m,
     }
 }
 
+#define SESSION_FRAMES 64
+#define TILE_MAX (15u * 128u)
+
+typedef struct { double pack, prepare, kernel, epilogue; } PhaseTimes;
+
+// Execute exactly one independent frame; the session uses this same
+// corrected arithmetic and scratch as the existing one-shot modes.
+static int multiply_frame(const int8_t *x, const int8_t *w, size_t b, size_t m, size_t k,
+                          int prepared, int profile, int8_t *xtile, uint8_t *packed,
+                          float *out, int64_t *total, PhaseTimes *phases) {
+    const size_t tile_max = TILE_MAX;
+    for (size_t offset = 0; offset < k; offset += tile_max) {
+        size_t tile = k - offset < tile_max ? k - offset : tile_max;
+        double start = profile ? clock_ms() : 0;
+        for (size_t row = 0; row < b; row++)
+            memcpy(xtile + row*tile, x + row*k + offset, tile);
+        if (profile) phases->prepare += clock_ms() - start;
+        start = profile ? clock_ms() : 0;
+        if (prepared) {
+            // Tile order is contiguous, guard padding is recreated locally.
+            memset(packed, 0, m*tile/4 + 4096);
+            memcpy(packed, w + m*offset/4, m*tile/4);
+        } else {
+            pack_tile(packed, w, m, k, offset, tile);
+        }
+        if (profile) phases->pack += clock_ms() - start;
+        start = profile ? clock_ms() : 0;
+        for (size_t i = 0; i < b*m; i++) out[i] = NAN;
+        for (size_t i = b*m; i < b*m+4096; i++) out[i] = -777777.0f;
+        if (profile) phases->prepare += clock_ms() - start;
+        start = profile ? clock_ms() : 0;
+        size_t batch = b - b%4;
+        if (batch) ggml_gemm_i2_i8_s((int)tile, out, m, packed, xtile, (int)batch, (int)m);
+        for (size_t row = batch; row < b; row++)
+            ggml_gemv_i2_i8_s((int)tile, out+row*m, m, packed, xtile+row*tile, 1, (int)m);
+        if (profile) phases->kernel += clock_ms() - start;
+        start = profile ? clock_ms() : 0;
+        for (size_t i = b*m; i < b*m+4096; i++) if (out[i] != -777777.0f) return 0;
+        for (size_t row = 0; row < b; row++) {
+            int64_t sum = 0;
+            for (size_t col = 0; col < tile; col++) sum += xtile[row*tile+col];
+            for (size_t col = 0; col < m; col++) {
+                float v = out[row*m+col];
+                if (!isfinite(v) || truncf(v) != v || fabsf(v) > (float)(256*tile)) return 0;
+                int64_t corrected = (int64_t)v - sum;
+                if (corrected < -(int64_t)(128*tile) || corrected > (int64_t)(128*tile)) return 0;
+                total[row*m+col] += corrected;
+            }
+        }
+        if (profile) phases->epilogue += clock_ms() - start;
+    }
+    return 1;
+}
+
+static int read_batch(size_t *batch) {
+    uint8_t bytes[4];
+    if (fread(bytes, 1, sizeof bytes, stdin) != sizeof bytes) return 0;
+    uint32_t value = (uint32_t)bytes[0] | (uint32_t)bytes[1] << 8 |
+                     (uint32_t)bytes[2] << 16 | (uint32_t)bytes[3] << 24;
+    if (value == 0 || value > 131072) return 0;
+    *batch = value;
+    return 1;
+}
+
 int main(int argc, char **argv) {
-    size_t b, m, k;
+    size_t first, m, k;
     int profile = argc == 5 && strcmp(argv[4], "--profile") == 0;
     int pack_only = argc == 5 && strcmp(argv[4], "--pack-v1") == 0;
-    int prepared = argc == 5 && strcmp(argv[4], "--prepared-v1") == 0;
-    double pack = 0, prepare = 0, kernel = 0, epilogue = 0;
+    int session = argc == 5 && strcmp(argv[4], "--session-v1") == 0;
+    int prepared = session || (argc == 5 && strcmp(argv[4], "--prepared-v1") == 0);
+    PhaseTimes phases = {0};
     if ((argc != 4 && !profile && !pack_only && !prepared) || !supported() ||
-        !dimension(argv[1], &b) || !dimension(argv[2], &m) || !dimension(argv[3], &k))
+        !dimension(argv[1], &first) || !dimension(argv[2], &m) || !dimension(argv[3], &k))
         return 2;
     // Raw (code*x), not just corrected ternary output, must fit exact f32:
     // |code*x| <= 256, so K <= 65536. All shape products fit size_t on x86-64.
-    if ((pack_only && b != 1) || k % 128 || k > 65536 || b*k > 4194304 || m*k > 4194304 ||
-        b*m > 4194304 || b*m*k > 134217728) return 2;
+    if ((pack_only && first != 1) || k % 128 || k > 65536 || m*k > 4194304 ||
+        (session && first > SESSION_FRAMES)) return 2;
+    size_t count = session ? first : 1;
+    size_t batches[SESSION_FRAMES], b = 0, max_batch = 0;
+    for (size_t i = 0; i < count; i++) {
+        if (session) {
+            if (!read_batch(&batches[i])) return 2;
+        } else {
+            batches[i] = first;
+        }
+        b += batches[i];
+        if (batches[i] > max_batch) max_batch = batches[i];
+    }
+    // Apply the same per-operation bounds to the entire finite session.
+    if (b > 131072 || b*k > 4194304 || b*m > 4194304 || b*m*k > 134217728) return 2;
 
     size_t wbytes = prepared ? m*k/4 : m*k;
     int8_t *x = malloc(b*k), *w = malloc(wbytes);
     // GEMV accumulates 16-bit lanes over up to 32 blocks at the pin.
     // At most eight terms per lane per block, each absolute value <=256.
     // 15 blocks therefore bound the lane at 30720 before widening.
-    const size_t tile_max = 15 * 128;
+    const size_t tile_max = TILE_MAX;
     const size_t scratch_k = k < tile_max ? k : tile_max;
-    int8_t *xtile = malloc(b * scratch_k);
+    int8_t *xtile = malloc(max_batch * scratch_k);
     uint8_t *packed = calloc(m*scratch_k/4 + 4096, 1);
-    float *out = malloc((b*m + 4096) * sizeof *out);
+    float *out = malloc((max_batch*m + 4096) * sizeof *out);
     int64_t *total = calloc(b*m, sizeof *total);
     int rc = 3;
     if (!x || !w || !xtile || !packed || !out || !total) goto cleanup;
@@ -111,49 +189,17 @@ int main(int argc, char **argv) {
         rc = 0;
         goto cleanup;
     }
-    for (size_t offset = 0; offset < k; offset += tile_max) {
-        size_t tile = k - offset < tile_max ? k - offset : tile_max;
-        double start = profile ? clock_ms() : 0;
-        for (size_t row = 0; row < b; row++)
-            memcpy(xtile + row*tile, x + row*k + offset, tile);
-        if (profile) prepare += clock_ms() - start;
-        start = profile ? clock_ms() : 0;
-        if (prepared) {
-            // Tile order is contiguous, guard padding is recreated locally.
-            memset(packed, 0, m*tile/4 + 4096);
-            memcpy(packed, w + m*offset/4, m*tile/4);
-        } else {
-            pack_tile(packed, w, m, k, offset, tile);
-        }
-        if (profile) pack += clock_ms() - start;
-        start = profile ? clock_ms() : 0;
-        for (size_t i = 0; i < b*m; i++) out[i] = NAN;
-        for (size_t i = b*m; i < b*m+4096; i++) out[i] = -777777.0f;
-        if (profile) prepare += clock_ms() - start;
-        start = profile ? clock_ms() : 0;
-        size_t batch = b - b%4;
-        if (batch) ggml_gemm_i2_i8_s((int)tile, out, m, packed, xtile, (int)batch, (int)m);
-        for (size_t row = batch; row < b; row++)
-            ggml_gemv_i2_i8_s((int)tile, out+row*m, m, packed, xtile+row*tile, 1, (int)m);
-        if (profile) kernel += clock_ms() - start;
-        start = profile ? clock_ms() : 0;
-        for (size_t i = b*m; i < b*m+4096; i++) if (out[i] != -777777.0f) goto cleanup;
-        for (size_t row = 0; row < b; row++) {
-            int64_t sum = 0;
-            for (size_t col = 0; col < tile; col++) sum += xtile[row*tile+col];
-            for (size_t col = 0; col < m; col++) {
-                float v = out[row*m+col];
-                if (!isfinite(v) || truncf(v) != v || fabsf(v) > (float)(256*tile)) goto cleanup;
-                int64_t corrected = (int64_t)v - sum;
-                if (corrected < -(int64_t)(128*tile) || corrected > (int64_t)(128*tile)) goto cleanup;
-                total[row*m+col] += corrected;
-            }
-        }
-        if (profile) epilogue += clock_ms() - start;
+    size_t row_offset = 0;
+    for (size_t frame = 0; frame < count; frame++) {
+        size_t frame_batch = batches[frame];
+        if (!multiply_frame(x + row_offset*k, w, frame_batch, m, k, prepared,
+                            profile, xtile, packed, out, total + row_offset*m, &phases))
+            goto cleanup;
+        row_offset += frame_batch;
     }
     for (size_t i = 0; i < b*m; i++) if (!write_i64(total[i])) goto cleanup;
     if (fflush(stdout) != 0) goto cleanup;
-    if (profile) fprintf(stderr, "phases_ms %.9f %.9f %.9f %.9f\n", pack, prepare, kernel, epilogue);
+    if (profile) fprintf(stderr, "phases_ms %.9f %.9f %.9f %.9f\n", phases.pack, phases.prepare, phases.kernel, phases.epilogue);
     rc = 0;
 cleanup:
     free(x); free(w); free(xtile); free(packed); free(out); free(total);

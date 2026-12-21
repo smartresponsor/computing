@@ -121,3 +121,13 @@ process-local prepared-weight prototypes and exploratory VM comparison.
 No persistent service, custom SIMD kernels, shape-limit changes,
 physical lab authorization, release or final E04 product decision.
 See `docs/e04-prepared-weights.md`.
+
+## OD-2026-12-20-E04-FINITE-SESSION — GO for bounded groups
+
+After PR #22 the owner replied "Go" to the proposal to amortize
+BitNet process startup and packed transfer over independent prepared
+calls. Scope: one finite, noninteractive group, exactness qualification
+and exploratory VM comparison. No background service, runtime
+activation, custom kernel, physical lab authorization, limit increase,
+production release or final E04 product decision.
+See `docs/e04-finite-session.md`.

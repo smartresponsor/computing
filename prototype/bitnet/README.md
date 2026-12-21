@@ -82,3 +82,11 @@ independent requests. Preparation is immutable and executor scoped;
 packed bytes cannot be imported or exported. BitNet still launches a
 bounded worker per call. Existing one-shot and Auto behavior is unchanged.
 See [contract and exploratory evidence](../../docs/e04-prepared-weights.md).
+
+### Bounded groups
+
+`PreparedWeights::execute_many(&[ActivationBatch { activations, batch }])`
+uses one BitNet process for up to 64 known independent frames, subject
+to the existing resource bounds applied to the aggregate. Quintrit
+keeps its in-process prepared path. Any failure invalidates the whole
+group. See [finite group contract and measurements](../../docs/e04-finite-session.md).

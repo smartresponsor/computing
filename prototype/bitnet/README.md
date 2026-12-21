@@ -73,3 +73,12 @@ A second clean build via `native/build.sh` succeeded; release tests
 passed against that bridge as well. Direct malformed protocol fixtures
 (K=127, short input, invalid weight, extra input) returned nonzero with
 no output; valid -128 x +1 at K=128 returned -16384.
+
+### Explicit prepared-weight prototype
+
+Use `Executor::prepare(Backend::Quintrit | Backend::BitNet, weights, rows, cols)`
+followed by `PreparedWeights::execute(activations, batch)` for repeated
+independent requests. Preparation is immutable and executor scoped;
+packed bytes cannot be imported or exported. BitNet still launches a
+bounded worker per call. Existing one-shot and Auto behavior is unchanged.
+See [contract and exploratory evidence](../../docs/e04-prepared-weights.md).

@@ -112,3 +112,12 @@ screening harness, exactness and separately measured phases only.
 The physical Xeon lab, P09 decision-grade qualification, new optimized
 kernels, release and final E04 product decision remain unauthorized.
 See `docs/e04-backend-screen.md`.
+
+## OD-2026-12-20-E04-REUSE — GO for immutable prepared weights
+
+After PR #20 the owner replied "Go" to the proposal to eliminate
+repeated weight packing in Quintrit and BitNet. Scope: bounded
+process-local prepared-weight prototypes and exploratory VM comparison.
+No persistent service, custom SIMD kernels, shape-limit changes,
+physical lab authorization, release or final E04 product decision.
+See `docs/e04-prepared-weights.md`.

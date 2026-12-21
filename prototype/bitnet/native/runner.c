@@ -49,19 +49,36 @@ static double clock_ms(void) {
     return 1000.0 * (double)t.tv_sec + (double)t.tv_nsec / 1000000.0;
 }
 
+// One implementation of the existing tile packing for both raw and prepared modes.
+static void pack_tile(uint8_t *packed, const int8_t *w, size_t m,
+                      size_t k, size_t offset, size_t tile) {
+    memset(packed, 0, m*tile/4 + 4096);
+    for (size_t row = 0; row < m; row++) {
+        for (size_t col = 0; col < tile; col++) {
+            int value = w[row*k+offset+col];
+            size_t within = col % 128;
+            size_t index = row*(tile/4) + (col/128)*32 + within%32;
+            packed[index] |= (uint8_t)((unsigned)(value+1) << (6-2*(within/32)));
+        }
+    }
+}
+
 int main(int argc, char **argv) {
     size_t b, m, k;
     int profile = argc == 5 && strcmp(argv[4], "--profile") == 0;
+    int pack_only = argc == 5 && strcmp(argv[4], "--pack-v1") == 0;
+    int prepared = argc == 5 && strcmp(argv[4], "--prepared-v1") == 0;
     double pack = 0, prepare = 0, kernel = 0, epilogue = 0;
-    if ((argc != 4 && !profile) || !supported() ||
+    if ((argc != 4 && !profile && !pack_only && !prepared) || !supported() ||
         !dimension(argv[1], &b) || !dimension(argv[2], &m) || !dimension(argv[3], &k))
         return 2;
     // Raw (code*x), not just corrected ternary output, must fit exact f32:
     // |code*x| <= 256, so K <= 65536. All shape products fit size_t on x86-64.
-    if (k % 128 || k > 65536 || b*k > 4194304 || m*k > 4194304 ||
+    if ((pack_only && b != 1) || k % 128 || k > 65536 || b*k > 4194304 || m*k > 4194304 ||
         b*m > 4194304 || b*m*k > 134217728) return 2;
 
-    int8_t *x = malloc(b*k), *w = malloc(m*k);
+    size_t wbytes = prepared ? m*k/4 : m*k;
+    int8_t *x = malloc(b*k), *w = malloc(wbytes);
     // GEMV accumulates 16-bit lanes over up to 32 blocks at the pin.
     // At most eight terms per lane per block, each absolute value <=256.
     // 15 blocks therefore bound the lane at 30720 before widening.
@@ -73,9 +90,27 @@ int main(int argc, char **argv) {
     int64_t *total = calloc(b*m, sizeof *total);
     int rc = 3;
     if (!x || !w || !xtile || !packed || !out || !total) goto cleanup;
-    if (fread(x, 1, b*k, stdin) != b*k || fread(w, 1, m*k, stdin) != m*k ||
-        fgetc(stdin) != EOF || ferror(stdin)) goto cleanup;
-    for (size_t i = 0; i < m*k; i++) if (w[i] < -1 || w[i] > 1) goto cleanup;
+    if ((!pack_only && fread(x, 1, b*k, stdin) != b*k) ||
+        fread(w, 1, wbytes, stdin) != wbytes || fgetc(stdin) != EOF || ferror(stdin)) goto cleanup;
+    if (prepared) {
+        for (size_t i = 0; i < wbytes; i++) {
+            uint8_t v = (uint8_t)w[i];
+            // No reserved binary 11 code in any of the four 2-bit lanes.
+            if ((v & (v >> 1) & 0x55u) != 0) goto cleanup;
+        }
+    } else {
+        for (size_t i = 0; i < wbytes; i++) if (w[i] < -1 || w[i] > 1) goto cleanup;
+    }
+    if (pack_only) {
+        for (size_t offset = 0; offset < k; offset += tile_max) {
+            size_t tile = k - offset < tile_max ? k - offset : tile_max;
+            pack_tile(packed, w, m, k, offset, tile);
+            if (fwrite(packed, 1, m*tile/4, stdout) != m*tile/4) goto cleanup;
+        }
+        if (fflush(stdout) != 0) goto cleanup;
+        rc = 0;
+        goto cleanup;
+    }
     for (size_t offset = 0; offset < k; offset += tile_max) {
         size_t tile = k - offset < tile_max ? k - offset : tile_max;
         double start = profile ? clock_ms() : 0;
@@ -83,14 +118,12 @@ int main(int argc, char **argv) {
             memcpy(xtile + row*tile, x + row*k + offset, tile);
         if (profile) prepare += clock_ms() - start;
         start = profile ? clock_ms() : 0;
-        memset(packed, 0, m*tile/4 + 4096);
-        for (size_t row = 0; row < m; row++) {
-            for (size_t col = 0; col < tile; col++) {
-                int value = w[row*k+offset+col];
-                size_t within = col % 128;
-                size_t index = row*(tile/4) + (col/128)*32 + within%32;
-                packed[index] |= (uint8_t)((unsigned)(value+1) << (6-2*(within/32)));
-            }
+        if (prepared) {
+            // Tile order is contiguous, guard padding is recreated locally.
+            memset(packed, 0, m*tile/4 + 4096);
+            memcpy(packed, w + m*offset/4, m*tile/4);
+        } else {
+            pack_tile(packed, w, m, k, offset, tile);
         }
         if (profile) pack += clock_ms() - start;
         start = profile ? clock_ms() : 0;

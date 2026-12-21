@@ -339,9 +339,10 @@
       "deliverable": "Model acceptance protocol",
       "acceptance": "No comparison of incompatible quantizations as exact parity; target thresholds before experiments.",
       "phase": "planning",
-      "status": "not_started",
+      "status": "drafted",
       "authorization": "planning_only",
-      "sessionBudget": "one specification checkpoint"
+      "sessionBudget": "one specification checkpoint",
+      "notes": "Real-model validation design drafted 2026-12-21: acceptance protocol written before any experiment; same-model exact parity against the E01 oracle kept strictly separate from alternate-model quality, incompatible quantizations never reported as exact parity; no model admitted, every checkpoint remains unverified-excluded under P03 until identity, revision hash, weights license, tokenizer and dataset licenses are recorded in the admitting change; owner <=1% bar (P01 C11) explicitly not yet measurable until owner preregisters metric, reference model, relative-vs-percentage-points formula, held-out evaluation set, uncertainty method and failure rule; calibration, tuning and evaluation data disjoint by hashed identity, scales frozen before evaluation, prompts/context/decoding/retrieval fixed in preregistration; quality and P09 cost (speed, memory, energy only from a real counter) reported jointly against C11 on a P11-verified host; pentary remains an untested hypothesis (P01 C10) with no model, kernel or quality claim until same-parent ternary comparison passes this protocol; receipts mandatory for pass, fail, blocked and invalidated runs with selective reporting invalidating acceptance; seven-step gated acceptance sequence and five open owner questions recorded. Planning only: no download, calibration, evaluation, or P07 confirmation. See docs/p18-real-model-validation-design.md."
     },
     {
       "id": "P19",

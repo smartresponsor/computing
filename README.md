@@ -26,6 +26,7 @@ Research goal: establish whether selected low-bit tensor representations and CPU
 - [P15 executor design](docs/p15-executor-design.md)
 - [P16 planner and adaptive policy design](docs/p16-planner-design.md)
 - [P17 integration boundary design](docs/p17-integration-boundary-design.md)
+- [P18 real-model validation design](docs/p18-real-model-validation-design.md)
 - [E02 Quintrit qualification receipt](docs/e02-quintrit-qualification.md)
 - [E03 BitNet baseline receipt](docs/e03-bitnet-baseline.md)
 - [E04 integrated backend screen](docs/e04-backend-screen.md)

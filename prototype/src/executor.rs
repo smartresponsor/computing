@@ -12,6 +12,19 @@ pub fn validate_request(request: Request<'_>) -> Result<(), Failure> {
     validated_weights(request).map(|_| ())
 }
 
+/// Validate dimensions alone against shared prototype resource limits.
+/// # Errors
+/// Returns `ResourceLimit` before allocation for out-of-bound dimensions or products.
+pub fn validate_dimensions(batch: usize, rows: usize, cols: usize) -> Result<(), Failure> {
+    planner::bound(Request {
+        activations: &[],
+        weights: &[],
+        batch,
+        rows,
+        cols,
+    })
+}
+
 /// Validate output and activation extents against the shared prototype resource limits.
 /// # Errors
 /// Returns a typed shape or resource failure before computation.
@@ -21,13 +34,7 @@ pub fn validate_activations(
     rows: usize,
     cols: usize,
 ) -> Result<(), Failure> {
-    planner::bound(Request {
-        activations,
-        weights: &[],
-        batch,
-        rows,
-        cols,
-    })?;
+    validate_dimensions(batch, rows, cols)?;
     Activations::new(activations, batch, cols)?;
     Ok(())
 }

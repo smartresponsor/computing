@@ -2,8 +2,8 @@
 #![forbid(unsafe_code)]
 
 use computing_prototype::{
-    execute as execute_local, validate_activations, validate_request, validate_weights,
-    PreparedQuintrit,
+    execute as execute_local, validate_activations, validate_dimensions, validate_request,
+    validate_weights, PreparedQuintrit,
 };
 pub use computing_prototype::{Backend, ExecutedBackend, Failure, Request, ResultMatrix};
 use std::fs::{self, File, OpenOptions};
@@ -16,6 +16,7 @@ use std::time::{Duration, Instant};
 
 static SEQUENCE: AtomicU64 = AtomicU64::new(0);
 const DEADLINE: Duration = Duration::from_secs(30);
+const SESSION_FRAMES: usize = 64;
 
 /// Outer execution layer. The caller supplies a trusted, locally built worker.
 pub struct Executor {
@@ -120,6 +121,15 @@ pub struct PreparedWeights<'a> {
     cols: usize,
 }
 
+/// One independent activation matrix in an explicitly bounded group.
+#[derive(Clone, Copy, Debug)]
+pub struct ActivationBatch<'a> {
+    /// Row-major B*K full-range signed i8 activations.
+    pub activations: &'a [i8],
+    /// Number of rows B.
+    pub batch: usize,
+}
+
 impl PreparedWeights<'_> {
     /// Retained prepared weight bytes, excluding allocation overhead and execution scratch.
     #[must_use]
@@ -127,6 +137,85 @@ impl PreparedWeights<'_> {
         match &self.variant {
             PreparedVariant::Quintrit(p) => p.packed_bytes(),
             PreparedVariant::BitNet(p) => p.len(),
+        }
+    }
+
+    /// Execute one finite group of independent inputs in order.
+    /// `BitNet` launches one worker, transmits the prepared weights once and
+    /// retains the original per-frame kernel dispatch. Quintrit uses its
+    /// in-process prepared implementation. No background worker or partial
+    /// result is returned. Every frame must be supplied before execution.
+    /// # Errors
+    /// Rejects empty/oversized groups, invalid frames, aggregate resource
+    /// overflow, or any backend/worker failure.
+    pub fn execute_many(
+        &self,
+        frames: &[ActivationBatch<'_>],
+    ) -> Result<Vec<ResultMatrix>, Failure> {
+        if frames.is_empty() {
+            return Err(Failure::UnsupportedBackend);
+        }
+        if frames.len() > SESSION_FRAMES {
+            return Err(Failure::ResourceLimit);
+        }
+        let mut total_batch = 0usize;
+        for frame in frames {
+            validate_activations(frame.activations, frame.batch, self.rows, self.cols)?;
+            if frame.batch == 0 {
+                return Err(Failure::UnsupportedBackend);
+            }
+            total_batch = total_batch
+                .checked_add(frame.batch)
+                .ok_or(Failure::ResourceLimit)?;
+            validate_dimensions(total_batch, self.rows, self.cols)?;
+        }
+        match &self.variant {
+            PreparedVariant::Quintrit(p) => frames
+                .iter()
+                .map(|f| p.execute(f.activations, f.batch))
+                .collect(),
+            PreparedVariant::BitNet(packed) => {
+                let mut header = Vec::with_capacity(frames.len() * 4);
+                for frame in frames {
+                    header.extend(
+                        u32::try_from(frame.batch)
+                            .map_err(|_| Failure::ResourceLimit)?
+                            .to_le_bytes()
+                            .map(|v| i8::from_ne_bytes([v])),
+                    );
+                }
+                let mut raw: Vec<&[i8]> = Vec::with_capacity(frames.len() + 1);
+                raw.push(&header);
+                raw.extend(frames.iter().map(|frame| frame.activations));
+                let bytes = run_process(
+                    &self.executor.worker,
+                    [frames.len(), self.rows, self.cols],
+                    Some("--session-v1"),
+                    &raw,
+                    packed,
+                    total_batch * self.rows * 8,
+                )?;
+                let mut offset = 0;
+                let mut results = Vec::with_capacity(frames.len());
+                for frame in frames {
+                    let end = offset + frame.batch * self.rows * 8;
+                    let values = decode_output(
+                        bytes
+                            .get(offset..end)
+                            .ok_or(Failure::InvalidBackendOutput)?,
+                        self.cols,
+                    )?;
+                    results.push(ResultMatrix {
+                        values,
+                        backend: ExecutedBackend::BitNetAvx2,
+                    });
+                    offset = end;
+                }
+                if offset != bytes.len() {
+                    return Err(Failure::InvalidBackendOutput);
+                }
+                Ok(results)
+            }
         }
     }
 

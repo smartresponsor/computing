@@ -231,3 +231,200 @@ fn native_prepared_protocol_rejects_malformed_bytes() {
         assert_eq!(result.stdout, [] as [u8; 0]);
     }
 }
+
+#[test]
+fn bounded_session_preserves_each_frame_and_order() {
+    use computing_runner::ActivationBatch;
+    let executor = executor();
+    for (rows, cols) in [(32, 128), (32, 2048), (32, 16384), (18, 4096)] {
+        let weights: Vec<_> = [-1i8, 0, 1].into_iter().cycle().take(rows * cols).collect();
+        let activations: Vec<_> = [(1, -128), (5, 127), (4, -1), (3, 0), (1, 123)]
+            .into_iter()
+            .map(|(b, v)| vec![v; b * cols])
+            .collect();
+        let frames: Vec<_> = activations
+            .iter()
+            .map(|x| ActivationBatch {
+                activations: x,
+                batch: x.len() / cols,
+            })
+            .collect();
+        let reference: Vec<_> = frames
+            .iter()
+            .map(|f| {
+                executor
+                    .execute(
+                        Backend::Oracle,
+                        Request {
+                            activations: f.activations,
+                            weights: &weights,
+                            batch: f.batch,
+                            rows,
+                            cols,
+                        },
+                    )
+                    .unwrap()
+                    .values
+            })
+            .collect();
+        for backend in [Backend::BitNet, Backend::Quintrit] {
+            if backend == Backend::Quintrit && rows % 32 != 0 {
+                continue;
+            }
+            let p = executor.prepare(backend, &weights, rows, cols).unwrap();
+            let expected: Vec<_> = frames
+                .iter()
+                .map(|f| p.execute(f.activations, f.batch).unwrap())
+                .collect();
+            let actual = p.execute_many(&frames).unwrap();
+            assert_eq!(actual, expected);
+            assert_eq!(
+                actual.into_iter().map(|r| r.values).collect::<Vec<_>>(),
+                reference
+            );
+            // Reusing the plan for a new finite group cannot retain prior outputs.
+            assert_eq!(p.execute_many(&frames[1..3]).unwrap(), expected[1..3]);
+        }
+    }
+}
+
+#[test]
+fn session_validates_every_frame_and_aggregate_before_execution() {
+    use computing_runner::ActivationBatch;
+    let executor = executor();
+    let x = vec![1i8; 1024 * 64];
+    let valid = ActivationBatch {
+        activations: &x,
+        batch: 64,
+    };
+    let invalid = ActivationBatch {
+        activations: &x[..1],
+        batch: 64,
+    };
+    let empty = ActivationBatch {
+        activations: &[],
+        batch: 0,
+    };
+    let w = vec![1; 1024 * 1024];
+    for backend in [Backend::BitNet, Backend::Quintrit] {
+        let p = executor.prepare(backend, &w, 1024, 1024).unwrap();
+        assert!(matches!(
+            p.execute_many(&[]),
+            Err(Failure::UnsupportedBackend)
+        ));
+        assert!(matches!(
+            p.execute_many(&[valid, invalid]),
+            Err(Failure::Contract(_))
+        ));
+        assert!(matches!(
+            p.execute_many(&[valid, empty]),
+            Err(Failure::UnsupportedBackend)
+        ));
+        assert!(matches!(
+            p.execute_many(&[valid; 3]),
+            Err(Failure::ResourceLimit)
+        )); // aggregate terms
+        assert!(matches!(
+            p.execute_many(&[valid; 65]),
+            Err(Failure::ResourceLimit)
+        ));
+        let small = vec![1i8; 1024];
+        let f = ActivationBatch {
+            activations: &small,
+            batch: 1,
+        };
+        assert_eq!(
+            p.execute_many(&[f]).unwrap(),
+            vec![p.execute(&small, 1).unwrap()]
+        );
+    }
+}
+
+#[test]
+fn native_session_rejects_invalid_full_stream_before_output() {
+    use std::io::Write;
+    use std::process::{Command, Stdio};
+    let path = std::env::var_os("COMPUTING_BITNET_WORKER").unwrap();
+    let mut valid = Vec::new();
+    valid.extend(1u32.to_le_bytes());
+    valid.extend(2u32.to_le_bytes());
+    valid.extend(vec![0u8; 3 * 128]);
+    valid.extend(vec![0x55u8; 32]); // packed zero ternary weights
+    let mut trailing = valid.clone();
+    trailing.push(0);
+    let mut reserved = valid.clone();
+    *reserved.last_mut().unwrap() = 255;
+    let mut zero = valid.clone();
+    zero[..4].fill(0);
+    let mut huge = valid.clone();
+    huge[..4].copy_from_slice(&u32::MAX.to_le_bytes());
+    for (count, mode, stream) in [
+        ("2", "--session-v1", valid[..valid.len() - 1].to_vec()),
+        ("2", "--session-v1", trailing),
+        ("2", "--session-v1", reserved),
+        ("2", "--session-v1", zero),
+        ("2", "--session-v1", huge),
+        ("65", "--session-v1", valid.clone()),
+        ("2", "--session-v2", valid.clone()),
+        ("2", "--session-v1", vec![1, 0, 0]), // incomplete header
+    ] {
+        let mut child = Command::new(&path)
+            .args([count, "1", "128", mode])
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .spawn()
+            .unwrap();
+        let _ = child.stdin.take().unwrap().write_all(&stream);
+        let result = child.wait_with_output().unwrap();
+        assert!(!result.status.success());
+        assert_eq!(result.stdout, [] as [u8; 0]);
+    }
+}
+
+#[test]
+fn session_worker_failure_and_truncation_are_atomic() {
+    use computing_runner::ActivationBatch;
+    use std::os::unix::fs::{DirBuilderExt, PermissionsExt};
+    struct Cleanup(std::path::PathBuf);
+    impl Drop for Cleanup {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.0);
+        }
+    }
+    let dir = std::env::temp_dir().join(format!("computing-session-test-{}", std::process::id()));
+    std::fs::DirBuilder::new().mode(0o700).create(&dir).unwrap();
+    let cleanup = Cleanup(dir);
+    let worker = cleanup.0.join("worker");
+    let input = [0i8; 128];
+    let frames = [ActivationBatch {
+        activations: &input,
+        batch: 1,
+    }; 2];
+    for (body, expected) in [
+        ("head -c 16 /dev/zero", None),
+        ("head -c 8 /dev/zero; exit 3", Some(Failure::BackendFailure)),
+        ("head -c 8 /dev/zero", Some(Failure::InvalidBackendOutput)),
+        ("head -c 17 /dev/zero", Some(Failure::InvalidBackendOutput)),
+    ] {
+        // This fixture refuses per-frame worker calls; only the explicit group
+        // protocol can succeed. No trusted native code is replaced.
+        std::fs::write(&worker,format!("#!/bin/sh\ncase \"$4\" in\n--pack-v1) head -c 32 /dev/zero;;\n--session-v1) [ \"$1\" = 2 ] || exit 4; {body};;\n*) exit 5;;\nesac\n")).unwrap();
+        std::fs::set_permissions(&worker, std::fs::Permissions::from_mode(0o700)).unwrap();
+        let executor = Executor::new(&worker).unwrap();
+        let prepared = executor
+            .prepare(Backend::BitNet, &[0; 128], 1, 128)
+            .unwrap();
+        match expected {
+            None => assert_eq!(
+                prepared
+                    .execute_many(&frames)
+                    .unwrap()
+                    .iter()
+                    .map(|r| r.values.clone())
+                    .collect::<Vec<_>>(),
+                vec![vec![0], vec![0]]
+            ),
+            Some(error) => assert_eq!(prepared.execute_many(&frames), Err(error)),
+        }
+    }
+}

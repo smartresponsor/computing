@@ -64,7 +64,13 @@ Primary decision shapes (the ones the P07 value bar and kill
 criteria are judged on). All are computable by both qualified
 candidates: M is a multiple of 64 (Quintrit tile) and K a multiple
 of 128 (BitNet I2_S block), so neither candidate needs padding the
-other does not.
+other does not at kernel level. That does not imply admission by the
+bounded integration prototype. After PR #25, S1, S2 and S8 fit its
+current logical weight and term caps; S3/S4 exceed the work cap and
+S5/S6/S7 exceed the weight cap (S7 also exceeds work). No shape is
+deleted from this registration. A complete P09 decision run requires
+qualified support for all primary shapes or an explicit prospective
+protocol amendment before timing. See [current status](implementation-status.md).
 
 | ID | Workload | B | M | K |
 |---|---|---|---|---|
@@ -96,8 +102,13 @@ not silently dropped and not padded into comparability.
 Density axes: weight zero-rate 33% for primary timing (near the
 ternary training regime and the E02/E03 fixture), with 0% and 80%
 as secondary sensitivity points; 95% only for sparse-lane
-exploration. Activation zero-rate 0% for primary; sparse-activation
-claims need their own registration. Zero pattern is unstructured
+exploration. The initial activation zero-rate field said 0%, while the primary
+distribution below is uniform over the full signed INT8 domain
+(including zero). These cannot both be literal. Before a decision run,
+confirm the intended interpretation: no injected activation sparsity,
+with the natural 1/256 zero probability of uniform INT8 (record observed
+density). Do not silently exclude zero or relabel previous exploratory
+runs. Sparse-activation claims need their own registration. Zero pattern is unstructured
 random unless a structured pattern is named in advance.
 
 ## Inputs: identical, seeded, hashed
@@ -156,7 +167,12 @@ is not a receipt:
 - **Kernel**: the multiply itself, inputs already in format.
 - **Epilogue**: scale application, activation-sum subtraction,
   output conversion — whatever the caller must still do.
-- **End-to-end warm**: prepare + kernel + epilogue per call.
+- **End-to-end warm**: actual consumer-visible wall time per call or
+  explicitly named finite group, including validation, conversions,
+  allocation, transport, process startup/teardown and output handling
+  wherever applicable. Separately priced phases must not double-count
+  those costs. Group wall time divided by frame count is amortized
+  throughput, not interactive single-request latency.
 - **Cold**: fresh-process first call, all-in.
 
 Amortization is stated, never assumed: packing cost is reported

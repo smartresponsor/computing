@@ -3,9 +3,9 @@
 Status: planning only, drafted 2026-12-20 (America/Chicago) under owner
 GO for this package. This document designs kernels; it authorizes no
 implementation, no measurements, and no lab claims. The P07
-recommendation remains preliminary and unconfirmed, E04 and every
-E-package beyond the narrow E01/E02/E03 authorizations remain
-`HOLD_OWNER_GO`, and lab hardware remains unverified (P11), so every
+recommendation remains preliminary and unconfirmed. E04 final product
+decision and all execution beyond recorded bounded owner GO exceptions
+remain on HOLD, and lab hardware remains unverified (P11), so every
 statement about Gold 6130 / E5-2680 v4 performance stays BLOCKED.
 Depends on P08 (numerical API contract) and P13 (representation);
 reads with P06 (Rust conventions, unsafe policy), P09 (benchmark
@@ -23,7 +23,7 @@ is skipped because a faster one looks obvious.
    "approximately this output". The scalar path is also the permanent
    portable fallback on any CPU, including unknown ones.
 2. **Admitted upstream behind the contract.** Quintrit wide paths
-   (E02) and BitNet I2_S (E03) are the default ternary execution,
+   (E02) and BitNet I2_S (E03, corrected wrapper in PR #19) are the preferred existing ternary candidates,
    wrapped by our validation so upstream panics and shape constraints
    never reach the consumer (P08 upstream mapping). This is the
    adopt/extend default from P07; designing our own kernel does not
@@ -45,7 +45,7 @@ baseline on verified lab hardware, or a meaningful memory/energy
 advantage, at ≤1% quality degradation on an owner-approved metric).
 
 - **AVX2 ternary (own).** Both lab CPUs have AVX2, and BitNet already
-  ships an exact tiled AVX2 GEMM there (E03), while Quintrit's AVX2
+  has an AVX2 GEMM path admitted with the exactness fences in PR #19, while Quintrit's AVX2
   wide GEMV repeats per token at B>1 (E02). An own AVX2 kernel is
   therefore justified only by the density lane: 5-trit packing
   (1.6 bits/weight pure packing, P13) with true batched processing,
@@ -139,6 +139,14 @@ The P08 bounds are the design contract, restated as kernel rules:
   policy forbids selecting it, and any own design containing a
   saturating step without a reachability proof is rejected at
   design review, before code.
+- BitNet at the E03 pin is not intrinsically exact for all admitted
+  full-range inputs: untiled GEMV at K=16384, X=-128 and W=+1 returned
+  +2097152 instead of -2097152. PR #19 limits every native invocation
+  to 15 blocks (1920 columns, i16 lane bound 15*8*256=30720), applies
+  correction per tile and accumulates exact i64 partials. Raw code*X
+  has magnitude bound 256 per term before correction, not 128.
+  The narrow Quintrit path and unfenced BitNet path remain excluded;
+  old E03 timings are not corrected-wrapper timings.
 - Summation order is free (exact integer addition cannot round), so
   tiling/threading/vectorization need no determinism apology; output
   is bit-identical across variants and thread counts, and a variant

@@ -12,7 +12,10 @@ versioning, memory accounting), P12 quantization specification
 `src/codec.rs` (digit order and invalid-code ranges). The bounded
 Quintrit prototype merged in PR #16 is an existing fact in `master`;
 this specification neither modifies it nor treats its internal layout
-as the canonical Computing representation.
+as the canonical Computing representation. PR #22 and #24 added opaque
+backend-specific prepared bytes and finite groups, not canonical P13
+serialization, scale metadata or import/export. The E01 codecs cover
+one digit group at a time, not a full versioned row-wise tensor format.
 
 ## Scope and terms
 

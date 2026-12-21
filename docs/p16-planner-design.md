@@ -13,8 +13,8 @@ contract), P09 (benchmark protocol), and P10 (oracle verification).
 The bounded prototypes merged in PR #16 (Quintrit), PR #19 (BitNet
 through an isolated runner), PR #20 (exploratory backend screen),
 PR #22 (reusable prepared weights), and PR #24 (finite BitNet session
-amortizing worker startup) are evidence about where costs sit, not a
-planner. PR #20's cloud-VM numbers in particular must never seed an
+amortizing worker startup), and PR #25 (bounded model-shaped projections)
+are evidence about where costs sit, not a planner. PR #20's cloud-VM numbers in particular must never seed an
 automatic choice for the owner's Xeon hosts: they were exploratory,
 on different silicon, and P09 exists precisely to keep such numbers
 from becoming policy. Where a prototype's `Auto` picks an accelerated
@@ -57,8 +57,10 @@ clock, and consults no global state.
   never merge into one "sparsity" number: a sparse-weight lane is
   chosen from the recorded weight density, a sparse-activation lane
   only from a consumer-declared activation bound, and a plan that
-  assumed activation sparsity the call then violates is still exact,
-  merely slower — sparsity assumptions affect cost, never semantics.
+  assumed activation sparsity must verify actual input semantics at
+  execution. If the bound is violated, use an explicitly admitted
+  exact fallback or reject before computation; never omit nonzero
+  terms. Sparsity assumptions affect cost, never semantics.
 - **Host fingerprint**: the P11 machine report identity — CPU model
   and stepping, verified ISA flags, core/socket topology, memory
   configuration — as a recorded value, not a fresh probe. A plan is
@@ -81,11 +83,12 @@ The cost of a candidate plan is the sum of phase costs, each taken
 from the cost record, none assumed zero:
 
 ```text
-total = prepare / reuse_horizon
-      + convert_in + convert_out
-      + process_start / session_length
-      + kernel(B, M, K, threads, tiles)
-      + epilogue
+amortized_per_frame = one_time_prepare / reuse_horizon_frames
+                    + session_fixed_cost / frames_per_session
+                    + per_frame_validation_and_transport
+                    + convert_in + convert_out
+                    + kernel(B, M, K, threads, tiles)
+                    + epilogue
 ```
 
 - **Prepare** is packing/transcoding into the candidate's format
@@ -103,7 +106,17 @@ total = prepare / reuse_horizon
   (PR #24) amortizes startup over its declared request bound and no
   further; the planner prices the session the consumer declared,
   not an imagined infinite one, and a plan may not extend a session
-  past its bound to make the arithmetic prettier.
+  past its bound to make the arithmetic prettier. Session fixed cost
+  includes startup, teardown and one packed-weight transfer when
+  applicable; frame-specific input/output transport and validation
+  are counted separately. Reuse horizon and session length are
+  measured in independent frames, not matrix rows or tokens.
+  Phases must be measured as disjoint intervals; if only the full
+  consumer wall time exists, use it directly without adding overlapping
+  components or inferring transport by subtracting unrelated medians.
+  A finite group's amortized throughput is not B=1 response latency.
+  Cost comparisons require identical frame shape and workload semantics;
+  B4 arithmetic and four independent B1 frames are different scenarios.
 - **Kernel** cost is indexed by shape class, thread count, and tile
   shape from the cost record — measured, not modeled from peak
   FLOPS. Tile shapes come from the candidate's admitted set (P14);
@@ -180,9 +193,12 @@ the unseen seed P09 already requires.
 A plan may be cached by the consumer as an immutable value (P15).
 The planner itself keeps no cache and no global state; if a cache
 exists it is consumer-owned and keyed by the full input tuple:
-problem shape class, alphabet, scale kind, prepared format version,
-host fingerprint, budget, reuse horizon, consumer policy, and the
-cost-record version the decision used. Any key component changing —
+exact dimensions (or the plan's explicitly admitted B range),
+alphabet, scale kind/group size, prepared format version and compatible
+prepared weight identity, candidate/upstream pin, host fingerprint,
+budget, reuse horizon, consumer policy, and cost-record version. Shape
+class indexes cost evidence, not a license to reuse a dimension-specific
+plan for another shape. Any key component changing —
 including a cost record being superseded or expiring — is a
 different plan, recomputed from inputs. A cached plan whose
 fingerprint no longer matches the host is invalid and must not
@@ -231,9 +247,11 @@ choose a backend or lane, confirm P07, or widen any prototype's
 scope. It does not authorize runtime autotuning, online learning,
 or benchmarking inside a consumer's process. The first real cost
 records still wait on P11 host verification, owner permission naming
-the machine, and P09 sessions on that machine; until then `Auto`
-means the scalar default and accelerated paths run only when the
-consumer asks for them by name.
+the machine, and P09 sessions on that machine; until then the future P16 `Auto` policy means scalar default. The
+current prototype `Auto` still selects eligible Quintrit and otherwise
+Oracle; explicit BitNet and explicit Quintrit remain the only comparison
+choices. Aligning implementation with P16 requires a separate authorized
+planner slice; this document does not change behavior.
 
 ## Acceptance check (backlog P16)
 

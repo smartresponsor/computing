@@ -6,7 +6,7 @@ the numerical contract a future Computing library would expose; it
 authorizes no code, no benchmark run, and no lab access, and it does
 not confirm the P07 preliminary recommendation (owner decision
 pending; the external review of P07 is recorded as an external check
-only). E04 remains `HOLD_OWNER_GO`.
+only). E04 final product decision remains on HOLD; subsequent bounded integration GO exceptions are recorded in owner-decisions.md. See [current status](implementation-status.md).
 
 Inputs: P04 product boundary (validate → prepare → plan → execute),
 P06 Rust conventions (proposed, not canon-approved), the E01 oracle

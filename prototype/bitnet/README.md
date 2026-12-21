@@ -36,8 +36,9 @@ cargo fmt --check
 cargo clippy --all-targets --locked -- -D warnings
 ```
 
-No new SIMD implementation, performance measurement, application
-runtime or model weights. See the IP register for MIT obligations and
+No new SIMD implementation, application runtime or model weights.
+The initial integration qualification below predates subsequent
+exploratory VM benchmarks; see [current status](../../docs/implementation-status.md). See the IP register for MIT obligations and
 remaining fork review before source reuse or redistribution.
 
 ## Exactness correction discovered during integration

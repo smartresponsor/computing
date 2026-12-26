@@ -124,6 +124,8 @@ pub enum WorkerMessage {
     Ready,
     /// Terminal worker receipt.
     Finished(WorkerReport),
+    /// Malformed, oversized, or out-of-order protocol input.
+    Invalid,
 }
 
 /// Exact expected job identity established by the caller before launch.
@@ -360,8 +362,7 @@ struct Session<'a> {
 /// monotonic deadlines, process identity/reap and journal continuity internally.
 ///
 /// `live_allowed` is the caller's gate. The live binary passes
-/// [`LIVE_SUPERVISION_ENABLED`], which is false. Tests pass true only with
-/// mocks. A false gate returns before any probe or worker call.
+/// [`LIVE_SUPERVISION_ENABLED`], which is false. Offline tests pass true only with mocks or harmless OS fixtures. A false gate returns before any probe or worker call.
 #[must_use]
 pub fn supervise<P, W, C>(
     policy: &Policy,
@@ -479,7 +480,7 @@ where
     }
     let finished = match await_message(session, probe, worker, clock) {
         Ok(WorkerMessage::Finished(report)) => report,
-        Ok(WorkerMessage::Ready) => return Status::WorkerProtocolInvalid,
+        Ok(WorkerMessage::Ready | WorkerMessage::Invalid) => return Status::WorkerProtocolInvalid,
         Err(status) => return status,
     };
     if let Err(status) = verify_report(&finished, &session.policy.binding) {
@@ -535,6 +536,13 @@ where
         let alive = worker.is_alive();
         check_budget(session, clock)?;
         if !alive {
+            // A real child can exit between the first nonblocking poll and
+            // the liveness check. Drain its final bounded receipt once.
+            let final_message = worker.poll();
+            check_budget(session, clock)?;
+            if let Some(message) = final_message {
+                return Ok(message);
+            }
             return Err(Status::WorkerReceiptUnavailable);
         }
         let before = clock.now_ms();

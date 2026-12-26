@@ -58,3 +58,15 @@ for this slice; worker IPC and bounded output capture, graceful stop protocol,
 proof of process-tree containment, real telemetry and actual CUDA integration
 remain separate. Synchronous OS calls cannot be forcibly interrupted by this
 primitive. `run_live` remains statically held; no activation is authorized.
+
+## Offline real-worker IPC
+
+The Unix-stream adapter uses a one-shot JOB/READY/GO/RESULT protocol with
+bounded nonblocking reads, exact admitted binding, actual EOF and process
+exit witness. Real Linux fixtures only run the checked-in harmless Python
+worker, with synthetic probes. No shell, CUDA, driver or host telemetry.
+Malformed, oversized, premature and trailing data deny success. The
+protocol is not authentication of a malicious worker; trusted code and
+independent numerical evidence remain required. Direct-child containment
+only, no descendants, no arbitrary live admission. The live source hold and
+production hold remain false.

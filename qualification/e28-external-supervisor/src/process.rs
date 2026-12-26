@@ -44,6 +44,14 @@ impl BoundedChild {
     /// path or an OS spawn failure. Spawn itself is not interruptible. A late
     /// spawn still returns the handle so cleanup cannot lose ownership.
     pub fn spawn(command: &mut Command, deadline: Instant) -> io::Result<Self> {
+        command
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null());
+        Self::spawn_configured(command, deadline)
+    }
+
+    pub(crate) fn spawn_configured(command: &mut Command, deadline: Instant) -> io::Result<Self> {
         if Instant::now() >= deadline {
             return Err(io::Error::new(
                 io::ErrorKind::TimedOut,
@@ -56,11 +64,7 @@ impl BoundedChild {
                 "absolute trusted executable required",
             ));
         }
-        let child = command
-            .stdin(Stdio::null())
-            .stdout(Stdio::null())
-            .stderr(Stdio::null())
-            .spawn()?;
+        let child = command.spawn()?;
         Ok(Self { child, exit: None })
     }
 
@@ -70,7 +74,7 @@ impl BoundedChild {
         self.exit
     }
 
-    fn sample_exit(&mut self) -> io::Result<Option<ExitStatus>> {
+    pub(crate) fn sample_exit(&mut self) -> io::Result<Option<ExitStatus>> {
         if self.exit.is_none() {
             self.exit = self.child.try_wait()?;
         }

@@ -21,6 +21,9 @@ mod policy;
 
 pub mod process;
 
+#[cfg(unix)]
+pub mod worker_ipc;
+
 pub use policy::{
     supervise, BootWitness, JobBinding, JournalWindow, MonoClock, Policy, Probe, ProbeError,
     Report, Status, ThermalSample, Wait, Worker, WorkerFault, WorkerMessage, WorkerOutcome,

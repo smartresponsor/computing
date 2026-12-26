@@ -137,3 +137,42 @@ It does not implement a managed worker IPC adapter or attest successful
 worker exit, live telemetry, GPU correctness, or production readiness.
 The Rust supervisor and GPU admission holds remain unchanged. No live
 qualification, master merge, or deployment is implied by this result.
+
+## Managed worker IPC native qualification fixture (2026-12-26)
+
+The owner executed five synthetic worker cases in disposable user-systemd
+services on Ubuntu Gold, without sudo, using the existing IPC fixture.
+The parent verifies Unix peer credentials against the exact unit MainPID,
+invocation, cgroup and PID/start-time identity before granting the job.
+Success requires an exact RESULT frame, actual EOF, the matching manager
+ExecMainPID and exited/zero status, followed by independently verified cgroup
+cleanup. Neither the wrapper's exit nor a worker-declared PASS is enough.
+
+| Case | Outcome |
+| --- | --- |
+| Valid binding, EOF and manager exit 0 | Accepted |
+| Valid result, manager exit 7 | Rejected |
+| Result before READY/GO | Rejected; no launch granted |
+| Trailing frame | Rejected |
+| Stall with independently identified detached SIGTERM-ignoring child | Rejected; manager timeout |
+
+All five cgroups were removed; all exact observed process identities
+disappeared. Script SHA-256:
+`6ccf8a8f61dccdf7f08f5a9addd4404a5244db1e3bdeb69ed4c9042fcaa04979`.
+Owner receipt SHA-256:
+`feeb946e3947a8773a48ced2499401eb104e50130c325dd4a1a4165df97d65f1`.
+The checked-in tool is byte-identical to the owner-qualified candidate.
+Its parser/IPC self-test runs without service-manager access:
+
+```sh
+/usr/bin/python3 -I -B qualification/e28-external-supervisor/tools/qualify-contained-ipc.py --selftest
+```
+
+For a separately authorized owner-run qualification, stage this tool,
+`tools/qualify-process-tree.py` and `tests/fixtures/worker.py` together into
+a private disposable directory, verify all three hashes, and use
+`--qualify`. The harness pins both helper and fixture bytes. It does not
+accept arbitrary executable paths and does not invoke CUDA. This proves
+the native IPC/containment acceptance route for trusted fixtures; it is
+not an integrated Rust Worker implementation, hard telemetry watchdog or
+production readiness attestation. The static holds remain unchanged.

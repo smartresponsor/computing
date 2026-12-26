@@ -113,3 +113,92 @@ fn stalled_actual_worker_is_stopped_and_reaped() {
     assert!(report.requires_owner_recovery);
     assert!(!report.automatic_retry_allowed);
 }
+
+fn managed_exercise(
+    command: Command,
+    native: bool,
+) -> (computing_gpu_supervisor::Report, Option<i32>) {
+    let mut policy = Policy::e28_host();
+    policy.total_ms = if native { 20_000 } else { 3_000 };
+    policy.case_ms = if native { 16_000 } else { 2_000 };
+    // Synthetic probes only; real telemetry cadence is not qualified.
+    policy.sample_ms = 30_000;
+    policy.reap_grace_ms = 300;
+    let clock = Clock(Instant::now());
+    let mut worker =
+        IpcWorker::new_managed_fixture(command, clock.0 + Duration::from_millis(policy.total_ms));
+    let report = supervise(&policy, &mut SyntheticProbe, &mut worker, &clock, true);
+    (report, worker.reaped_exit_code())
+}
+
+fn mock_relay(mode: &str) -> Command {
+    let mut command = Command::new("/usr/bin/python3");
+    command.args([
+        "-I",
+        "-B",
+        concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/tests/fixtures/managed_bridge.py"
+        ),
+        mode,
+    ]);
+    command
+}
+
+#[test]
+fn managed_relay_needs_exact_containment_and_reaped_zero() {
+    let (report, exit) = managed_exercise(mock_relay("pass"), false);
+    assert_eq!(report.status, Status::CandidateNumericalPassNotQualified);
+    assert_eq!(report.worker_reaped, Some(true));
+    assert_eq!(exit, Some(0));
+    assert!(!report.production_ready);
+    for mode in ["missing", "wrong", "extra", "zero_inv", "relay_nonzero"] {
+        let (report, exit) = managed_exercise(mock_relay(mode), false);
+        assert_ne!(
+            report.status,
+            Status::CandidateNumericalPassNotQualified,
+            "{mode}"
+        );
+        assert!(report.requires_owner_recovery, "{mode}");
+        assert_eq!(report.worker_reaped, Some(false), "{mode}");
+        assert_eq!(exit, None, "{mode}");
+        assert!(!report.automatic_retry_allowed);
+    }
+}
+
+#[test]
+#[ignore = "owner-only synthetic native user-systemd fixtures; no GPU"]
+fn native_managed_relay_acceptance() {
+    let root = std::path::PathBuf::from(
+        std::env::var_os("E28_MANAGED_FIXTURE_DIR").expect("owner staged fixture directory"),
+    );
+    assert!(root.is_absolute());
+    for mode in ["pass", "nonzero", "early", "trailing", "stall_tree"] {
+        let mut command = Command::new("/usr/bin/python3");
+        command
+            .args(["-I", "-B"])
+            .arg(root.join("managed-worker-relay.py"))
+            .args(["--mode", mode]);
+        let (report, exit) = managed_exercise(command, true);
+        if mode == "pass" {
+            assert_eq!(report.status, Status::CandidateNumericalPassNotQualified);
+            assert_eq!(report.worker_reaped, Some(true));
+            assert_eq!(exit, Some(0));
+        } else {
+            assert_ne!(
+                report.status,
+                Status::CandidateNumericalPassNotQualified,
+                "{mode}"
+            );
+            assert!(report.requires_owner_recovery, "{mode}");
+            assert_eq!(exit, None, "{mode}");
+            assert_eq!(report.worker_reaped, Some(false), "{mode}");
+            if mode == "early" {
+                assert!(!report.launch_permission_issued);
+            }
+        }
+        assert!(!report.production_ready);
+        assert!(!report.automatic_retry_allowed);
+        println!("native managed relay {mode}: {:?}", report.status);
+    }
+}

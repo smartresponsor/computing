@@ -176,3 +176,28 @@ accept arbitrary executable paths and does not invoke CUDA. This proves
 the native IPC/containment acceptance route for trusted fixtures; it is
 not an integrated Rust Worker implementation, hard telemetry watchdog or
 production readiness attestation. The static holds remain unchanged.
+
+## Rust managed-fixture IPC adapter
+
+The one-shot IPC adapter has a separate trusted managed-fixture relay mode.
+It preserves the direct worker protocol, with one additional terminal
+`CONTAINED <invocation> <pid> <start-ticks> <empty|removed> ZERO` frame
+produced only by the trusted relay, after independent manager exit and
+process-tree cleanup checks. The inner worker cannot append this frame:
+its stream is validated separately. An ordinary reaped relay, absent or
+malformed containment witness, or nonzero relay exit does not establish
+worker exit. The policy marks recovery required and never retries. The
+relay's own lifetime is not a proof of inner service cleanup; the unit has
+an independent runtime timeout, and an interrupted relay without a
+positive receipt remains owner recovery.
+
+The checked-in Python relay is fixture-only and accepts a fixed synthetic
+mode, not an arbitrary command. It pins the existing acceptance harness,
+which pins the worker and process-tree helper. No GPU, real telemetry,
+production admission, or live entry is enabled. The normal Rust suite
+exercises synthetic relay and malformed witness cases. The explicit
+ignored owner-only test stages the four exact fixture files together
+(relay, native contained IPC harness, process-tree helper and worker.py),
+then exercises the managed relay using the user systemd manager and
+synthetic probes. Neither fixture establishes protection from malicious
+same-UID processes or a bounded live telemetry watchdog.

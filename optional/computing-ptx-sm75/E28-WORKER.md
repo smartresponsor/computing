@@ -1,0 +1,35 @@
+# E28 fixed-fixture CUDA worker (live hold)
+
+This binary is built only in the optional CUDA crate, not the CPU oracle.
+It is statically refused before input or CUDA initialization while both
+`LIVE_QUALIFICATION_ENABLED` and `PRODUCTION_READY` remain false.
+No environment variable or CLI argument releases this hold.
+
+The future managed worker interface accepts exactly one JOB with a
+bounded session token, one of two owner-defined fixture IDs, exact PCI
+`00000000:01:00.0`, SHA-256 of the canonical little-endian i64 output,
+and a launch count of one. The worker emits READY only after validating
+the binding, and never opens CUDA until the exact GO frame. It requires
+agreement of the scalar oracle, fixed expected output and actual packed
+GPU vector; no CPU fallback. Explicit release and context close must
+succeed, launch count must equal one and live bytes must be zero before
+the RESULT PASS frame. Parent-side EOF, manager exit and containment are
+separate requirements.
+
+| Fixture | Exact expected i64 output |
+| --- | --- |
+| e28-ternary-first | [157, 40] |
+| e28-pentary-extreme | [506] |
+
+The worker-specific loader checks the selected ordinal's PCI string via
+the documented [CUDA Driver API cuDeviceGetPCIBusId](https://docs.nvidia.com/cuda/cuda-driver-api/cuda_driver_api/group__CUDA__MEM.html)
+before context creation. Device mismatch, unavailable identity or driver
+error refuse execution. No alternate ordinal is searched.
+
+Offline tests exercise the worker protocol with injected synthetic
+results, the independent scalar oracle, and mocked PCI ABI. The actual
+binary is statically disabled, and cannot be passed into the current
+synthetic-only managed relay. A separate owner-approved live candidate
+must establish an exact executable hash, real manager admission, GPU
+preflight, telemetry continuity/cadence and a bounded run window; no
+live qualification or production claim is made here.

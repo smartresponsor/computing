@@ -82,6 +82,7 @@ extern "C" {
 type CuInit = unsafe extern "C" fn(u32) -> i32;
 type CuDeviceGetCount = unsafe extern "C" fn(*mut i32) -> i32;
 type CuDeviceGet = unsafe extern "C" fn(*mut i32, i32) -> i32;
+type CuDeviceGetPciBusId = unsafe extern "C" fn(*mut i8, i32, i32) -> i32;
 type CuDeviceGetAttribute = unsafe extern "C" fn(*mut i32, i32, i32) -> i32;
 type CuDriverGetVersion = unsafe extern "C" fn(*mut i32) -> i32;
 type CuCtxCreate = unsafe extern "C" fn(*mut *mut c_void, u32, i32) -> i32;
@@ -132,6 +133,7 @@ struct Api {
     device_count: CuDeviceGetCount,
     device_get: CuDeviceGet,
     device_attr: CuDeviceGetAttribute,
+    device_pci: CuDeviceGetPciBusId,
     driver_version: CuDriverGetVersion,
     ctx_create: CuCtxCreate,
     ctx_destroy: CuCtxDestroy,
@@ -174,6 +176,7 @@ impl Api {
         let device_count = load_fn(handle, b"cuDeviceGetCount\0")?;
         let device_get = load_fn(handle, b"cuDeviceGet\0")?;
         let device_attr = load_fn(handle, b"cuDeviceGetAttribute\0")?;
+        let device_pci = load_fn(handle, b"cuDeviceGetPCIBusId\0")?;
         let driver_version = load_fn(handle, b"cuDriverGetVersion\0")?;
         let ctx_create = load_fn(handle, b"cuCtxCreate_v2\0")?;
         let ctx_destroy = load_fn(handle, b"cuCtxDestroy_v2\0")?;
@@ -196,6 +199,7 @@ impl Api {
             device_count,
             device_get,
             device_attr,
+            device_pci,
             driver_version,
             ctx_create,
             ctx_destroy,
@@ -715,6 +719,20 @@ impl PtxLoader {
     ///
     /// [`PackedGpu::execute`]: computing_oracle::backend::PackedGpu::execute
     pub fn open() -> Result<Self, Error> {
+        Self::open_inner(false)
+    }
+
+    /// E28 Ubuntu Gold only: independently identify the selected CUDA device
+    /// as the fixed PCI function before creating any context or JIT module.
+    ///
+    /// # Errors
+    /// Returns an error for a closed live gate, unavailable device, identity
+    /// mismatch, or any loader failure. No fallback to another ordinal.
+    pub fn open_e28_gold() -> Result<Self, Error> {
+        Self::open_inner(true)
+    }
+
+    fn open_inner(require_gold: bool) -> Result<Self, Error> {
         if !crate::LIVE_QUALIFICATION_ENABLED {
             return Err(fault("live qualification supervisor not verified"));
         }
@@ -734,6 +752,9 @@ impl PtxLoader {
         // SAFETY: ordinal 0 is in range because the count is at least 1.
         let rc = unsafe { (api.device_get)(&raw mut device, 0) };
         api.check(rc, "cuDeviceGet failed")?;
+        if require_gold {
+            verify_gold_pci(&api, device)?;
+        }
         let major = attribute(&api, device, ATTR_MAJOR)?;
         let minor = attribute(&api, device, ATTR_MINOR)?;
         if (major, minor) != (7, 5) {
@@ -942,6 +963,26 @@ fn kind_tag(kind: &str) -> Result<u8, Error> {
 
 fn grid_blocks(nout: u32) -> Option<u32> {
     nout.checked_add(BLOCK - 1).map(|sum| sum / BLOCK)
+}
+
+fn verify_gold_pci(api: &Api, device: i32) -> Result<(), Error> {
+    // CUDA Driver API: cuDeviceGetPCIBusId(char *pciBusId, int len, CUdevice dev).
+    // A 32-byte caller-owned buffer exceeds the documented 13-byte minimum.
+    let mut bytes = [0xff_u8; 32];
+    // SAFETY: bytes is writable for exactly the passed size and device is
+    // the driver-selected valid ordinal. No pointer is retained.
+    let rc = unsafe { (api.device_pci)(bytes.as_mut_ptr().cast(), 32, device) };
+    if rc != 0 || !gold_pci_bytes(&bytes) {
+        return Err(fault("E28 CUDA PCI identity mismatch"));
+    }
+    Ok(())
+}
+
+fn gold_pci_bytes(bytes: &[u8]) -> bool {
+    let Some(nul) = bytes.iter().position(|b| *b == 0) else {
+        return false;
+    };
+    matches!(&bytes[..nul], b"0000:01:00.0" | b"00000000:01:00.0")
 }
 
 fn attribute(api: &Api, device: i32, attrib: i32) -> Result<i32, Error> {
@@ -1237,6 +1278,15 @@ mod mock_contract {
     stub!(count(*mut i32));
     stub!(device(*mut i32, i32));
     stub!(attr(*mut i32, i32, i32));
+    unsafe extern "C" fn gold_pci(out: *mut i8, len: i32, device: i32) -> i32 {
+        let bytes = b"0000:01:00.0\0";
+        if len < 13 || device != 0 {
+            return 999;
+        }
+        // SAFETY: the caller supplies a writable length-checked buffer.
+        unsafe { std::ptr::copy_nonoverlapping(bytes.as_ptr(), out.cast(), bytes.len()) };
+        0
+    }
     stub!(create(*mut *mut c_void, u32, i32));
     stub!(alloc(*mut u64, usize));
     stub!(free(u64));
@@ -1323,6 +1373,7 @@ mod mock_contract {
             device_count: count,
             device_get: device,
             device_attr: attr,
+            device_pci: gold_pci,
             driver_version: count,
             ctx_create: create,
             ctx_destroy: destroy,
@@ -1411,5 +1462,27 @@ mod mock_contract {
     #[test]
     fn mock_live_open_stays_blocked_before_dlopen() {
         assert!(matches!(PtxLoader::open(), Err(Error::BackendFault { .. })));
+        assert!(matches!(
+            PtxLoader::open_e28_gold(),
+            Err(Error::BackendFault { .. })
+        ));
+    }
+
+    #[test]
+    fn mock_gold_pci_identity_is_exact() {
+        assert!(verify_gold_pci(&api(), 0).is_ok());
+        assert!(matches!(
+            verify_gold_pci(&api(), 1),
+            Err(Error::BackendFault { .. })
+        ));
+        assert!(gold_pci_bytes(b"00000000:01:00.0\0"));
+        for bad in [
+            b"0000:01:00.1\0".as_slice(),
+            b"0000:01:00.0",
+            b"0000:02:00.0\0",
+            b"",
+        ] {
+            assert!(!gold_pci_bytes(bad));
+        }
     }
 }

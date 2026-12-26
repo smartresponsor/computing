@@ -1,5 +1,7 @@
 # P11 Lab and host plan (hardware qualification procedure)
 
+Local GPU research candidate added: owner-reported working HP GTX 1650 Mobile (4 GiB). See [M3.G local GPU qualification](gpu-qualification.md) for evidence limits and safety gates. R730xd remains the CPU lab target; distributed cluster and VM excluded from this milestone.
+
 Status: drafted 2026-12-20 (America/Chicago). Planning only. This
 document authorizes no host access, no measurement run, and no code,
 and it does not confirm the P07 preliminary recommendation; the owner

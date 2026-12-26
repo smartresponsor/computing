@@ -65,7 +65,7 @@ consumer-specific convenience API is admitted.
   transport.
 - No proprietary disk format; existing formats (GGUF and peers) are read
   by the consumer's loader, not by the core.
-- No GPU, AMX or ARM in the initial scope; x86-64 AVX2 first,
+- No GPU, AMX or ARM in the original CPU implementation scope; x86-64 AVX2 first,
   AVX512F/BW second, portable scalar always.
 - No cloning or translating ZVD Technology_constructor (proprietary,
   evaluation only; P01 C02, P03 excluded).
@@ -229,3 +229,6 @@ P04) and, with P05, P06 (Rust design conventions); P07 (preliminary
 build/reuse decision) needs P02+P03+P04+P06. P08 (numerical API
 contract) depends on P04 and can now be specified against this fence.
 E04 remains `HOLD_OWNER_GO` and still waits on the rest of E02/E03.
+
+## Scope reconciliation (2026-12-25)
+The original CPU scope remains unchanged. [M3.G local GPU qualification](gpu-qualification.md) adds an isolated local GPU research lane, not a product runtime commitment.

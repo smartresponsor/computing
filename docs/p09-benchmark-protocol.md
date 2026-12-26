@@ -1,5 +1,7 @@
 # P09 Benchmark protocol pre-registration
 
+Preserve this preregistered CPU matrix. [M3.G local GPU qualification](gpu-qualification.md) is an additive GPU protocol; cross-device comparisons require identical inputs, correctness, phase boundaries and separately reported transfer-inclusive latency.
+
 Status: drafted 2026-12-20 (America/Chicago). Planning only. This
 protocol authorizes no benchmark run, no lab access, and no code. It
 does not confirm the P07 preliminary recommendation; the owner has

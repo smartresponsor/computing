@@ -1,4 +1,6 @@
 # Benchmark, verification and acceptance protocol
+
+The original CPU benchmark protocol remains authoritative for CPU results. [M3.G local GPU qualification](gpu-qualification.md) adds separately identified GPU correctness, transfer-inclusive timings and crossover gates; CPU VM evidence is not physical lab evidence.
 Draft, not executed. Preregister all thresholds, data, models, licenses and baselines before experiments.
 
 Independent Python/NumPy plus scalar Rust i64 reference; golden vectors, shape/stride/size/overflow, invalid floats and metadata, extrema, tails, zero-size policy. Test all 125 base5 and 243 base3 complete valid codes plus invalid codes and tail policy; property/fuzz roundtrips, malformed data, sparse/dense equivalence, tiling, seeded fixtures. Test each ISA against independent oracle; negative unsupported dispatch, disassembly, minimal documented unsafe, Miri only where applicable, sanitizers where supported. Compare 1T/multithread exact output; exclusive workspace, cancellation, caps, worker errors, no warmed inner-loop allocation.

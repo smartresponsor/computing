@@ -1,5 +1,7 @@
 # P16 Planner and adaptive policy design
 
+Historical CPU planner rules remain intact. [M3.G local GPU qualification](gpu-qualification.md) proposes a measured CPU/GPU crossover policy; explicit backend selection first, and CPU fallback. Network scheduling is deferred.
+
 Status: planning only, drafted 2026-12-20 (America/Chicago) under owner
 GO for this package. This document designs how a plan is chosen; it
 authorizes no implementation, no measurements, no autotuning, and no

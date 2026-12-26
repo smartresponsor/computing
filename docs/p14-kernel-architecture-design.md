@@ -1,5 +1,7 @@
 # P14 Kernel architecture design
 
+Historical CPU kernel design remains intact. [M3.G local GPU qualification](gpu-qualification.md) qualifies a separate existing CUDA execution path against the same oracle before any custom kernel or product backend decision.
+
 Status: planning only, drafted 2026-12-20 (America/Chicago) under owner
 GO for this package. This document designs kernels; it authorizes no
 implementation, no measurements, and no lab claims. The P07

@@ -1,4 +1,6 @@
 # Governance, decisions and risks
+
+The [M3.G local GPU qualification](gpu-qualification.md) lane retains the existing license, signed-source, canon and package admission gates. No new dependency, driver, production activation or release is approved by this documentation.
 Canonizating owns normative rules, Gating deterministic enforcement, Inspecting contextual advisory quality. Rust profile reserved in PAQ-12; paired Phase A #418/#419 prerequisite. Crosswalk existing Canon001/004/006/019; never duplicate rule IDs or claim Rust PASS before qualification. Native rustfmt, clippy, tests, audit, deny, fuzz and Miri where applicable. Stable toolchain, edition and MSRV pending verification. No governance repository mutations as part of docs-only init.
 
 ADR queue: reuse/adopt/extend/build/stop; product boundaries/roles; formats; ISA dispatch; lifecycle/concurrency; planner; integration; governance; release. Open owner decisions: actual scope following benchmark, crate name, Rust version, precision/scales, quality/energy threshold and datasets, available lab hosts, profile timing, licenses/commercialization, development authorization. Repository name Computing confirmed; no frozen product scope or license grant.

@@ -1,5 +1,7 @@
 # P15 Executor design
 
+Historical CPU executor design remains intact. [M3.G local GPU qualification](gpu-qualification.md) proposes explicit device residency and transfer boundaries; no implicit device selection, driver ownership or new runtime contract.
+
 Status: planning only, drafted 2026-12-20 (America/Chicago) under owner
 GO for this package. This document designs the executor lifecycle and
 concurrency contract; it authorizes no implementation, no measurements,

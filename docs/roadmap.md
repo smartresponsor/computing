@@ -1,4 +1,6 @@
 # Roadmap and execution gates
+
+Scope reconciliation proposal: M3.G / RUST-24 (#539) is additive to the CPU roadmap. Existing gates and package authorizations remain unchanged. See [M3.G local GPU qualification](gpu-qualification.md).
 Planning baseline v1.0. M0 research, architecture and reuse; M1 oracle and baselines; M2 representation; M3 kernels and execution; M4 adaptive planning; M5 integration/quality; M6 hardware/economics; M7 research release decision. Dependencies, not chronological milestone numbering, govern execution.
 
 G0 reviewed planning and owner GO; G1 licenses/pins/isolated admission; G2 independent baseline and adopt/extend/build/stop; G3 mathematical correctness; G4 qualified ISA and meaningful measured performance; G5 real model quality and economics; G6 owner-approved signed publication with canonical qualification and license/NOTICE/SBOM. If OSS meets goals, adopt/contribute. If no value, stop. E05–E20 may be inapplicable after reuse decision. No product implementation, source dependencies, experiments or runtime change authorized by documentation-only init.
@@ -353,4 +355,25 @@ Session protocol: start with selected ID and latest receipt; verify exact source
 - Scope: Record regressions, unsupported targets, next ISA, models, commercialization and extension options.
 - Deliverable: Debt register + next decision
 - Acceptance: No auto-expansion; owner approves follow-on.
+- Authorization: HOLD_OWNER_GO
+
+## E28 — Local CUDA correctness qualification (M3.G, RUST-24)
+- Dependencies: E01
+- Scope: Bounded opt-in local GTX 1650 CUDA experiment using admitted existing interfaces; exact ternary/pentary GEMV/GEMM vs independent i64 oracle; no new dependencies or production runtime.
+- Deliverable: Raw correctness and host-safety receipt
+- Acceptance: Exact results, checked bounds and tails; declared resource caps and no host error or thermal stop; unavailable capabilities reported honestly.
+- Authorization: HOLD_OWNER_GO
+
+## E29 — Paired CPU/GPU projection and weight reuse screen (M3.G, RUST-24)
+- Dependencies: E28
+- Scope: Replay identical existing synthetic CPU projection fixtures; measure prepared-device-weight reuse, H2D/D2H, synchronization, allocation and total latency.
+- Deliverable: Paired raw timing, correctness and resource receipt
+- Acceptance: Same input hashes and exact discrete outputs; cold/warm and transfer-inclusive costs reported; no speedup claim based solely on kernel time.
+- Authorization: HOLD_OWNER_GO
+
+## E30 — Adaptive CPU/GPU decision design (M3.G, RUST-24)
+- Dependencies: E29
+- Scope: Design crossover policy, explicit device selector, capability and resource gates and CPU fallback; implementation only after separate review.
+- Deliverable: Decision receipt and proposed planner contract
+- Acceptance: Measured evidence supports adopt/extend/stop, stable mathematical contracts, no automatic production dispatch or network execution.
 - Authorization: HOLD_OWNER_GO

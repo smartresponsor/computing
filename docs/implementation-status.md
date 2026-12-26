@@ -1,5 +1,7 @@
 # Computing — implementation status and specification crosswalk
 
+GPU scope reconciliation proposal (2026-12-25), based on master 28b1fd9e7b74579038af2fa2d5025217b63feaae (P17 merged). [M3.G local GPU qualification](gpu-qualification.md) records owner-reported device smoke tests, not Computing GPU correctness or performance. E28–E30 are not started, and E04 final adoption remains undecided.
+
 Reconciled 2026-12-20 (America/Chicago), against master
 `e76310184d1292d548403c6621fc62ce99389240` (P16 merged in PR #26).
 This is a status index, not a new normative architecture, license,

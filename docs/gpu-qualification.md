@@ -1,7 +1,7 @@
 # M3.G — Local GPU qualification and adaptive execution
 
 Status: proposed research scope, not implemented. RUST-24 / Vikunja #539.
-Baseline: master 28b1fd9e7b74579038af2fa2d5025217b63feaae (P17 merged).
+Baseline: master 05bcf26bec91ad1b48b7f7b51c4c6b33c1d24961 (P18 merged in PR #29).
 E28–E30 remain not started; existing bounded owner GO exceptions and global HOLD default are unchanged. No new dependencies or production changes.
 
 ## Available evidence (owner SSH, 2026-12-25)

@@ -238,3 +238,35 @@ granting admission. This snapshot is not a continuous telemetry
 qualification and cannot authorize a live run. The exact candidate
 admission, owner-named time window, confirmed numerical limits and
 all scope prerequisites are still required.
+
+### Persistent thermal sensor feasibility (owner-only, no compute)
+
+The first native cadence attempt with one process per observation failed closed
+before worker startup: the thermal command exceeded the shared 150 ms
+observation deadline and the 100 ms cleanup budget. Exact cleanup was not
+witnessed in that attempt. A later owner process inventory found no remaining
+sensor process or flagged kernel output. The failure is not a numerical or
+GPU-workload result.
+
+The separate `tools/qualify-sensor-stream.py --qualify` feasibility harness
+runs a single fixed read-only `nvidia-smi` command in an ephemeral user-systemd
+cgroup, after positive current-boot journal access and exact process identity
+admission. It separates a bounded 5 s cold start from a 100 ms sampling loop,
+requires 30 fresh observations with at most 200 ms inter-arrival gaps,
+rejects invalid identity, stale or buffered samples and thermal excursions,
+and checks exact cgroup cleanup and inclusive journal continuity at the end.
+The `--selftest` mode is offline. No CUDA context or compute worker is created.
+Do not invoke the native mode without an explicit owner-approved window.
+
+On Ubuntu Gold on 2026-12-26 UTC, the owner-run stream test independently
+verified 30 observations, 1976.734 ms cold start, 106.330 ms maximum sample gap,
+59.12–59.50 C, 32/32 raw artifact hashes and exact PID/cgroup removal.
+The kernel delta contained the unchanged anchor only. Receipt SHA-256:
+`817cef025208e0b43ba086008c2179a5022e404671ad7f74a2d08ea0f6c031dc`.
+Test script SHA-256: `e3e61f700b61d8ecf065e43e7b104455e623af0639d50720f33ef898fbeb4a17`.
+
+This is idle-host stream feasibility, not independent continuous journal or
+hard watchdog qualification. It does not prove freshness under load or immunity
+to host freeze. A future Rust adapter must qualify independent observation
+deadlines, startup/steady-state separation, kernel continuity throughout the
+run and bounded exact cleanup, without changing either production hold.

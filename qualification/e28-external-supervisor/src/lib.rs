@@ -27,6 +27,9 @@ pub mod capture;
 pub mod journal;
 
 #[cfg(unix)]
+pub mod native_collector;
+
+#[cfg(unix)]
 pub mod worker_ipc;
 
 pub use policy::{

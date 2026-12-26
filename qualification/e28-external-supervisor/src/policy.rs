@@ -21,6 +21,12 @@ pub enum Wait {
 
 /// Host observations. Implementations used in tests never spawn processes.
 pub trait Probe {
+    /// Reserve time before the hard cadence deadline for a complete observation.
+    /// Fixture probes default to zero; real command sources must reserve time.
+    fn observation_reserve_ms(&self) -> u64 {
+        0
+    }
+
     /// Positive current-boot kernel journal witness.
     ///
     /// # Errors
@@ -115,6 +121,8 @@ pub enum ProbeError {
     Identity,
     /// Journal command did not prove it can read the current boot.
     JournalAccess,
+    /// An observation child could not be reaped; owner recovery is required.
+    Cleanup,
 }
 
 /// Worker protocol message.
@@ -228,6 +236,8 @@ pub enum Status {
     SupervisorClockStalled,
     /// Thermal or journal command failed.
     TelemetryUnavailable,
+    /// Observation child cleanup could not be proven.
+    TelemetryCleanupUnverified,
     /// PCI, compute capability, or temperature was not usable.
     TelemetryIdentityUnverified,
     /// Temperature limit or rise limit was hit.
@@ -271,6 +281,7 @@ impl Status {
             Self::SupervisorDeadline => "SUPERVISOR_DEADLINE",
             Self::SupervisorClockStalled => "SUPERVISOR_CLOCK_STALLED",
             Self::TelemetryUnavailable => "TELEMETRY_UNAVAILABLE",
+            Self::TelemetryCleanupUnverified => "TELEMETRY_CLEANUP_UNVERIFIED",
             Self::TelemetryIdentityUnverified => "TELEMETRY_IDENTITY_UNVERIFIED",
             Self::ThermalStop => "THERMAL_STOP",
             Self::ThermalSampleGap => "THERMAL_SAMPLE_GAP",
@@ -348,6 +359,7 @@ struct Session<'a> {
     total_deadline: u64,
     active_deadline: u64,
     last_sample: Option<u64>,
+    observation_reserve_ms: u64,
     initial_temp: Option<f64>,
     boot_id: Option<String>,
     start_attempted: bool,
@@ -379,12 +391,19 @@ where
     if !live_allowed {
         return Report::hold();
     }
+    let observation_reserve_ms = probe.observation_reserve_ms();
+    if policy.sample_ms == 0 || observation_reserve_ms >= policy.sample_ms {
+        let mut report = Report::hold();
+        report.status = Status::TelemetryUnavailable;
+        return report;
+    }
     let total_deadline = clock.now_ms().saturating_add(policy.total_ms);
     let mut session = Session {
         policy,
         total_deadline,
         active_deadline: total_deadline,
         last_sample: None,
+        observation_reserve_ms,
         initial_temp: None,
         boot_id: None,
         start_attempted: false,
@@ -393,6 +412,9 @@ where
     session.report.status = Status::WorkerResultUnverified;
     let outcome = session_body(&mut session, probe, worker, clock);
     session.report.status = outcome;
+    if outcome == Status::TelemetryCleanupUnverified {
+        session.report.requires_owner_recovery = true;
+    }
     if session.start_attempted {
         let cleanup_begin = clock.now_ms();
         let reaped = stop_worker(worker, policy.reap_grace_ms);
@@ -569,7 +591,7 @@ fn next_wake(session: &Session<'_>, now: u64) -> u64 {
     let sample_at = session
         .last_sample
         .unwrap_or(now)
-        .saturating_add(session.policy.sample_ms);
+        .saturating_add(session.policy.sample_ms - session.observation_reserve_ms);
     sample_at.min(session.active_deadline)
 }
 
@@ -609,14 +631,23 @@ where
         if now > previous.saturating_add(session.policy.sample_ms) {
             return Err(Status::ThermalSampleGap);
         }
-        if !force && now < previous.saturating_add(session.policy.sample_ms) {
+        if !force
+            && now
+                < previous.saturating_add(session.policy.sample_ms - session.observation_reserve_ms)
+        {
             return Ok(());
         }
     }
     let witness = probe.boot_witness();
+    if matches!(witness, Err(ProbeError::Cleanup)) {
+        return Err(Status::TelemetryCleanupUnverified);
+    }
     check_budget(session, clock)?;
     accept_witness(session, witness.map_err(status_from_probe)?)?;
     let sample = probe.thermal();
+    if matches!(sample, Err(ProbeError::Cleanup)) {
+        return Err(Status::TelemetryCleanupUnverified);
+    }
     check_budget(session, clock)?;
     let sample = sample.map_err(status_from_probe)?;
     check_thermal(session, &sample)?;
@@ -624,6 +655,9 @@ where
     session.initial_temp.get_or_insert(sample.temp_c);
     session.last_sample = Some(clock.now_ms());
     let window = probe.journal_since();
+    if matches!(window, Err(ProbeError::Cleanup)) {
+        return Err(Status::TelemetryCleanupUnverified);
+    }
     check_budget(session, clock)?;
     check_journal(session.policy, &window.map_err(status_from_probe)?)?;
     Ok(())
@@ -728,6 +762,7 @@ fn status_from_probe(error: ProbeError) -> Status {
         ProbeError::Unavailable => Status::TelemetryUnavailable,
         ProbeError::Identity => Status::TelemetryIdentityUnverified,
         ProbeError::JournalAccess => Status::KernelJournalAccessUnverified,
+        ProbeError::Cleanup => Status::TelemetryCleanupUnverified,
     }
 }
 

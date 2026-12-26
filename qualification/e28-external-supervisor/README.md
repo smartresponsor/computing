@@ -84,3 +84,23 @@ requires one finite, identified sample. Fixtures do not establish actual
 journal access, completeness, cadence, native boot collection or GPU
 safety. A native collector must still prove those properties and process
 containment. No live commands or activation are enabled.
+
+## Native collector projection (offline, live hold)
+
+The collector consumes the independent native boot UUID, one current-boot
+kernel anchor, exact inclusive delta and one fixed PCI thermal sample.
+The observation sequence shares one monotonic deadline and a poisoned
+session cannot restart. A scheduling reserve starts the next observation
+before the hard cadence limit; it must be strictly smaller than that limit.
+A probe cleanup fault requires owner recovery even before worker startup.
+The fixed host source is held by the existing static constant and is not
+called by offline tests. Command semantics are based on systemd's
+[journalctl reference](https://www.freedesktop.org/software/systemd/man/255/journalctl.html)
+and [export format](https://wiki.freedesktop.org/Software/systemd/export/).
+The inclusive cursor and unlimited line query avoid a silent tail
+selection; bounded capture refuses excessive output. Positive anchor does
+not prove journald retained every event. Complete host preflight, independent
+journal access and loss continuity, cadence on the real host, and an
+owner-approved process containment mechanism remain unqualified.
+No process group is treated as a complete containment boundary, and no
+cgroup or service is created by this slice.

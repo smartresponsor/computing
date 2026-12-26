@@ -545,3 +545,59 @@ fn synchronous_probe_overruns_fail_before_worker_start() {
         assert!(!report.worker_started);
     }
 }
+
+struct ReservedProbe {
+    time: Rc<Cell<u64>>,
+    inner: FakeProbe,
+}
+impl Probe for ReservedProbe {
+    fn observation_reserve_ms(&self) -> u64 {
+        50
+    }
+    fn boot_witness(&mut self) -> Result<BootWitness, ProbeError> {
+        self.inner.boot_witness()
+    }
+    fn thermal(&mut self) -> Result<ThermalSample, ProbeError> {
+        self.time.set(self.time.get() + 20);
+        self.inner.thermal()
+    }
+    fn journal_since(&mut self) -> Result<JournalWindow, ProbeError> {
+        self.inner.journal_since()
+    }
+}
+#[test]
+fn reserved_observation_starts_before_hard_cadence() {
+    let clock = ScriptClock::new();
+    let mut probe = ReservedProbe {
+        time: Rc::clone(&clock.now),
+        inner: FakeProbe::healthy(),
+    };
+    let mut worker = FakeWorker::timed(&clock, 200, 400, pass_report());
+    let report = supervise(&Policy::e28_host(), &mut probe, &mut worker, &clock, true);
+    assert_eq!(report.status, Status::CandidateNumericalPassNotQualified);
+    assert!(report.thermal_samples_c.len() >= 3);
+}
+
+struct UnreapedProbe(Rc<Cell<u64>>);
+impl Probe for UnreapedProbe {
+    fn boot_witness(&mut self) -> Result<BootWitness, ProbeError> {
+        self.0.set(60_001);
+        Err(ProbeError::Cleanup)
+    }
+    fn thermal(&mut self) -> Result<ThermalSample, ProbeError> {
+        panic!("unexpected thermal")
+    }
+    fn journal_since(&mut self) -> Result<JournalWindow, ProbeError> {
+        panic!("unexpected journal")
+    }
+}
+#[test]
+fn probe_cleanup_failure_is_not_hidden_by_deadline() {
+    let clock = ScriptClock::new();
+    let mut probe = UnreapedProbe(Rc::clone(&clock.now));
+    let mut worker = FakeWorker::silent();
+    let report = supervise(&Policy::e28_host(), &mut probe, &mut worker, &clock, true);
+    assert_eq!(report.status, Status::TelemetryCleanupUnverified);
+    assert!(report.requires_owner_recovery);
+    assert!(!report.worker_started);
+}

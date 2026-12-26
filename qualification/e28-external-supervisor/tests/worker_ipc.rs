@@ -202,3 +202,27 @@ fn native_managed_relay_acceptance() {
         println!("native managed relay {mode}: {:?}", report.status);
     }
 }
+
+#[test]
+#[ignore = "owner-only exact statically held CUDA ELF in disposable user-systemd fixture"]
+fn exact_held_cuda_worker_refuses_before_grant() {
+    let root = std::path::PathBuf::from(
+        std::env::var_os("E28_HELD_FIXTURE_DIR").expect("owner staged held artifact directory"),
+    );
+    assert!(root.is_absolute());
+    let mut command = Command::new("/usr/bin/python3");
+    command
+        .args(["-I", "-B"])
+        .arg(root.join("held-cuda-admission.py"))
+        .arg("--relay");
+    let (report, exit) = managed_exercise(command, true);
+    assert_ne!(report.status, Status::CandidateNumericalPassNotQualified);
+    assert!(!report.launch_permission_issued);
+    assert!(report.requires_owner_recovery);
+    assert_eq!(report.worker_reaped, Some(false));
+    assert_eq!(exit, None);
+    assert!(!report.production_ready);
+    assert!(!report.automatic_retry_allowed);
+    assert!(root.join("held-admission-receipt.json").is_file());
+    println!("held CUDA worker: {:?}", report.status);
+}

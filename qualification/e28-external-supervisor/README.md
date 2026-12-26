@@ -201,3 +201,40 @@ ignored owner-only test stages the four exact fixture files together
 then exercises the managed relay using the user systemd manager and
 synthetic probes. Neither fixture establishes protection from malicious
 same-UID processes or a bounded live telemetry watchdog.
+
+## Exact statically held CUDA ELF admission fixture
+
+A separate owner-only test binds the previously qualified optional
+CUDA worker from signed loader commit
+`42dd8b564af380d36d37965fb3eb010006a30b18` to its exact built ELF SHA-256
+`b852d0c519fd6da9597064837befca63226c1553ca1b075340ef86045b948576`.
+The 6,264,728-byte debug ELF is staged as single-link, owner-private
+mode 0500. The fixed launcher validates the open file descriptor, then
+uses fd-based exec (no subsequent path lookup) after manager invocation,
+peer PID/start-tick and cgroup identity have been checked. This is
+trusted owner custody, not a boundary against malicious same-UID writes.
+
+The static hold must exit 1, with zero stdout and exactly
+`LIVE_QUALIFICATION_DISABLED` on stderr. The manager's exact ExecMainPID,
+exit code, EOF and empty/removed cgroup are independently witnessed.
+The outer Rust policy must deny GO and cannot claim worker success.
+The separate retained admission receipt distinguishes expected native
+cleanup from an unproven protocol success. No actual GPU work, launch
+grant, live admission, or production change is authorized by this fixture.
+The executable is not rebuilt or checked into Git; a different binary
+requires a separate identity and qualification.
+
+## Stage 0 read-only preflight
+
+`tools/stage0-preflight.py --selftest` is offline. Its separately
+owner-run `--collect` mode inventories the fixed Gold device via
+read-only NVIDIA-SMI queries, CUDA/driver and PCI/compute identity,
+VRAM/power/temperature/utilization, process list, throttle flags, AC
+power, host RAM/disk and current-boot kernel journal evidence.
+Raw stdout/stderr and JSON receipt remain in a private scratch
+directory. Missing fields, driver drift, non-idle GPU, recent flagged
+kernel lines or insufficient evidence require review rather than
+granting admission. This snapshot is not a continuous telemetry
+qualification and cannot authorize a live run. The exact candidate
+admission, owner-named time window, confirmed numerical limits and
+all scope prerequisites are still required.

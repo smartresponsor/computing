@@ -1,0 +1,183 @@
+
+.version 8.5
+.target sm_75
+.address_size 64
+
+// Packed reference, not a production kernel.
+// Y[b, m] = sum_{k < K} X[b, k] * unpack(Wpacked[m])[k]
+// X is signed i8. W is row-wise packed bytes. Y is signed i64.
+// Ternary: 5 digits/byte, base 3, digit = weight + 1, LSB first.
+// Pentary: 3 digits/byte, base 5, digit = weight + 2, LSB first.
+// Addresses use mul.wide.u32. The u32 thread id is admitted only because
+// the host rejects B*M > 2^32-32 before launch.
+// Padding digits are never selected: the loop stops at k = K.
+
+.visible .entry gemm_i64_packed_ternary(
+    .param .u64 px,
+    .param .u64 pw,
+    .param .u64 py,
+    .param .u32 pB,
+    .param .u32 pM,
+    .param .u32 pK
+)
+{
+    .reg .pred %p;
+    .reg .b32 %r_tid, %r_ntid, %r_cta, %id, %B, %M, %K, %b, %m, %k;
+    .reg .b32 %tmp, %byte, %slot, %code, %place, %digit, %stride;
+    .reg .s32 %x32, %w32, %digit_s;
+    .reg .b64 %xbase, %wbase, %ybase, %acc, %xv, %wv, %prod, %off, %addr, %wide;
+
+    ld.param.u64 %xbase, [px];
+    ld.param.u64 %wbase, [pw];
+    ld.param.u64 %ybase, [py];
+    ld.param.u32 %B, [pB];
+    ld.param.u32 %M, [pM];
+    ld.param.u32 %K, [pK];
+
+    mov.u32 %r_tid, %tid.x;
+    mov.u32 %r_ntid, %ntid.x;
+    mov.u32 %r_cta, %ctaid.x;
+    mad.lo.u32 %id, %r_cta, %r_ntid, %r_tid;
+
+    mul.wide.u32 %wide, %B, %M;
+    cvt.u64.u32 %off, %id;
+    setp.ge.u64 %p, %off, %wide;
+    @%p bra $ternary_exit;
+
+    div.u32 %b, %id, %M;
+    rem.u32 %m, %id, %M;
+    mov.u64 %acc, 0;
+    mov.u32 %k, 0;
+
+$ternary_loop:
+    setp.ge.u32 %p, %k, %K;
+    @%p bra $ternary_store;
+
+    mul.wide.u32 %off, %b, %K;
+    cvt.u64.u32 %wide, %k;
+    add.u64 %off, %off, %wide;
+    add.u64 %addr, %xbase, %off;
+    ld.global.s8 %x32, [%addr];
+
+    div.u32 %byte, %k, 5;
+    rem.u32 %slot, %k, 5;
+    add.u32 %tmp, %K, 4;
+    div.u32 %stride, %tmp, 5;
+    mul.wide.u32 %off, %m, %stride;
+    cvt.u64.u32 %wide, %byte;
+    add.u64 %off, %off, %wide;
+    add.u64 %addr, %wbase, %off;
+    ld.global.u8 %code, [%addr];
+
+    mov.u32 %place, 1;
+    setp.eq.u32 %p, %slot, 1;
+    @%p mov.u32 %place, 3;
+    setp.eq.u32 %p, %slot, 2;
+    @%p mov.u32 %place, 9;
+    setp.eq.u32 %p, %slot, 3;
+    @%p mov.u32 %place, 27;
+    setp.eq.u32 %p, %slot, 4;
+    @%p mov.u32 %place, 81;
+    div.u32 %digit, %code, %place;
+    rem.u32 %digit, %digit, 3;
+    cvt.s32.u32 %digit_s, %digit;
+    sub.s32 %w32, %digit_s, 1;
+
+    cvt.s64.s32 %xv, %x32;
+    cvt.s64.s32 %wv, %w32;
+    mul.lo.s64 %prod, %xv, %wv;
+    add.s64 %acc, %acc, %prod;
+    add.u32 %k, %k, 1;
+    bra $ternary_loop;
+
+$ternary_store:
+    mul.wide.u32 %off, %id, 8;
+    add.u64 %addr, %ybase, %off;
+    st.global.s64 [%addr], %acc;
+
+$ternary_exit:
+    ret;
+}
+
+.visible .entry gemm_i64_packed_pentary(
+    .param .u64 px,
+    .param .u64 pw,
+    .param .u64 py,
+    .param .u32 pB,
+    .param .u32 pM,
+    .param .u32 pK
+)
+{
+    .reg .pred %p;
+    .reg .b32 %r_tid, %r_ntid, %r_cta, %id, %B, %M, %K, %b, %m, %k;
+    .reg .b32 %tmp, %byte, %slot, %code, %place, %digit, %stride;
+    .reg .s32 %x32, %w32, %digit_s;
+    .reg .b64 %xbase, %wbase, %ybase, %acc, %xv, %wv, %prod, %off, %addr, %wide;
+
+    ld.param.u64 %xbase, [px];
+    ld.param.u64 %wbase, [pw];
+    ld.param.u64 %ybase, [py];
+    ld.param.u32 %B, [pB];
+    ld.param.u32 %M, [pM];
+    ld.param.u32 %K, [pK];
+
+    mov.u32 %r_tid, %tid.x;
+    mov.u32 %r_ntid, %ntid.x;
+    mov.u32 %r_cta, %ctaid.x;
+    mad.lo.u32 %id, %r_cta, %r_ntid, %r_tid;
+
+    mul.wide.u32 %wide, %B, %M;
+    cvt.u64.u32 %off, %id;
+    setp.ge.u64 %p, %off, %wide;
+    @%p bra $pentary_exit;
+
+    div.u32 %b, %id, %M;
+    rem.u32 %m, %id, %M;
+    mov.u64 %acc, 0;
+    mov.u32 %k, 0;
+
+$pentary_loop:
+    setp.ge.u32 %p, %k, %K;
+    @%p bra $pentary_store;
+
+    mul.wide.u32 %off, %b, %K;
+    cvt.u64.u32 %wide, %k;
+    add.u64 %off, %off, %wide;
+    add.u64 %addr, %xbase, %off;
+    ld.global.s8 %x32, [%addr];
+
+    div.u32 %byte, %k, 3;
+    rem.u32 %slot, %k, 3;
+    add.u32 %tmp, %K, 2;
+    div.u32 %stride, %tmp, 3;
+    mul.wide.u32 %off, %m, %stride;
+    cvt.u64.u32 %wide, %byte;
+    add.u64 %off, %off, %wide;
+    add.u64 %addr, %wbase, %off;
+    ld.global.u8 %code, [%addr];
+
+    mov.u32 %place, 1;
+    setp.eq.u32 %p, %slot, 1;
+    @%p mov.u32 %place, 5;
+    setp.eq.u32 %p, %slot, 2;
+    @%p mov.u32 %place, 25;
+    div.u32 %digit, %code, %place;
+    rem.u32 %digit, %digit, 5;
+    cvt.s32.u32 %digit_s, %digit;
+    sub.s32 %w32, %digit_s, 2;
+
+    cvt.s64.s32 %xv, %x32;
+    cvt.s64.s32 %wv, %w32;
+    mul.lo.s64 %prod, %xv, %wv;
+    add.s64 %acc, %acc, %prod;
+    add.u32 %k, %k, 1;
+    bra $pentary_loop;
+
+$pentary_store:
+    mul.wide.u32 %off, %id, 8;
+    add.u64 %addr, %ybase, %off;
+    st.global.s64 [%addr], %acc;
+
+$pentary_exit:
+    ret;
+}

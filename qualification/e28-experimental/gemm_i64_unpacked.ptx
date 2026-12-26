@@ -1,0 +1,75 @@
+
+.version 8.5
+.target sm_75
+.address_size 64
+
+// Unpacked reference only: Y[b, m] = sum_k X[b, k] * W[m, k]
+// X and W are signed i8. Y is signed i64. No floating-point ops.
+.visible .entry gemm_i64_unpacked(
+    .param .u64 px,
+    .param .u64 pw,
+    .param .u64 py,
+    .param .u32 pB,
+    .param .u32 pM,
+    .param .u32 pK
+)
+{
+    .reg .pred %p;
+    .reg .b32 %r_tid, %r_ntid, %r_cta, %id, %B, %M, %K, %b, %m, %k, %tmp, %nout;
+    .reg .s32 %x32, %w32;
+    .reg .b64 %xbase, %wbase, %ybase, %acc, %xv, %wv, %prod, %off, %addr;
+
+    ld.param.u64 %xbase, [px];
+    ld.param.u64 %wbase, [pw];
+    ld.param.u64 %ybase, [py];
+    ld.param.u32 %B, [pB];
+    ld.param.u32 %M, [pM];
+    ld.param.u32 %K, [pK];
+
+    mov.u32 %r_tid, %tid.x;
+    mov.u32 %r_ntid, %ntid.x;
+    mov.u32 %r_cta, %ctaid.x;
+    mad.lo.u32 %id, %r_cta, %r_ntid, %r_tid;
+
+    mul.lo.u32 %nout, %B, %M;
+    setp.ge.u32 %p, %id, %nout;
+    @%p bra $exit;
+
+    div.u32 %b, %id, %M;
+    rem.u32 %m, %id, %M;
+
+    mov.u64 %acc, 0;
+    mov.u32 %k, 0;
+
+$loop:
+    setp.ge.u32 %p, %k, %K;
+    @%p bra $store;
+
+    mul.lo.u32 %tmp, %b, %K;
+    add.u32 %tmp, %tmp, %k;
+    cvt.u64.u32 %off, %tmp;
+    add.u64 %addr, %xbase, %off;
+    ld.global.s8 %x32, [%addr];
+
+    mul.lo.u32 %tmp, %m, %K;
+    add.u32 %tmp, %tmp, %k;
+    cvt.u64.u32 %off, %tmp;
+    add.u64 %addr, %wbase, %off;
+    ld.global.s8 %w32, [%addr];
+
+    cvt.s64.s32 %xv, %x32;
+    cvt.s64.s32 %wv, %w32;
+    mul.lo.s64 %prod, %xv, %wv;
+    add.s64 %acc, %acc, %prod;
+
+    add.u32 %k, %k, 1;
+    bra $loop;
+
+$store:
+    mul.wide.u32 %off, %id, 8;
+    add.u64 %addr, %ybase, %off;
+    st.global.s64 [%addr], %acc;
+
+$exit:
+    ret;
+}

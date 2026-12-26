@@ -1,6 +1,6 @@
 # M3.G — Local GPU qualification and adaptive execution
 
-Status: E28 experimental qualification is published. Backlog status is in_progress. RUST-24 / Vikunja #539.
+Status: E28 historical experimental evidence is archived (DO NOT RUN). Backlog status is in_progress; host-safety requalification is required. RUST-24 / Vikunja #539.
 Baseline: master cdd7fb5a8223c2ede949ac7325eb6554998e8b5d (PR #30). CPU oracle sources match 28b1fd9e7b74579038af2fa2d5025217b63feaae.
 E28 artifacts: qualification/e28-experimental. Authorization remains HOLD_OWNER_GO. The packed backend is not production-ready. E29 and E30 remain not started. Existing bounded owner GO exceptions and the global HOLD default are unchanged. No new production dependencies and no CPU behavior change.
 
@@ -22,7 +22,7 @@ Start with read-only health/capability preflight and explicit bounded opt-in. Us
 
 ## Published experimental receipt
 
-Reviewed unpacked and packed PTX, Python harnesses, sanitized manifests, and the concise receipt are in `qualification/e28-experimental`. Baseline `cdd7fb5a8223c2ede949ac7325eb6554998e8b5d`. CPU oracle sources match `28b1fd9e7b74579038af2fa2d5025217b63feaae`, so earlier numerical comparisons still apply to this master. The packed backend is not production-ready. The optional Rust CUDA Driver API loader applies on this baseline and remains outside the publication. E29 and E30 remain not started.
+Historical unpacked and packed PTX, inert Python source, sanitized manifests, and the archival receipt are in `qualification/e28-experimental`. The previous JIT log-buffer size ABI defect means the historical executions cannot establish host safety. Do not run the archived source. The separate [corrected Python candidate](../qualification/e28-requalification-candidate/README.md) has CPU/mocked tests only and live use remains HOLD. Baseline `cdd7fb5a8223c2ede949ac7325eb6554998e8b5d`. CPU oracle sources match `28b1fd9e7b74579038af2fa2d5025217b63feaae`, so earlier numerical comparisons are preserved as historical observations, not safety qualification. The packed backend is not production-ready. The optional Rust CUDA Driver API loader applies on this baseline and remains outside the publication. E29 and E30 remain not started.
 
 ## E29 — measured crossover and prepared weights
 

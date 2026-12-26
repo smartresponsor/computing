@@ -11,11 +11,15 @@
 
 #![forbid(unsafe_code)]
 
+pub mod backend;
 pub mod codec;
 pub mod contract;
 pub mod kernel;
 pub mod tensor;
 
+pub use backend::{
+    default_backend, packed_index_bound, BackendId, Capability, Executed, PreparedWeights,
+};
 pub use contract::{Error, Pentary, Ternary};
 pub use kernel::{gemm_pentary, gemm_ternary};
 pub use tensor::{Activations, PentaryWeights, TernaryWeights};

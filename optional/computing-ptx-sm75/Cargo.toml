@@ -1,0 +1,19 @@
+[package]
+name = "computing-ptx-sm75"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Optional CUDA Driver API loader for packed sm_75 PTX. Not production-ready."
+
+# Not a dependency of computing-oracle. Building this crate is optional.
+# No crates.io dependencies. libcuda is loaded at runtime from this crate only.
+[dependencies]
+computing-oracle = { path = "../.." }
+
+[lints.rust]
+unsafe_code = "deny"
+missing_docs = "warn"
+
+[lints.clippy]
+all = "warn"
+pedantic = "warn"

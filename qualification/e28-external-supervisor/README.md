@@ -46,3 +46,15 @@ cargo test --offline --manifest-path qualification/e28-external-supervisor/Cargo
 cargo fmt --check --all --manifest-path qualification/e28-external-supervisor/Cargo.toml
 cargo clippy --offline --all-targets --manifest-path qualification/e28-external-supervisor/Cargo.toml -- -D warnings
 ```
+
+## Direct-child lifecycle primitive (offline only)
+
+The `process::BoundedChild` primitive uses the OS-owned child handle,
+monotonic deadlines, nonblocking `try_wait`, explicit force-stop and bounded
+reaping. Tests launch only direct harmless executables (true, false, sleep),
+not shells, GPU binaries or host probes. A deadline is never a numerical
+PASS, and an unreaped process is owner recovery. Standard streams are null
+for this slice; worker IPC and bounded output capture, graceful stop protocol,
+proof of process-tree containment, real telemetry and actual CUDA integration
+remain separate. Synchronous OS calls cannot be forcibly interrupted by this
+primitive. `run_live` remains statically held; no activation is authorized.

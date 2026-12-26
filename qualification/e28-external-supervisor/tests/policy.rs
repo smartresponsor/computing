@@ -4,9 +4,9 @@ use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
 use computing_gpu_supervisor::{
-    run_live, supervise, BootWitness, JournalWindow, MonoClock, Policy, Probe, ProbeError, Status,
-    ThermalSample, Wait, Worker, WorkerFault, WorkerMessage, WorkerOutcome, WorkerReport,
-    LIVE_SUPERVISION_ENABLED, PRODUCTION_READY,
+    run_live, supervise, BootWitness, JobBinding, JournalWindow, MonoClock, Policy, Probe,
+    ProbeError, Status, ThermalSample, Wait, Worker, WorkerFault, WorkerMessage, WorkerOutcome,
+    WorkerReport, LIVE_SUPERVISION_ENABLED, PRODUCTION_READY,
 };
 
 fn witness() -> BootWitness {
@@ -28,6 +28,7 @@ fn cool(temp: f64) -> ThermalSample {
 
 fn pass_report() -> WorkerReport {
     WorkerReport {
+        binding: Policy::e28_host().binding,
         outcome: WorkerOutcome::Pass,
         cleanup_errors: Vec::new(),
         live_bytes_after_close: 0,
@@ -38,6 +39,7 @@ struct ScriptClock {
     now: Rc<Cell<u64>>,
     jump: Cell<Option<u64>>,
     stall: Cell<bool>,
+    immediate_message: Cell<bool>,
 }
 
 impl ScriptClock {
@@ -46,6 +48,7 @@ impl ScriptClock {
             now: Rc::new(Cell::new(0)),
             jump: Cell::new(None),
             stall: Cell::new(false),
+            immediate_message: Cell::new(false),
         }
     }
 }
@@ -56,6 +59,9 @@ impl MonoClock for ScriptClock {
     }
 
     fn wait_until(&self, at_ms: u64) -> Wait {
+        if self.immediate_message.replace(false) {
+            return Wait::Message;
+        }
         if self.stall.get() {
             return Wait::Timeout;
         }
@@ -108,6 +114,11 @@ struct FakeWorker {
     finish: RefCell<WorkerReport>,
     phase: Cell<u8>,
     stubborn: Cell<bool>,
+    exit_code: Cell<Option<i32>>,
+    finish_exit: Cell<Option<i32>>,
+    start_fault: Cell<bool>,
+    grant_delay: Cell<u64>,
+    ready_delay_poll: Cell<bool>,
     log: RefCell<Vec<&'static str>>,
 }
 
@@ -121,6 +132,11 @@ impl FakeWorker {
             finish: RefCell::new(pass_report()),
             phase: Cell::new(0),
             stubborn: Cell::new(false),
+            exit_code: Cell::new(None),
+            finish_exit: Cell::new(Some(0)),
+            start_fault: Cell::new(false),
+            grant_delay: Cell::new(0),
+            ready_delay_poll: Cell::new(false),
             log: RefCell::new(Vec::new()),
         }
     }
@@ -136,21 +152,30 @@ impl FakeWorker {
 }
 
 impl Worker for FakeWorker {
-    fn start(&mut self) -> Result<(), WorkerFault> {
+    fn start(&mut self, binding: &JobBinding) -> Result<(), WorkerFault> {
+        assert_eq!(binding, &Policy::e28_host().binding);
         self.log.borrow_mut().push("start");
         self.alive.set(true);
-        Ok(())
+        if self.start_fault.get() {
+            Err(WorkerFault)
+        } else {
+            Ok(())
+        }
     }
 
     fn poll(&mut self) -> Option<WorkerMessage> {
         let now = self.clock_now.get();
         if self.phase.get() == 0 && self.ready_at.get().is_some_and(|at| now >= at) {
+            if self.ready_delay_poll.replace(false) {
+                return None;
+            }
             self.phase.set(1);
             return Some(WorkerMessage::Ready);
         }
         if self.phase.get() == 1 && self.finish_at.get().is_some_and(|at| now >= at) {
             self.phase.set(2);
             self.alive.set(false);
+            self.exit_code.set(self.finish_exit.get());
             return Some(WorkerMessage::Finished(self.finish.borrow().clone()));
         }
         None
@@ -158,6 +183,8 @@ impl Worker for FakeWorker {
 
     fn allow_launch(&mut self) -> Result<(), WorkerFault> {
         self.log.borrow_mut().push("launch");
+        self.clock_now
+            .set(self.clock_now.get().saturating_add(self.grant_delay.get()));
         Ok(())
     }
 
@@ -165,10 +192,15 @@ impl Worker for FakeWorker {
         self.alive.get()
     }
 
+    fn reaped_exit_code(&self) -> Option<i32> {
+        self.exit_code.get()
+    }
+
     fn terminate(&mut self) {
         self.log.borrow_mut().push("terminate");
         if !self.stubborn.get() {
             self.alive.set(false);
+            self.exit_code.set(Some(1));
         }
     }
 
@@ -176,6 +208,7 @@ impl Worker for FakeWorker {
         self.log.borrow_mut().push("kill");
         if !self.stubborn.get() {
             self.alive.set(false);
+            self.exit_code.set(Some(1));
         }
     }
 
@@ -375,6 +408,7 @@ fn cleanup_fault_does_not_count_as_success() {
         200,
         400,
         WorkerReport {
+            binding: Policy::e28_host().binding,
             outcome: WorkerOutcome::Pass,
             cleanup_errors: vec!["CUDA_FREE_UNCONFIRMED".to_owned()],
             live_bytes_after_close: 0,
@@ -406,4 +440,108 @@ fn identity_mismatch_and_missing_telemetry_fail_closed() {
     let report = supervise(&Policy::e28_host(), &mut probe, &mut worker, &clock, true);
     assert_eq!(report.status, Status::TelemetryUnavailable);
     assert!(!report.worker_started);
+}
+
+#[test]
+fn nonzero_or_unwitnessed_exit_never_succeeds() {
+    for status in [Some(3), None] {
+        let clock = ScriptClock::new();
+        let mut worker = FakeWorker::timed(&clock, 200, 400, pass_report());
+        worker.finish_exit.set(status);
+        let mut probe = FakeProbe::healthy();
+        let report = supervise(&Policy::e28_host(), &mut probe, &mut worker, &clock, true);
+        assert_eq!(report.status, Status::WorkerExitUnverified);
+        assert!(report.requires_owner_recovery);
+        assert_eq!(report.worker_reaped, Some(status.is_some()));
+    }
+}
+
+#[test]
+fn ambiguous_start_is_stopped_and_reaped() {
+    let clock = ScriptClock::new();
+    let mut worker = FakeWorker::silent();
+    worker.start_fault.set(true);
+    let mut probe = FakeProbe::healthy();
+    let report = supervise(&Policy::e28_host(), &mut probe, &mut worker, &clock, true);
+    assert_eq!(report.status, Status::WorkerStartRefused);
+    assert!(!report.worker_started);
+    assert!(report.requires_owner_recovery);
+    assert_eq!(report.worker_reaped, Some(true));
+    assert!(worker.log.borrow().contains(&"terminate"));
+}
+
+#[test]
+fn grant_latency_counts_against_case_deadline() {
+    let clock = ScriptClock::new();
+    let mut worker = FakeWorker::timed(&clock, 200, 400, pass_report());
+    worker.grant_delay.set(5_000);
+    let mut probe = FakeProbe::healthy();
+    let report = supervise(&Policy::e28_host(), &mut probe, &mut worker, &clock, true);
+    assert_eq!(report.status, Status::SupervisorDeadline);
+    assert!(report.launch_permission_issued);
+    assert!(report.requires_owner_recovery);
+}
+
+#[test]
+fn early_message_at_same_clock_is_consumed() {
+    let clock = ScriptClock::new();
+    clock.immediate_message.set(true);
+    let mut worker = FakeWorker::timed(&clock, 0, 400, pass_report());
+    worker.ready_delay_poll.set(true);
+    let mut probe = FakeProbe::healthy();
+    let report = supervise(&Policy::e28_host(), &mut probe, &mut worker, &clock, true);
+    assert_eq!(report.status, Status::CandidateNumericalPassNotQualified);
+}
+
+#[test]
+fn foreign_job_receipt_cannot_succeed() {
+    let clock = ScriptClock::new();
+    let mut receipt = pass_report();
+    receipt.binding.output_sha256[0] = 1;
+    let mut worker = FakeWorker::timed(&clock, 200, 400, receipt);
+    let mut probe = FakeProbe::healthy();
+    let report = supervise(&Policy::e28_host(), &mut probe, &mut worker, &clock, true);
+    assert_eq!(report.status, Status::WorkerResultUnverified);
+    assert!(report.requires_owner_recovery);
+}
+
+struct SlowProbe {
+    clock: Rc<Cell<u64>>,
+    slow: &'static str,
+    inner: FakeProbe,
+}
+impl Probe for SlowProbe {
+    fn boot_witness(&mut self) -> Result<BootWitness, ProbeError> {
+        if self.slow == "boot" {
+            self.clock.set(60_000);
+        }
+        self.inner.boot_witness()
+    }
+    fn thermal(&mut self) -> Result<ThermalSample, ProbeError> {
+        if self.slow == "thermal" {
+            self.clock.set(60_000);
+        }
+        self.inner.thermal()
+    }
+    fn journal_since(&mut self) -> Result<JournalWindow, ProbeError> {
+        if self.slow == "journal" {
+            self.clock.set(60_000);
+        }
+        self.inner.journal_since()
+    }
+}
+#[test]
+fn synchronous_probe_overruns_fail_before_worker_start() {
+    for slow in ["boot", "thermal", "journal"] {
+        let clock = ScriptClock::new();
+        let mut probe = SlowProbe {
+            clock: Rc::clone(&clock.now),
+            slow,
+            inner: FakeProbe::healthy(),
+        };
+        let mut worker = FakeWorker::silent();
+        let report = supervise(&Policy::e28_host(), &mut probe, &mut worker, &clock, true);
+        assert_eq!(report.status, Status::SupervisorDeadline);
+        assert!(!report.worker_started);
+    }
 }

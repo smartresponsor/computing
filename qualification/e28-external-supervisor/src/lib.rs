@@ -20,8 +20,9 @@
 mod policy;
 
 pub use policy::{
-    supervise, BootWitness, JournalWindow, MonoClock, Policy, Probe, ProbeError, Report, Status,
-    ThermalSample, Wait, Worker, WorkerFault, WorkerMessage, WorkerOutcome, WorkerReport,
+    supervise, BootWitness, JobBinding, JournalWindow, MonoClock, Policy, Probe, ProbeError,
+    Report, Status, ThermalSample, Wait, Worker, WorkerFault, WorkerMessage, WorkerOutcome,
+    WorkerReport,
 };
 
 /// Live host supervision is closed. A later owner GO has to change this constant.

@@ -7,12 +7,21 @@ does not replace the static live hold.
 command. Tests inject a clock, thermal and journal probes, and a worker
 control. They do not call `nvidia-smi`, `journalctl`, or the GPU.
 
-The qualified policy:
+The policy is exercised only with injected mocks. It does not implement
+host-process adapters or a hard watchdog. Synchronous trait calls can block;
+post-return budget checks reject overruns but cannot interrupt them. A real
+adapter must enforce each I/O deadline, native process identity and reaping,
+and positive journal cursor continuity before separately authorized live use.
+
+The proposed policy:
 
 - A total budget of 60 seconds and a post-launch case budget of 5 seconds.
   Expiry asks the worker to exit, waits about one second, and kills it only
   if it is still alive. An unreaped worker requires owner recovery. A stuck
-  driver can outlive the client.
+  driver can outlive the client. Launch permission counts against the case
+  budget from before the grant call; attempted starts with uncertain outcome
+  require cleanup. Success requires independently witnessed reaped exit code 0,
+  not merely a process reported absent.
 - A thermal sample at least every 200 ms for the life of the worker. The
   sample must name PCI `00000000:01:00.0` and compute capability `7.5`, with
   a finite temperature at or above 0 C. A gap, a probe failure, a temperature
@@ -22,8 +31,13 @@ The qualified policy:
   is non-empty. An empty read is a failure. Later reads fail on command
   errors, 1001 or more lines, or `Xid`, `NVRM`, `AER`, `PCIe`, `ACPI`, or
   `fallen off`.
-- Cleanup errors, a non-zero live-byte count, or a bad worker status do not
-  fall back to another device or to a retry.
+- Cleanup errors, a non-zero live-byte count, a non-zero/unobserved reaped exit,
+  or a bad worker status do not fall back to another device or to a retry.
+  The trusted caller specifies an exact JobBinding (session, fixture, PCI,
+  expected output SHA-256 and launch count); any different worker receipt
+  is rejected. The default binding is synthetic offline-only. Future real
+  adapters must establish these fields from verified execution rather than
+  trusting an unauthenticated worker declaration.
 
 The packed backend is not production-ready. `PRODUCTION_READY` is false.
 

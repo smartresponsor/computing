@@ -51,8 +51,9 @@ pub trait Worker {
     ///
     /// # Errors
     ///
-    /// Returns [`WorkerFault`] when the process was not created.
-    fn start(&mut self) -> Result<(), WorkerFault>;
+    /// Returns [`WorkerFault`] when startup was refused or its outcome
+    /// is uncertain. The supervisor still attempts cleanup.
+    fn start(&mut self, binding: &JobBinding) -> Result<(), WorkerFault>;
     /// Next protocol message, if one is already available.
     fn poll(&mut self) -> Option<WorkerMessage>;
     /// Grant the single launch. Called only after a fresh sample.
@@ -63,6 +64,9 @@ pub trait Worker {
     fn allow_launch(&mut self) -> Result<(), WorkerFault>;
     /// Whether the OS still has the worker.
     fn is_alive(&self) -> bool;
+    /// Exit code only after the exact worker has been reaped. Merely absent
+    /// or unobservable workers must return None.
+    fn reaped_exit_code(&self) -> Option<i32>;
     /// Ask the worker to exit.
     fn terminate(&mut self);
     /// Force the worker to exit.
@@ -122,9 +126,26 @@ pub enum WorkerMessage {
     Finished(WorkerReport),
 }
 
+/// Exact expected job identity established by the caller before launch.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct JobBinding {
+    /// Unique session id, not reusable after a failed run.
+    pub session_id: String,
+    /// Approved fixture identity.
+    pub fixture_id: String,
+    /// Approved GPU PCI id.
+    pub pci: String,
+    /// Expected SHA-256 of output bytes.
+    pub output_sha256: [u8; 32],
+    /// Exact expected launch count.
+    pub launches: u32,
+}
+
 /// Facts the supervisor checks before it accepts a worker result.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct WorkerReport {
+    /// Binding echoed from the independently verified job receipt.
+    pub binding: JobBinding,
     /// Worker-declared outcome. Only [`WorkerOutcome::Pass`] can succeed.
     pub outcome: WorkerOutcome,
     /// Cleanup failures. An empty list is required for success.
@@ -145,6 +166,8 @@ pub enum WorkerOutcome {
 /// Session budgets and host limits.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Policy {
+    /// Expected job, must be explicitly replaced by any future live adapter.
+    pub binding: JobBinding,
     /// Whole session budget, in milliseconds, including preflight and cleanup.
     pub total_ms: u64,
     /// Budget after launch permission, in milliseconds.
@@ -171,6 +194,14 @@ impl Policy {
     #[must_use]
     pub fn e28_host() -> Self {
         Self {
+            // Deliberately synthetic offline fixture identity.
+            binding: JobBinding {
+                session_id: "offline-session".to_owned(),
+                fixture_id: "offline-fixture".to_owned(),
+                pci: "00000000:01:00.0".to_owned(),
+                output_sha256: [0; 32],
+                launches: 2,
+            },
             total_ms: 60_000,
             case_ms: 5_000,
             sample_ms: 200,
@@ -269,7 +300,7 @@ pub struct Report {
     pub launch_permission_issued: bool,
     /// `Some(false)` when terminate and kill did not reap the worker.
     pub worker_reaped: Option<bool>,
-    /// True when a started worker did not finish as a verified success.
+    /// True when a worker start was attempted and did not finish as verified success.
     pub requires_owner_recovery: bool,
     /// Temperature samples in order. Empty when preflight did not sample.
     pub thermal_samples_c: Vec<f64>,
@@ -317,10 +348,16 @@ struct Session<'a> {
     last_sample: Option<u64>,
     initial_temp: Option<f64>,
     boot_id: Option<String>,
+    start_attempted: bool,
     report: Report,
 }
 
 /// Run the external supervisor policy.
+///
+/// These synchronous traits are policy test doubles, not hard operating-system
+/// timeouts. Calls that overrun are rejected after return; a blocked call
+/// cannot be interrupted here. A future independent host adapter must enforce
+/// monotonic deadlines, process identity/reap and journal continuity internally.
 ///
 /// `live_allowed` is the caller's gate. The live binary passes
 /// [`LIVE_SUPERVISION_ENABLED`], which is false. Tests pass true only with
@@ -349,15 +386,28 @@ where
         last_sample: None,
         initial_temp: None,
         boot_id: None,
+        start_attempted: false,
         report: Report::hold(),
     };
     session.report.status = Status::WorkerResultUnverified;
     let outcome = session_body(&mut session, probe, worker, clock);
     session.report.status = outcome;
-    if session.report.worker_started {
+    if session.start_attempted {
+        let cleanup_begin = clock.now_ms();
         let reaped = stop_worker(worker, policy.reap_grace_ms);
+        let cleanup_end = clock.now_ms();
         session.report.worker_reaped = Some(reaped);
-        if !reaped || outcome != Status::CandidateNumericalPassNotQualified {
+        let cleanup_overrun = cleanup_end < cleanup_begin
+            || cleanup_end > cleanup_begin.saturating_add(policy.reap_grace_ms.saturating_mul(2));
+        if outcome == Status::CandidateNumericalPassNotQualified
+            && (cleanup_overrun || cleanup_end >= session.active_deadline || !reaped)
+        {
+            session.report.status = Status::WorkerExitUnverified;
+        }
+        if cleanup_overrun
+            || !reaped
+            || session.report.status != Status::CandidateNumericalPassNotQualified
+        {
             session.report.requires_owner_recovery = true;
         }
     }
@@ -380,10 +430,26 @@ where
     if let Err(status) = preflight(session, probe, clock) {
         return status;
     }
-    if worker.start().is_err() {
+    if session.policy.binding.pci != session.policy.expected_pci
+        || session.policy.binding.session_id.is_empty()
+        || session.policy.binding.fixture_id.is_empty()
+    {
+        return Status::WorkerProtocolInvalid;
+    }
+    if let Err(status) = check_budget(session, clock) {
+        return status;
+    }
+    session.start_attempted = true;
+    let start = worker.start(&session.policy.binding);
+    if start.is_ok() {
+        session.report.worker_started = true;
+    }
+    if let Err(status) = check_budget(session, clock) {
+        return status;
+    }
+    if start.is_err() {
         return Status::WorkerStartRefused;
     }
-    session.report.worker_started = true;
     let ready = match await_message(session, probe, worker, clock) {
         Ok(message) => message,
         Err(status) => return status,
@@ -397,26 +463,40 @@ where
     if let Err(status) = observe(session, probe, clock, true) {
         return status;
     }
-    if worker.allow_launch().is_err() {
-        return Status::LaunchNotGranted;
-    }
-    session.report.launch_permission_issued = true;
     let now = clock.now_ms();
     session.active_deadline = session
         .total_deadline
         .min(now.saturating_add(session.policy.case_ms));
+    let granted = worker.allow_launch();
+    if granted.is_ok() {
+        session.report.launch_permission_issued = true;
+    }
+    if let Err(status) = check_budget(session, clock) {
+        return status;
+    }
+    if granted.is_err() {
+        return Status::LaunchNotGranted;
+    }
     let finished = match await_message(session, probe, worker, clock) {
         Ok(WorkerMessage::Finished(report)) => report,
         Ok(WorkerMessage::Ready) => return Status::WorkerProtocolInvalid,
         Err(status) => return status,
     };
-    if let Err(status) = verify_report(&finished) {
+    if let Err(status) = verify_report(&finished, &session.policy.binding) {
         return status;
     }
     if let Err(status) = observe(session, probe, clock, true) {
         return status;
     }
-    if clock.now_ms() >= session.active_deadline || worker.is_alive() {
+    let alive = worker.is_alive();
+    if let Err(status) = check_budget(session, clock) {
+        return status;
+    }
+    let exit = worker.reaped_exit_code();
+    if let Err(status) = check_budget(session, clock) {
+        return status;
+    }
+    if alive || exit != Some(0) {
         return Status::WorkerExitUnverified;
     }
     Status::CandidateNumericalPassNotQualified
@@ -427,7 +507,6 @@ where
     P: Probe,
     C: MonoClock,
 {
-    accept_witness(session, probe.boot_witness().map_err(status_from_probe)?)?;
     observe(session, probe, clock, true)
 }
 
@@ -448,16 +527,31 @@ where
             return Err(Status::SupervisorDeadline);
         }
         observe(session, probe, clock, false)?;
-        if let Some(message) = worker.poll() {
+        let message = worker.poll();
+        check_budget(session, clock)?;
+        if let Some(message) = message {
             return Ok(message);
         }
-        if !worker.is_alive() {
+        let alive = worker.is_alive();
+        check_budget(session, clock)?;
+        if !alive {
             return Err(Status::WorkerReceiptUnavailable);
         }
-        let next = next_wake(session, now);
         let before = clock.now_ms();
-        let _ = clock.wait_until(next);
-        if clock.now_ms() <= before {
+        let next = next_wake(session, before);
+        let wait = clock.wait_until(next);
+        check_budget(session, clock)?;
+        if clock.now_ms() < before {
+            return Err(Status::SupervisorClockStalled);
+        }
+        if clock.now_ms() == before {
+            if wait == Wait::Message {
+                let message = worker.poll();
+                check_budget(session, clock)?;
+                if let Some(message) = message {
+                    return Ok(message);
+                }
+            }
             return Err(Status::SupervisorClockStalled);
         }
     }
@@ -469,6 +563,24 @@ fn next_wake(session: &Session<'_>, now: u64) -> u64 {
         .unwrap_or(now)
         .saturating_add(session.policy.sample_ms);
     sample_at.min(session.active_deadline)
+}
+
+// These checks reject overruns once a synchronous adapter returns. A real
+// host adapter must independently enforce deadlines inside each blocking call.
+fn check_budget<C: MonoClock>(session: &Session<'_>, clock: &C) -> Result<(), Status> {
+    let now = clock.now_ms();
+    if now >= session.active_deadline {
+        return Err(Status::SupervisorDeadline);
+    }
+    if let Some(previous) = session.last_sample {
+        if now < previous {
+            return Err(Status::SupervisorClockStalled);
+        }
+        if now > previous.saturating_add(session.policy.sample_ms) {
+            return Err(Status::ThermalSampleGap);
+        }
+    }
+    Ok(())
 }
 
 fn observe<P, C>(
@@ -493,14 +605,19 @@ where
             return Ok(());
         }
     }
-    accept_witness(session, probe.boot_witness().map_err(status_from_probe)?)?;
-    let sample = probe.thermal().map_err(status_from_probe)?;
+    let witness = probe.boot_witness();
+    check_budget(session, clock)?;
+    accept_witness(session, witness.map_err(status_from_probe)?)?;
+    let sample = probe.thermal();
+    check_budget(session, clock)?;
+    let sample = sample.map_err(status_from_probe)?;
     check_thermal(session, &sample)?;
     session.report.thermal_samples_c.push(sample.temp_c);
     session.initial_temp.get_or_insert(sample.temp_c);
-    let window = probe.journal_since().map_err(status_from_probe)?;
-    check_journal(session.policy, &window)?;
-    session.last_sample = Some(now);
+    session.last_sample = Some(clock.now_ms());
+    let window = probe.journal_since();
+    check_budget(session, clock)?;
+    check_journal(session.policy, &window.map_err(status_from_probe)?)?;
     Ok(())
 }
 
@@ -570,8 +687,8 @@ fn flagged_kernel_line(line: &str) -> bool {
         .any(|word| matches!(word, "xid" | "nvrm" | "aer" | "pcie" | "acpi"))
 }
 
-fn verify_report(report: &WorkerReport) -> Result<(), Status> {
-    if report.outcome != WorkerOutcome::Pass {
+fn verify_report(report: &WorkerReport, expected: &JobBinding) -> Result<(), Status> {
+    if report.outcome != WorkerOutcome::Pass || &report.binding != expected {
         return Err(Status::WorkerResultUnverified);
     }
     if !report.cleanup_errors.is_empty() {
@@ -592,7 +709,10 @@ fn stop_worker<W: Worker>(worker: &mut W, grace_ms: u64) -> bool {
         worker.kill();
         worker.join_ms(grace_ms);
     }
-    !worker.is_alive()
+    if !worker.is_alive() && worker.reaped_exit_code().is_none() {
+        worker.join_ms(grace_ms);
+    }
+    !worker.is_alive() && worker.reaped_exit_code().is_some()
 }
 
 fn status_from_probe(error: ProbeError) -> Status {

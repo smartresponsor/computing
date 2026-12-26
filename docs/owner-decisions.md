@@ -149,3 +149,6 @@ See `docs/e04-model-projections.md`.
 - Owner direction: return to Computing, reconcile the CPU-only documentation and milestone with the newly available laptop GPU, and proceed; cluster is medium-term, no VM.
 - This handoff records direction, not an unrestricted implementation GO. E28 is the next proposed bounded checkpoint after repository write protection is resolved and its exact harness scope is recorded. E29/E30 remain independently gated. Existing GO exceptions, PAQ-12, D08 and E04 adoption rules are unchanged.
 - Evidence and limits: [M3.G local GPU qualification](gpu-qualification.md). Task RUST-24 (#539).
+- 2026-12-25, Vikunja #539 comment #2675: experimental E28 artifacts are published at qualification/e28-experimental on baseline cdd7fb5a8223c2ede949ac7325eb6554998e8b5d. Authorization remains HOLD_OWNER_GO. The packed backend is not production-ready. E29 and E30 stay independently gated.
+
+- Vikunja #539 comment #2690 independent review: retain the historical E28 bytes as inert evidence, do not run the old Python harnesses (P0 CUDA JIT size ABI defect). A separate corrected Python candidate is offline review only. E28 remains HOLD_OWNER_GO; E29/E30 remain separately gated. No runtime or production approval.

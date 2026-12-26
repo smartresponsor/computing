@@ -62,7 +62,7 @@ def verify_held(held):
          "HELD_CLEANUP_OR_DENIAL_UNVERIFIED")
     return sha(p)
 
-def qualify(held_mode=False):
+def qualify(held_mode=False,numeric_mode=False):
     need(os.getuid()==os.geteuid()==1000,"OWNER_REQUIRED")
     os.umask(0o077)
     root=Path(os.environ["E28_PERSISTENT_EVIDENCE"])
@@ -92,7 +92,9 @@ def qualify(held_mode=False):
                 env.update(E28_PERSISTENT_SENSOR_SOCKET=outer_addr,E28_PERSISTENT_JOURNAL_DIR=str(journal),
                            CUDA_VISIBLE_DEVICES="")
                 if held is not None:env["E28_HELD_FIXTURE_DIR"]=str(held)
-                case="owner_persistent_held_cuda_no_compute" if held_mode else "owner_persistent_policy_no_compute"
+                if numeric_mode:env["E28_NUMERIC_RECEIPT"]=str(root/"numeric-receipt.json")
+                case=("owner_persistent_held_cuda_no_compute" if held_mode else
+                      "owner_persistent_numerical_cpu_no_compute" if numeric_mode else "owner_persistent_policy_no_compute")
                 # The only Rust case is the exact ignored harmless worker policy. Compile before sensor start.
                 test=subprocess.Popen(["cargo","test","--offline","--lib",
                     "native_collector::tests::"+case,"--","--ignored","--exact","--nocapture"],
@@ -151,6 +153,15 @@ def qualify(held_mode=False):
         receipt["rust_exit"]=test.wait(timeout=5)
         need(receipt["rust_exit"]==0,"RUST_POLICY_FAILED")
         if held is not None:receipt["held_receipt_sha256"]=verify_held(held)
+        if numeric_mode:
+            p=root/"numeric-receipt.json";n=json.loads(p.read_bytes())
+            need(n["status"]=="E28_CPU_NUMERICAL_RELAY_PASS" and n["worker_kind"]=="cpu_scalar_only"
+                 and not n["gpu_invoked"] and n["go_forwarded"] and n["actual_values"]==[157,40]
+                 and n["cleanup"]["all_exact_pids_gone"] and n["cleanup"]["cgroup_state"] in ("empty","removed")
+                 and n["initial"]["InvocationID"]==n["final"]["InvocationID"]
+                 and int(n["initial"]["MainPID"])==n["member"]["pid"]==int(n["final"]["ExecMainPID"])
+                 and n["final"]["ExecMainStatus"]=="0" and n["final"]["MainPID"]=="0","NUMERICAL_RECEIPT_INVALID")
+            receipt["numeric_receipt_sha256"]=sha(p)
     except Exception as exc:
         receipt["errors"].append(str(exc))
     finally:
@@ -176,8 +187,8 @@ def qualify(held_mode=False):
                 receipt["errors"].append("RUST_TEST_EXIT_UNVERIFIED")
     (root/"sensor.raw").write_bytes(raw)
     receipt["raw_sha256"]={str(p.relative_to(root)):sha(p) for p in sorted(root.rglob("*")) if p.is_file()}
-    ok=not receipt["errors"] and receipt["cleanup_verified"] and receipt.get("rust_exit")==0 and (not held_mode or "held_receipt_sha256" in receipt)
-    prefix="E28_PERSISTENT_MANAGED_HELD" if held_mode else "E28_PERSISTENT_MANAGED_POLICY"
+    ok=not receipt["errors"] and receipt["cleanup_verified"] and receipt.get("rust_exit")==0 and (not held_mode or "held_receipt_sha256" in receipt) and (not numeric_mode or "numeric_receipt_sha256" in receipt)
+    prefix="E28_PERSISTENT_MANAGED_HELD" if held_mode else "E28_PERSISTENT_MANAGED_NUMERICAL" if numeric_mode else "E28_PERSISTENT_MANAGED_POLICY"
     receipt["status"]=prefix+("_PASS_NO_COMPUTE" if ok else "_BLOCKED")
     p=root/"receipt.json";p.write_text(json.dumps(receipt,indent=2,sort_keys=True)+"\n")
     print(json.dumps(dict(status=receipt["status"],receipt=str(p),sha256=sha(p),
@@ -185,5 +196,5 @@ def qualify(held_mode=False):
     return 0 if receipt["status"].endswith("PASS_NO_COMPUTE") else 1
 
 if __name__=="__main__":
-    need(sys.argv[1:] in (["--qualify"],["--qualify-held"]),"EXPLICIT_QUALIFICATION_REQUIRED")
-    sys.exit(qualify(sys.argv[1]=="--qualify-held"))
+    need(sys.argv[1:] in (["--qualify"],["--qualify-held"],["--qualify-numerical"]),"EXPLICIT_QUALIFICATION_REQUIRED")
+    sys.exit(qualify(sys.argv[1]=="--qualify-held",sys.argv[1]=="--qualify-numerical"))

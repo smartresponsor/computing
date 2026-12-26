@@ -26,6 +26,13 @@ enum Phase {
     Closed,
 }
 
+#[derive(PartialEq, Eq)]
+enum Mode {
+    Direct,
+    Managed,
+    ManagedNumerical,
+}
+
 /// One-shot direct worker with a bounded Unix-stream wire protocol.
 ///
 /// A valid result must match the admitted binding byte-for-byte; it becomes
@@ -41,8 +48,9 @@ pub struct IpcWorker {
     job: String,
     phase: Phase,
     eof: bool,
-    managed: bool,
+    mode: Mode,
     managed_cleanup: bool,
+    verified_values: Option<Vec<i64>>,
 }
 
 impl IpcWorker {
@@ -59,8 +67,9 @@ impl IpcWorker {
             job: String::new(),
             phase: Phase::New,
             eof: false,
-            managed: false,
+            mode: Mode::Direct,
             managed_cleanup: false,
+            verified_values: None,
         }
     }
 
@@ -70,8 +79,28 @@ impl IpcWorker {
     #[must_use]
     pub fn new_managed_fixture(command: Command, start_deadline: Instant) -> Self {
         let mut worker = Self::new(command, start_deadline);
-        worker.managed = true;
+        worker.mode = Mode::Managed;
         worker
+    }
+
+    /// Exact managed numerical fixture mode: requires the actual values frame,
+    /// independently computed expected output and native containment.
+    /// Does not authorize live execution or select an executable.
+    #[must_use]
+    pub fn new_managed_numerical_fixture(command: Command, start_deadline: Instant) -> Self {
+        let mut worker = Self::new_managed_fixture(command, start_deadline);
+        worker.mode = Mode::ManagedNumerical;
+        worker
+    }
+
+    /// Actual values accepted from the terminal wire, only after proved zero exit.
+    #[must_use]
+    pub fn verified_values(&self) -> Option<&[i64]> {
+        if self.reaped_exit_code() == Some(0) {
+            self.verified_values.as_deref()
+        } else {
+            None
+        }
     }
 
     fn write_frame(&mut self, frame: &[u8]) -> Result<(), WorkerFault> {
@@ -109,7 +138,14 @@ impl IpcWorker {
     }
 
     fn terminal(&mut self) -> Option<WorkerMessage> {
-        let expected = format!("RESULT {} PASS 0 0\n", self.job);
+        let mut expected = format!("RESULT {} PASS 0 0\n", self.job);
+        let result_len = expected.len();
+        if self.mode == Mode::ManagedNumerical {
+            let Some(values) = self.binding.as_ref().and_then(numerical_values) else {
+                return Some(self.invalid());
+            };
+            expected.push_str(&values_frame(&values));
+        }
         let expected = expected.as_bytes();
         if self.input.len() < expected.len() {
             if !expected.starts_with(&self.input) || self.eof {
@@ -121,20 +157,37 @@ impl IpcWorker {
             return Some(self.invalid());
         }
         let extra = &self.input[expected.len()..];
-        if !self.managed && !extra.is_empty() {
+        if self.mode == Mode::Direct && !extra.is_empty() {
             return Some(self.invalid());
         }
         if !self.eof {
             return None;
         }
-        if self.managed && !valid_containment(extra) {
+        if self.mode != Mode::Direct && !valid_containment(extra) {
             return Some(self.invalid());
         }
         // Defer the result until exact child reaping; no synthetic exit code.
         if self.is_alive() {
             return None;
         }
-        self.managed_cleanup = self.managed;
+        if self.mode == Mode::ManagedNumerical {
+            let actual = std::str::from_utf8(&self.input[result_len..expected.len()])
+                .ok()
+                .and_then(|line| line.strip_prefix("VALUES "))
+                .and_then(|line| line.strip_suffix('\n'))
+                .and_then(|line| {
+                    line.split(' ')
+                        .map(str::parse::<i64>)
+                        .collect::<Result<Vec<_>, _>>()
+                        .ok()
+                });
+            let Some(actual) = actual else {
+                return Some(self.invalid());
+            };
+            // Exact canonical wire comparison above independently bound every value.
+            self.verified_values = Some(actual);
+        }
+        self.managed_cleanup = self.mode != Mode::Direct;
         let Some(binding) = self.binding.take() else {
             return Some(self.invalid());
         };
@@ -178,6 +231,61 @@ fn valid_containment(bytes: &[u8]) -> bool {
         && matches!(fields[4], "empty" | "removed")
 }
 
+// Independent tiny scalar fixtures. Digest pins are SHA256 of the little-endian
+// signed i64 vector and never extracted from a worker result.
+fn numerical_values(binding: &JobBinding) -> Option<Vec<i64>> {
+    if binding.pci != "00000000:01:00.0" || binding.launches != 1 {
+        return None;
+    }
+    let (weights, activations, digest): (&[i8], &[i8], [u8; 32]) = match binding.fixture_id.as_str()
+    {
+        "e28-ternary-first" => (
+            &[1, -1, 0, 1, -1, -1, 1, 0],
+            &[10, -20, 30, 127],
+            [
+                0xc6, 0x84, 0xe8, 0x9b, 0x05, 0xe7, 0x00, 0x67, 0x41, 0x97, 0x8a, 0xaa, 0x98, 0x7b,
+                0x4d, 0x88, 0xd0, 0x30, 0x2a, 0xdb, 0x6a, 0x1e, 0x21, 0x72, 0x6b, 0x11, 0x2e, 0xed,
+                0x40, 0x13, 0x9e, 0xee,
+            ],
+        ),
+        "e28-pentary-extreme" => (
+            &[-2, 2, 2, -2],
+            &[-128, 127, -1, 1],
+            [
+                0x99, 0x18, 0x0b, 0xbe, 0x32, 0x68, 0x56, 0x2a, 0x38, 0x08, 0x38, 0xe8, 0x70, 0xa5,
+                0x7c, 0x4a, 0x17, 0x51, 0x1d, 0xb7, 0xa1, 0xa5, 0xac, 0x9d, 0x37, 0xa1, 0x64, 0x73,
+                0x5a, 0x03, 0xbb, 0x85,
+            ],
+        ),
+        _ => return None,
+    };
+    if binding.output_sha256 != digest {
+        return None;
+    }
+    Some(
+        weights
+            .chunks_exact(activations.len())
+            .map(|row| {
+                row.iter()
+                    .zip(activations)
+                    .map(|(&w, &a)| i64::from(w) * i64::from(a))
+                    .sum()
+            })
+            .collect(),
+    )
+}
+
+fn values_frame(values: &[i64]) -> String {
+    format!(
+        "VALUES {}\n",
+        values
+            .iter()
+            .map(ToString::to_string)
+            .collect::<Vec<_>>()
+            .join(" ")
+    )
+}
+
 fn token(value: &str) -> bool {
     !value.is_empty()
         && value.len() <= 80
@@ -210,6 +318,9 @@ impl Worker for IpcWorker {
             return Err(WorkerFault);
         }
         self.phase = Phase::Closed;
+        if self.mode == Mode::ManagedNumerical && numerical_values(binding).is_none() {
+            return Err(WorkerFault);
+        }
         self.job = wire_job(binding)?;
         let (parent, child) = UnixStream::pair().map_err(|_| WorkerFault)?;
         parent.set_nonblocking(true).map_err(|_| WorkerFault)?;
@@ -281,7 +392,7 @@ impl Worker for IpcWorker {
     fn reaped_exit_code(&self) -> Option<i32> {
         let mut child = self.child.borrow_mut();
         let exit = child.as_mut()?.sample_exit().ok()??;
-        if self.managed {
+        if self.mode != Mode::Direct {
             // Merely reaping the outer relay says nothing about the managed
             // inner worker. Only a verified terminal witness and relay exit
             // zero permit the worker exit to be reported.

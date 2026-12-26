@@ -226,3 +226,67 @@ fn exact_held_cuda_worker_refuses_before_grant() {
     assert!(root.join("held-admission-receipt.json").is_file());
     println!("held CUDA worker: {:?}", report.status);
 }
+
+#[test]
+fn managed_numerical_requires_actual_values_and_exact_binding() {
+    for (fixture, digest, expected) in [
+        (
+            "e28-ternary-first",
+            [
+                0xc6, 0x84, 0xe8, 0x9b, 0x05, 0xe7, 0x00, 0x67, 0x41, 0x97, 0x8a, 0xaa, 0x98, 0x7b,
+                0x4d, 0x88, 0xd0, 0x30, 0x2a, 0xdb, 0x6a, 0x1e, 0x21, 0x72, 0x6b, 0x11, 0x2e, 0xed,
+                0x40, 0x13, 0x9e, 0xee,
+            ],
+            &[157_i64, 40][..],
+        ),
+        (
+            "e28-pentary-extreme",
+            [
+                0x99, 0x18, 0x0b, 0xbe, 0x32, 0x68, 0x56, 0x2a, 0x38, 0x08, 0x38, 0xe8, 0x70, 0xa5,
+                0x7c, 0x4a, 0x17, 0x51, 0x1d, 0xb7, 0xa1, 0xa5, 0xac, 0x9d, 0x37, 0xa1, 0x64, 0x73,
+                0x5a, 0x03, 0xbb, 0x85,
+            ],
+            &[506_i64][..],
+        ),
+    ] {
+        for mode in [
+            "pass",
+            "wrong",
+            "missing",
+            "extra",
+            "noncanonical",
+            "nonzero",
+        ] {
+            let mut command = Command::new("/usr/bin/python3");
+            command.args([
+                "-I",
+                "-B",
+                concat!(
+                    env!("CARGO_MANIFEST_DIR"),
+                    "/tests/fixtures/numerical_bridge.py"
+                ),
+                mode,
+            ]);
+            let clock = Clock(Instant::now());
+            let mut p = Policy::e28_host();
+            p.total_ms = 3000;
+            p.case_ms = 2000;
+            p.sample_ms = 5000;
+            p.binding.fixture_id = fixture.to_owned();
+            p.binding.output_sha256 = digest;
+            p.binding.launches = 1;
+            let mut worker =
+                IpcWorker::new_managed_numerical_fixture(command, clock.0 + Duration::from_secs(3));
+            let report = supervise(&p, &mut SyntheticProbe, &mut worker, &clock, true);
+            if mode == "pass" {
+                assert_eq!(report.status, Status::CandidateNumericalPassNotQualified);
+                assert_eq!(worker.verified_values(), Some(expected));
+                assert_eq!(worker.reaped_exit_code(), Some(0));
+            } else {
+                assert_ne!(report.status, Status::CandidateNumericalPassNotQualified);
+                assert!(worker.verified_values().is_none());
+            }
+            assert!(!report.production_ready && !report.automatic_retry_allowed);
+        }
+    }
+}

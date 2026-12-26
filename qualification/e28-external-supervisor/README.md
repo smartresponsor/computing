@@ -282,3 +282,7 @@ The second integrated owner trace reached the expected case deadline, synthetic 
 ### Exact held CUDA worker with persistent managed telemetry
 
 Owner-only `qualify-persistent-policy.py --qualify-held` stages the exact previously qualified held executable and helper hashes. The Rust policy uses the real ternary fixture binding (independent little-endian i64 CPU digest), a warmed managed sensor and native inclusive journal. A healthy sensor is not authorization: the exact held binary must still refuse before READY, no JOB/GO forwarded, no CUDA work, no successful outer worker receipt. Independent held worker PID/cgroup/exit evidence and sensor cleanup are both mandatory. The trusted test does not activate or qualify an unheld worker.
+
+### Managed numerical output contract, CPU-only positive GO
+
+The distinct numerical fixture adapter independently recomputes the two tiny scalar output vectors and requires their exact pinned LE-i64 digest in JOB, a canonical actual `VALUES` line after RESULT, exact containment witness, EOF and reaped zero relay. No legacy-result fallback. Missing, altered, duplicate, noncanonical values or nonzero exit cannot authorize numerical success. The owner-only managed CPU substitute exercises the real telemetry/journal and actual positive protocol GO without CUDA. Its independent relay records the CPU values, native exit/containment and exact wire; this is a CPU fixture proof, not a GPU result or live authorization.

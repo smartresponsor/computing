@@ -22,6 +22,11 @@ mod policy;
 pub mod process;
 
 #[cfg(unix)]
+pub mod capture;
+
+pub mod journal;
+
+#[cfg(unix)]
 pub mod worker_ipc;
 
 pub use policy::{

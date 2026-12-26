@@ -70,3 +70,17 @@ protocol is not authentication of a malicious worker; trusted code and
 independent numerical evidence remain required. Direct-child containment
 only, no descendants, no arbitrary live admission. The live source hold and
 production hold remain false.
+
+## Offline bounded telemetry evidence adapters
+
+Direct-command capture uses separate nonblocking Unix streams, fixed byte
+caps, exact zero exit, both EOFs, empty stderr, monotonic deadline and
+explicit cleanup. Trusted direct children only, no descendant containment.
+Text-only journal export requires an independently supplied native boot ID,
+positive kernel record, exact inclusive anchor, unique cursors and
+nondecreasing monotonic timestamps. Broken continuity poisons the session.
+Anchor-only is valid only for a complete inclusive read. Thermal CSV
+requires one finite, identified sample. Fixtures do not establish actual
+journal access, completeness, cadence, native boot collection or GPU
+safety. A native collector must still prove those properties and process
+containment. No live commands or activation are enabled.

@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import runpy
 import select
+import shutil
 import socket
 import struct
 import subprocess
@@ -24,12 +25,50 @@ def need(ok,why):
 def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
-def qualify():
+HELD_ELF=Path("/home/alex/smartresponse/e28-cuda-worker-offline-results.coy1RL/target-cuda-worker-build/debug/e28-worker")
+HELD_HASH="b852d0c519fd6da9597064837befca63226c1553ca1b075340ef86045b948576"
+HELD_SCRIPT_SHA="9e0565f919fc2c51171858a9614ba90bfe79d281fb408669005a1b3c0e68095e"
+HELD_HARNESS_SHA="6ccf8a8f61dccdf7f08f5a9addd4404a5244db1e3bdeb69ed4c9042fcaa04979"
+HELD_JOB=b"JOB e28-held-supervised-qualification e28-ternary-first 00000000:01:00.0 c684e89b05e7006741978aaa987b4d88d0302adb6a1e21726b112eed40139eee 1\n"
+
+def stage_held(root):
+    held=root/"held";held.mkdir(mode=0o700)
+    for name,expected in (("held-cuda-admission.py",HELD_SCRIPT_SHA),
+                          ("qualify-contained-ipc.py",HELD_HARNESS_SHA),
+                          ("qualify-process-tree.py",TREE_SHA)):
+        source=SELF.with_name(name)
+        need(sha(source)==expected,"HELD_HELPER_HASH_MISMATCH")
+        shutil.copyfile(source,held/name)
+        need(sha(held/name)==expected,"HELD_STAGED_HELPER_MISMATCH")
+    need(HELD_ELF.stat().st_size==6264728 and sha(HELD_ELF)==HELD_HASH,"HELD_ELF_HASH_MISMATCH")
+    shutil.copyfile(HELD_ELF,held/"e28-worker")
+    (held/"e28-worker").chmod(0o500)
+    need(sha(held/"e28-worker")==HELD_HASH,"HELD_STAGED_ELF_MISMATCH")
+    return held
+
+def verify_held(held):
+    p=held/"held-admission-receipt.json"
+    r=json.loads(p.read_bytes())
+    need(r["status"]=="E28_EXACT_HELD_BINARY_PASS" and r["binary_sha256"]==HELD_HASH
+         and r["script_sha256"]==HELD_SCRIPT_SHA and r["outer_job_sha256"]==hashlib.sha256(HELD_JOB).hexdigest(),
+         "HELD_RECEIPT_IDENTITY")
+    need(not r["worker_ready"] and not r["go_forwarded"] and not r["gpu_invoked"] and not r["production_mutation"],
+         "HELD_GRANT_FORBIDDEN")
+    need(r["initial"]["InvocationID"]==r["final"]["InvocationID"]
+         and int(r["initial"]["MainPID"])==r["peer"]["pid"]==int(r["final"]["ExecMainPID"])
+         and r["final"]["ExecMainStatus"]=="1" and r["final"]["MainPID"]=="0"
+         and r["binary_stdout_bytes"]==0 and r["binary_stderr"]=="LIVE_QUALIFICATION_DISABLED"
+         and r["binary_eof"] and r["all_exact_pids_gone"] and r["cgroup_state"] in ("empty","removed"),
+         "HELD_CLEANUP_OR_DENIAL_UNVERIFIED")
+    return sha(p)
+
+def qualify(held_mode=False):
     need(os.getuid()==os.geteuid()==1000,"OWNER_REQUIRED")
     os.umask(0o077)
     root=Path(os.environ["E28_PERSISTENT_EVIDENCE"])
     need(root.is_absolute() and root.is_dir() and not list(root.iterdir()),"EVIDENCE_DIR")
     journal=root/"journal";journal.mkdir(mode=0o700)
+    held=stage_held(root) if held_mode else None
     tree=SELF.with_name("qualify-process-tree.py")
     sensor=SELF.with_name("qualify-sensor-stream.py")
     need(sha(tree)==TREE_SHA and sha(sensor)==SENSOR_SHA,"HELPER_HASH_MISMATCH")
@@ -52,9 +91,11 @@ def qualify():
                 env=os.environ.copy()
                 env.update(E28_PERSISTENT_SENSOR_SOCKET=outer_addr,E28_PERSISTENT_JOURNAL_DIR=str(journal),
                            CUDA_VISIBLE_DEVICES="")
+                if held is not None:env["E28_HELD_FIXTURE_DIR"]=str(held)
+                case="owner_persistent_held_cuda_no_compute" if held_mode else "owner_persistent_policy_no_compute"
                 # The only Rust case is the exact ignored harmless worker policy. Compile before sensor start.
                 test=subprocess.Popen(["cargo","test","--offline","--lib",
-                    "native_collector::tests::owner_persistent_policy_no_compute","--","--ignored","--exact","--nocapture"],
+                    "native_collector::tests::"+case,"--","--ignored","--exact","--nocapture"],
                     cwd=SELF.parent.parent,env=env,stdin=subprocess.DEVNULL)
                 outer,_=outer_listener.accept()
                 with outer:
@@ -109,6 +150,7 @@ def qualify():
                         need(receipt.get("rust_close_kind"),"RELAY_DEADLINE")
         receipt["rust_exit"]=test.wait(timeout=5)
         need(receipt["rust_exit"]==0,"RUST_POLICY_FAILED")
+        if held is not None:receipt["held_receipt_sha256"]=verify_held(held)
     except Exception as exc:
         receipt["errors"].append(str(exc))
     finally:
@@ -134,12 +176,14 @@ def qualify():
                 receipt["errors"].append("RUST_TEST_EXIT_UNVERIFIED")
     (root/"sensor.raw").write_bytes(raw)
     receipt["raw_sha256"]={str(p.relative_to(root)):sha(p) for p in sorted(root.rglob("*")) if p.is_file()}
-    receipt["status"]="E28_PERSISTENT_MANAGED_POLICY_PASS_NO_COMPUTE" if not receipt["errors"] and receipt["cleanup_verified"] and receipt.get("rust_exit")==0 else "E28_PERSISTENT_MANAGED_POLICY_BLOCKED"
+    ok=not receipt["errors"] and receipt["cleanup_verified"] and receipt.get("rust_exit")==0 and (not held_mode or "held_receipt_sha256" in receipt)
+    prefix="E28_PERSISTENT_MANAGED_HELD" if held_mode else "E28_PERSISTENT_MANAGED_POLICY"
+    receipt["status"]=prefix+("_PASS_NO_COMPUTE" if ok else "_BLOCKED")
     p=root/"receipt.json";p.write_text(json.dumps(receipt,indent=2,sort_keys=True)+"\n")
     print(json.dumps(dict(status=receipt["status"],receipt=str(p),sha256=sha(p),
                      cleanup_verified=receipt["cleanup_verified"],errors=receipt["errors"],live_authorized=False)))
     return 0 if receipt["status"].endswith("PASS_NO_COMPUTE") else 1
 
 if __name__=="__main__":
-    need(sys.argv[1:]==["--qualify"],"EXPLICIT_QUALIFICATION_REQUIRED")
-    sys.exit(qualify())
+    need(sys.argv[1:] in (["--qualify"],["--qualify-held"]),"EXPLICIT_QUALIFICATION_REQUIRED")
+    sys.exit(qualify(sys.argv[1]=="--qualify-held"))

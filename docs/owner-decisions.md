@@ -181,15 +181,5 @@ See `docs/e04-model-projections.md`.
 - Not authorized: E29, E30, distributed/cluster execution, real
   models or model weights, a product GPU backend or production
   dispatch, speedup/readiness claims, license grant (D08 remains
-  open), release, or production activation. PR #31 is brought into this frame by rebasing onto it; the
-  candidate from PR #31 is the owner-chosen requalification candidate.
-
-- Archival record (Vikunja #539 comments #2675/#2690, as published in
-  PR #31): historical E28 artifacts are retained at
-  `qualification/e28-experimental` as inert evidence; the old Python
-  harnesses must not be run (P0 CUDA JIT size ABI defect). The
-  corrected Python candidate is offline review only, live mode
-  disabled. Earlier "authorization remains HOLD_OWNER_GO" wording in
-  those artifacts is superseded by this decision for the bounded E28
-  experiment only; E29/E30 remain separately gated. No runtime,
-  production, or speedup approval.
+  open), release, or production activation. Draft PR #31 remains
+  draft until brought into the recorded scope frame.

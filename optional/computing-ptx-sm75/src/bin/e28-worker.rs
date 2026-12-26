@@ -150,7 +150,15 @@ fn serve(
     if result.output != job.fixture.expected() || result.launches != 1 || result.live_bytes != 0 {
         return Err("RESULT_OR_CLEANUP_MISMATCH");
     }
-    writeln!(output, "RESULT {} PASS 0 0", job.binding)
+    // Preserve actual computed values, not only the expected job hash.
+    // The independent managed supervisor must validate this exact frame.
+    let values = result
+        .output
+        .iter()
+        .map(ToString::to_string)
+        .collect::<Vec<_>>()
+        .join(" ");
+    writeln!(output, "RESULT {} PASS 0 0\nVALUES {values}", job.binding)
         .and_then(|()| output.flush())
         .map_err(|_| "RESULT_WRITE_FAILED")
 }
@@ -281,7 +289,16 @@ mod tests {
             .unwrap();
             assert_eq!(
                 String::from_utf8(out).unwrap(),
-                format!("READY\nRESULT {} PASS 0 0\n", &j[4..j.len() - 1])
+                format!(
+                    "READY\nRESULT {} PASS 0 0\nVALUES {}\n",
+                    &j[4..j.len() - 1],
+                    fixture
+                        .expected()
+                        .iter()
+                        .map(ToString::to_string)
+                        .collect::<Vec<_>>()
+                        .join(" ")
+                )
             );
         }
     }

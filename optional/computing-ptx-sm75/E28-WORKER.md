@@ -33,3 +33,5 @@ synthetic-only managed relay. A separate owner-approved live candidate
 must establish an exact executable hash, real manager admission, GPU
 preflight, telemetry continuity/cadence and a bounded run window; no
 live qualification or production claim is made here.
+
+The terminal result now includes a separate canonical `VALUES <i64> ...\n` line containing the actual output vector, emitted only after numerical equality and cleanup checks. The expected job digest is not itself result evidence. Managed numerical consumers must validate the exact values and expected little-endian digest independently, reject missing/extra/malformed output, and require EOF plus exact native manager termination/containment. The live holds are unchanged.

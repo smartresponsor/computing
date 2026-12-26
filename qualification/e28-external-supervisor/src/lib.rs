@@ -28,6 +28,8 @@ pub mod journal;
 
 #[cfg(unix)]
 pub mod native_collector;
+#[cfg(unix)]
+pub mod thermal_stream;
 
 #[cfg(unix)]
 pub mod worker_ipc;

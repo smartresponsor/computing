@@ -281,6 +281,137 @@ mod tests {
         );
     }
 
+    #[cfg(target_os = "linux")]
+    struct OwnerClock(Instant);
+    #[cfg(target_os = "linux")]
+    impl crate::MonoClock for OwnerClock {
+        fn now_ms(&self) -> u64 {
+            u64::try_from(self.0.elapsed().as_millis()).unwrap_or(u64::MAX)
+        }
+        fn wait_until(&self, at_ms: u64) -> crate::Wait {
+            std::thread::sleep(Duration::from_millis(
+                at_ms.saturating_sub(self.now_ms()).clamp(1, 5),
+            ));
+            crate::Wait::Timeout
+        }
+    }
+    #[cfg(target_os = "linux")]
+    struct OwnerJournalSource {
+        output: std::path::PathBuf,
+        count: usize,
+    }
+    #[cfg(target_os = "linux")]
+    impl Source for OwnerJournalSource {
+        fn query(&mut self, query: &Query, deadline: Instant) -> Result<Vec<u8>, ProbeError> {
+            let label = match query {
+                Query::Boot => "boot",
+                Query::Anchor { .. } => "anchor",
+                Query::Delta { .. } => "delta",
+                Query::Thermal => return Err(ProbeError::Unavailable),
+            };
+            let begin = Instant::now();
+            let raw = super::capture(query.command(), deadline, Duration::from_millis(100));
+            self.count += 1;
+            println!(
+                "E28_JOURNAL_QUERY seq={} kind={} elapsed_us={} result={:?}",
+                self.count,
+                label,
+                begin.elapsed().as_micros(),
+                raw.as_ref().map(Vec::len)
+            );
+            let raw = raw.map_err(|fault| {
+                if fault == super::CaptureFault::Unreaped {
+                    ProbeError::Cleanup
+                } else {
+                    ProbeError::Unavailable
+                }
+            })?;
+            std::fs::write(
+                self.output.join(format!("{:04}-{label}.raw", self.count)),
+                &raw,
+            )
+            .map_err(|_| ProbeError::Unavailable)?;
+            Ok(raw)
+        }
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    #[ignore = "owner-only managed persistent read-only sensor and synthetic stalled worker"]
+    fn owner_persistent_policy_no_compute() {
+        use super::NativeCollector;
+        use crate::thermal_stream::{PersistentSource, ThermalStream};
+        use crate::worker_ipc::IpcWorker;
+        use crate::{supervise, MonoClock, Policy, Status, Worker};
+        use std::fs;
+        use std::os::unix::net::UnixStream;
+        use std::path::PathBuf;
+        use std::process::Command;
+
+        const {
+            assert!(!crate::LIVE_SUPERVISION_ENABLED);
+            assert!(!crate::PRODUCTION_READY);
+        }
+        let address = PathBuf::from(std::env::var_os("E28_PERSISTENT_SENSOR_SOCKET").unwrap());
+        let output = PathBuf::from(std::env::var_os("E28_PERSISTENT_JOURNAL_DIR").unwrap());
+        assert!(address.is_absolute() && output.is_absolute() && output.is_dir());
+        assert_eq!(fs::read_dir(&output).unwrap().count(), 0);
+        let mut sensor = ThermalStream::new(UnixStream::connect(address).unwrap()).unwrap();
+        let start = Instant::now();
+        sensor.warmup(start + Duration::from_secs(5)).unwrap();
+        println!("E28_PERSISTENT_WARMUP_MS={}", start.elapsed().as_millis());
+        let clock = OwnerClock(Instant::now());
+        let mut policy = Policy::e28_host();
+        policy.total_ms = 8_000;
+        let deadline = clock.0 + Duration::from_millis(policy.total_ms);
+        let mut collector = NativeCollector::new(
+            PersistentSource::new(OwnerJournalSource { output, count: 0 }, sensor),
+            deadline,
+            // Reserve 180 ms within the unchanged 200 ms cadence.
+            // The first owner trace consumed ~155 ms including journal.
+            180,
+        )
+        .unwrap();
+        let mut cmd = Command::new("/usr/bin/python3");
+        cmd.args([
+            "-I",
+            "-B",
+            concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/worker.py"),
+            "stall",
+        ])
+        .env_clear()
+        .env("PATH", "/usr/bin:/bin")
+        .env("CUDA_VISIBLE_DEVICES", "");
+        let mut worker = IpcWorker::new(cmd, deadline);
+        let report = supervise(&policy, &mut collector, &mut worker, &clock, true);
+        let sensor = collector.into_source().into_thermal();
+        let gap = sensor.max_gap().as_micros();
+        let exit = worker.reaped_exit_code();
+        println!("E28_PERSISTENT_POLICY status={:?} samples={} stream_frames={} gap_us={} journal={} started={} synthetic_grant={} reaped={:?} exit={exit:?} recovery={} retry={} elapsed_ms={}",
+            report.status, report.thermal_samples_c.len(), sensor.observations(), gap, report.journal_witness,
+            report.worker_started, report.launch_permission_issued, report.worker_reaped,
+            report.requires_owner_recovery, report.automatic_retry_allowed, clock.now_ms());
+        assert_eq!(report.status, Status::SupervisorDeadline);
+        assert!(report.journal_witness && report.worker_started && report.launch_permission_issued);
+        assert_eq!(report.worker_reaped, Some(true));
+        assert!(exit.is_some_and(|code| code != 0));
+        assert!(
+            report.requires_owner_recovery
+                && !report.automatic_retry_allowed
+                && !report.production_ready
+        );
+        assert!(report.thermal_samples_c.len() >= 20);
+        // The cold-start frame is outside policy accounting. At the case
+        // deadline one additional fresh frame may have been read, but the
+        // policy rejects it before counting it or using it to authorize work.
+        let uncounted = sensor.observations() - report.thermal_samples_c.len();
+        assert!((1..=2).contains(&uncounted));
+        assert!((1..=200_000).contains(&gap));
+        assert!(clock.now_ms() < policy.total_ms + 2 * policy.reap_grace_ms);
+        drop(sensor);
+        println!("E28_PERSISTENT_POLICY_WATCHDOG_PASS_NO_COMPUTE");
+    }
+
     #[test]
     fn query_plan_is_fixed_and_inclusive() {
         let q = Query::Delta {

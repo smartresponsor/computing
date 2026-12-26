@@ -1,7 +1,7 @@
 # E28 historical experimental evidence — DO NOT RUN / HOLD
 
 **ARCHIVAL EVIDENCE ONLY. Never execute or import the historical Python source
-files, including by renaming the .py.txt suffix. E28 remains HOLD_OWNER_GO;
+files, including by renaming the .py.txt suffix. E28 authorization is the bounded experiment recorded in OD-2026-12-26-E28; these runs are observation, not qualification;
 this publication does not authorize a GPU launch.**
 
 These source bytes and receipts came from experimental E28 runs on 2026-12-25.
@@ -47,5 +47,5 @@ observations for audit, not current safety acceptance.
   is for offline mock and CPU review first. It is not an authorized live
   replay, and it does not import or execute the archived Python source.
 - No Rust loader was compiled or qualified. E28 remains in_progress /
-  HOLD_OWNER_GO; E29 and E30 remain not_started / HOLD_OWNER_GO.
+  bounded E28 experiment only (OD-2026-12-26-E28); E29 and E30 remain not_started / HOLD_OWNER_GO.
 - This remediation did not launch the GPU or change production.

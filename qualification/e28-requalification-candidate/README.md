@@ -84,4 +84,4 @@ not E28 complete or production-ready.
 
 No GPU operation, driver query, E29 benchmark, E30 selector, production runtime,
 or toolchain install was performed to qualify this source. E28 remains
-in_progress / HOLD_OWNER_GO. The optional Rust loader is outside this candidate.
+in_progress, bounded E28 experiment only (OD-2026-12-26-E28); live run still requires an owner-named window. The optional Rust loader is outside this candidate.

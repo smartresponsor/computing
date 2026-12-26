@@ -363,7 +363,7 @@ Session protocol: start with selected ID and latest receipt; verify exact source
 - Deliverable: Raw correctness and host-safety receipt
 - Acceptance: Exact results, checked bounds and tails; declared resource caps and no host error or thermal stop; unavailable capabilities reported honestly.
 - Evidence: qualification/e28-experimental archives historical unpacked and packed sm_75 PTX, inert Python source (DO NOT RUN), and sanitized manifests on baseline cdd7fb5a8223c2ede949ac7325eb6554998e8b5d. CPU oracle sources match 28b1fd9e7b74579038af2fa2d5025217b63feaae. The packed backend is not production-ready. The historical JIT size ABI defect requires host-safety requalification. The corrected Python candidate is offline review only. The Rust Driver API loader remains an unmerged scratch proposal.
-- Authorization: HOLD_OWNER_GO
+- Authorization: OWNER_GO_E28_CONFIRMED_2026-12-26_EXPERIMENTAL_ONLY (OD-2026-12-26-E28)
 
 ## E29 — Paired CPU/GPU projection and weight reuse screen (M3.G, RUST-24)
 - Dependencies: E28

@@ -104,3 +104,36 @@ journal access and loss continuity, cadence on the real host, and an
 owner-approved process containment mechanism remain unqualified.
 No process group is treated as a complete containment boundary, and no
 cgroup or service is created by this slice.
+
+## Owner-run transient user cgroup qualification (2026-12-26)
+
+On Ubuntu Gold, the owner independently executed the checked-in qualification
+tool using the ordinary UID 1000 SSH session and existing user systemd
+manager. Bootstrap's service context has no delegated cgroup subtree or
+available user manager; that boundary was not modified.
+
+* Script SHA-256: `da3a9ff472811cd1bf6e1125d9e44f63235790649e66f2bd3c526d4a433a02d2`.
+* Owner receipt SHA-256: `2c92da5f65953638eca342a72d096f1537ca5fc1c7e49617f6b53f726ea61ceb`.
+* Parser self-test: PASS. Explicit stop: PASS. Runtime timeout: PASS.
+* Both transient units had three independently identified PID/start-tick
+  members, separate descendant sessions, and a SIGTERM-ignoring grandchild.
+  Both exact cgroups were removed and all six original process identities
+  disappeared. The explicit stop exercised forced cleanup after the stop
+  timeout; the autonomous timeout additionally recorded the same invocation
+  with systemd Result=timeout and MainPID=0. Neither run used CUDA or changed
+  a production service.
+
+Run the parser self-test without any service-manager access:
+
+```sh
+/usr/bin/python3 -I -B qualification/e28-external-supervisor/tools/qualify-process-tree.py --selftest
+```
+
+The separate `--qualify` option creates two harmless, uniquely named,
+disposable user-systemd units and is intended for an explicitly authorized
+owner session (no sudo). This is a native containment fixture for trusted
+process trees, not a defense against malicious same-UID cgroup migration.
+It does not implement a managed worker IPC adapter or attest successful
+worker exit, live telemetry, GPU correctness, or production readiness.
+The Rust supervisor and GPU admission holds remain unchanged. No live
+qualification, master merge, or deployment is implied by this result.

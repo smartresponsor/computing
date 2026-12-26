@@ -35,6 +35,7 @@ Research goal: establish whether selected low-bit tensor representations and CPU
 - [E04 prepared-weight reuse](docs/e04-prepared-weights.md)
 - [E04 finite independent groups](docs/e04-finite-session.md)
 - [E04 model-shaped projections](docs/e04-model-projections.md)
+- [E28 GPU correctness qualification scope](docs/e28-gpu-correctness-scope.md)
 - [Benchmark and qualification plan](docs/qualification.md)
 - [Roadmap and decision gates](docs/roadmap.md)
 - [Machine-readable work packages](docs/backlog.json)

@@ -204,11 +204,11 @@ same-UID processes or a bounded live telemetry watchdog.
 
 ## Exact statically held CUDA ELF admission fixture
 
-A separate owner-only test binds the previously qualified optional
+A separate owner-only test binds the actual-values revision of the optional
 CUDA worker from signed loader commit
-`42dd8b564af380d36d37965fb3eb010006a30b18` to its exact built ELF SHA-256
-`b852d0c519fd6da9597064837befca63226c1553ca1b075340ef86045b948576`.
-The 6,264,728-byte debug ELF is staged as single-link, owner-private
+`885988c79b9f1ff9e46aefb10f53486f93f85853` to its exact built ELF SHA-256
+`34d0225b84e085289226377f2d65be733d9687a3ff7c01cfd4bda7117b43b2f0`.
+The 6,378,160-byte debug ELF is staged as single-link, owner-private
 mode 0500. The fixed launcher validates the open file descriptor, then
 uses fd-based exec (no subsequent path lookup) after manager invocation,
 peer PID/start-tick and cgroup identity have been checked. This is
@@ -286,3 +286,41 @@ Owner-only `qualify-persistent-policy.py --qualify-held` stages the exact previo
 ### Managed numerical output contract, CPU-only positive GO
 
 The distinct numerical fixture adapter independently recomputes the two tiny scalar output vectors and requires their exact pinned LE-i64 digest in JOB, a canonical actual `VALUES` line after RESULT, exact containment witness, EOF and reaped zero relay. No legacy-result fallback. Missing, altered, duplicate, noncanonical values or nonzero exit cannot authorize numerical success. The owner-only managed CPU substitute exercises the real telemetry/journal and actual positive protocol GO without CUDA. Its independent relay records the CPU values, native exit/containment and exact wire; this is a CPU fixture proof, not a GPU result or live authorization.
+
+
+### First real GPU checkpoint: candidate identity and numerical proof
+
+Updated held artifact pin: source `885988c79b9f1ff9e46aefb10f53486f93f85853`,
+optional crate tree `82ca98346d047048f44e6ce9c55e071fcd3f944d`, exact
+worker source SHA256 `ad9e2cd142cf6e82b779751a8d9ed8f59f0fd9f294a1bccd855d7eb1e67639ca`,
+loader source SHA256 `61dd732da4ef1ac962e60f5e925e0859d15c3843f3408b43241830414aeccbaa`,
+PTX SHA256 `1676e8064ef2e1db6d7fed6e73171b4470d51bc85b013dd8e15a199e3e44e168`.
+Prior held artifact results at supervisor commit a1ea3c081a8ca1f1706fa6e2d4b6b882d12d71b7
+remain historical; they are not reused as evidence for the updated ELF.
+
+The two fixed fixtures are B=1, K=4, ternary M=2 and pentary M=1.
+For each prefix of length n <= 4, absolute sum <= 128*n or 256*n,
+respectively (max 512 and 1024). Both signed operands are widened to i64
+before `mul.lo.s64`; all accumulation uses `add.s64`, no i16/i32
+partial sum, saturation or float conversion. Each output thread stops
+at K, ignoring padding digits. Even for the full u32 K domain, the
+pentary bound 256*(2^32-1) is below 2^40 and i64 max. This is an
+arithmetic bound, not proof of address safety or arbitrary shape support.
+Expected vectors [157,40] and [506] are independently computed from
+logical weights and signed i8 activations; no performance claim.
+
+This is owner-controlled experimental source in Computing; no Cargo
+registry dependencies in the optional loader, private Rust crate and
+existing NVIDIA driver interface. D08 project license is unselected;
+no external distribution/relicensing or new dependency admission.
+The live candidate must have a distinct source/ELF pin and explicit
+run-specific approval; the held executable cannot be reclassified.
+
+Next: reuse the already-qualified exact fd/manager admission,
+numerical IPC and native supervisor, not additional generic gates.
+The first live run is limited to the two fixed fixtures, one launch
+per worker, fresh Stage 0 and exclusive idle/AC window, with confirmed
+time/temperature/VRAM limits and stop/no-retry policy. Record actual
+values, manager exit, device cleanup and pre/post memory/utilization.
+The two fixtures only start E28 Stage 1; full E28 remains incomplete.
+No actual hardware compute is performed by this change.

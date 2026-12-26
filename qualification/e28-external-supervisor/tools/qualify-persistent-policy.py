@@ -25,9 +25,9 @@ def need(ok,why):
 def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
-HELD_ELF=Path("/home/alex/smartresponse/e28-cuda-worker-offline-results.coy1RL/target-cuda-worker-build/debug/e28-worker")
-HELD_HASH="b852d0c519fd6da9597064837befca63226c1553ca1b075340ef86045b948576"
-HELD_SCRIPT_SHA="9e0565f919fc2c51171858a9614ba90bfe79d281fb408669005a1b3c0e68095e"
+HELD_ELF=Path("/home/alex/smartresponse/e28-cuda-values-offline-results.cTEDBj/target-cuda-worker-build/debug/e28-worker")
+HELD_HASH="34d0225b84e085289226377f2d65be733d9687a3ff7c01cfd4bda7117b43b2f0"
+HELD_SCRIPT_SHA="c7c209da4cd95b611cfdf20cb5a81ea485b2c8c47a8bb0c69794f20676dc843e"
 HELD_HARNESS_SHA="6ccf8a8f61dccdf7f08f5a9addd4404a5244db1e3bdeb69ed4c9042fcaa04979"
 HELD_JOB=b"JOB e28-held-supervised-qualification e28-ternary-first 00000000:01:00.0 c684e89b05e7006741978aaa987b4d88d0302adb6a1e21726b112eed40139eee 1\n"
 
@@ -40,7 +40,7 @@ def stage_held(root):
         need(sha(source)==expected,"HELD_HELPER_HASH_MISMATCH")
         shutil.copyfile(source,held/name)
         need(sha(held/name)==expected,"HELD_STAGED_HELPER_MISMATCH")
-    need(HELD_ELF.stat().st_size==6264728 and sha(HELD_ELF)==HELD_HASH,"HELD_ELF_HASH_MISMATCH")
+    need(HELD_ELF.stat().st_size==6378160 and sha(HELD_ELF)==HELD_HASH,"HELD_ELF_HASH_MISMATCH")
     shutil.copyfile(HELD_ELF,held/"e28-worker")
     (held/"e28-worker").chmod(0o500)
     need(sha(held/"e28-worker")==HELD_HASH,"HELD_STAGED_ELF_MISMATCH")
@@ -50,6 +50,8 @@ def verify_held(held):
     p=held/"held-admission-receipt.json"
     r=json.loads(p.read_bytes())
     need(r["status"]=="E28_EXACT_HELD_BINARY_PASS" and r["binary_sha256"]==HELD_HASH
+         and r["worker_commit"]=="885988c79b9f1ff9e46aefb10f53486f93f85853"
+         and r["supervisor_commit"]=="442bb61ae5c9b41d56351ca2bc68f85055ca3180"
          and r["script_sha256"]==HELD_SCRIPT_SHA and r["outer_job_sha256"]==hashlib.sha256(HELD_JOB).hexdigest(),
          "HELD_RECEIPT_IDENTITY")
     need(not r["worker_ready"] and not r["go_forwarded"] and not r["gpu_invoked"] and not r["production_mutation"],

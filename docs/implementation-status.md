@@ -1,5 +1,7 @@
 # Computing — implementation status and specification crosswalk
 
+GPU scope reconciliation proposal (2026-12-25), based on master 05bcf26bec91ad1b48b7f7b51c4c6b33c1d24961 (P18 merged in PR #29). [M3.G local GPU qualification](gpu-qualification.md) records owner-reported device smoke tests, not Computing GPU correctness or performance. E28–E30 are not started, and E04 final adoption remains undecided.
+
 Reconciled 2026-12-20 (America/Chicago), against master
 `e76310184d1292d548403c6621fc62ce99389240` (P16 merged in PR #26).
 This is a status index, not a new normative architecture, license,
@@ -112,8 +114,8 @@ group's per-frame throughput is not single-frame latency.
    full P09 phase/counter/drift/dispersion recording and independent
    cross-reference as needed. No automatic planner selection from a
    proxy screen.
-4. Continue P17 integration boundary design and P18 quality protocol
-   in the planning track while lab evidence is pending. Keep framework,
+4. P17 integration boundary design and P18 quality protocol are
+   merged (PR #28 and PR #29). Keep framework,
    checkpoint and model terms separate. Do not authorize a custom
    kernel or final E04 selection until lab evidence and owner decision.
 

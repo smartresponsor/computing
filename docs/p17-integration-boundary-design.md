@@ -1,5 +1,7 @@
 # P17 Integration boundary design
 
+CPU integration and existing backend boundaries remain intact. [M3.G local GPU qualification](gpu-qualification.md) does not admit a device dependency, new runtime, remote execution API or public interface.
+
 Status: planning only, drafted 2026-12-20 (America/Chicago) under owner
 GO for this package. This document designs how a future Computing
 library would be embedded; it authorizes no implementation, no new

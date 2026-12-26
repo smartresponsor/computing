@@ -143,3 +143,9 @@ output, work, ISA and group bounds remain unchanged. No actual model
 weights, arbitrary unbounded limits, P15 policy change, physical lab
 authorization, custom kernels, production release or final E04 decision.
 See `docs/e04-model-projections.md`.
+
+## OD-2026-12-25-GPU-DIRECTION — Proposed scope reconciliation
+
+- Owner direction: return to Computing, reconcile the CPU-only documentation and milestone with the newly available laptop GPU, and proceed; cluster is medium-term, no VM.
+- This handoff records direction, not an unrestricted implementation GO. E28 is the next proposed bounded checkpoint after repository write protection is resolved and its exact harness scope is recorded. E29/E30 remain independently gated. Existing GO exceptions, PAQ-12, D08 and E04 adoption rules are unchanged.
+- Evidence and limits: [M3.G local GPU qualification](gpu-qualification.md). Task RUST-24 (#539).

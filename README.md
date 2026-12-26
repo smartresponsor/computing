@@ -1,7 +1,9 @@
 # Computing
-CPU-native low-bit and adaptive sparse numerical computing R&D, with Rust as the candidate implementation language.
+CPU-first low-bit and adaptive heterogeneous numerical computing R&D, with Rust as the candidate implementation language.
 
 **Status: planning baseline; E01 oracle harness merged, E02 Quintrit qualification and E03 BitNet baseline executed under owner GO on 2026-12-19; a bounded existing-backend integration prototype is authorized; custom kernels and other implementation remain HOLD** (see [Owner decisions](docs/owner-decisions.md)). No released library, lab benchmark results, performance claims, or open-source license decision yet. This repository records research and proposed engineering contracts, not a promise to build a competing engine.
+
+The CPU research baseline is preserved. A bounded local CUDA qualification lane is proposed for the existing GTX 1650 Mobile; see [M3.G GPU qualification](docs/gpu-qualification.md). No GPU backend or measured speedup exists in this repository yet. Distributed execution is a medium-term direction, not an active implementation.
 
 Research goal: establish whether selected low-bit tensor representations and CPU kernels offer demonstrable value on commodity and older server CPUs, at equivalent quality, relative to the best existing libraries. Prefer adoption or upstream contribution where sufficient.
 

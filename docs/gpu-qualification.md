@@ -1,8 +1,8 @@
 # M3.G — Local GPU qualification and adaptive execution
 
-Status: proposed research scope, not implemented. RUST-24 / Vikunja #539.
-Baseline: master 05bcf26bec91ad1b48b7f7b51c4c6b33c1d24961 (P18 merged in PR #29).
-E28–E30 remain not started; existing bounded owner GO exceptions and global HOLD default are unchanged. No new dependencies or production changes.
+Status: E28 experimental qualification is published. Backlog status is in_progress. RUST-24 / Vikunja #539.
+Baseline: master cdd7fb5a8223c2ede949ac7325eb6554998e8b5d (PR #30). CPU oracle sources match 28b1fd9e7b74579038af2fa2d5025217b63feaae.
+E28 artifacts: qualification/e28-experimental. Authorization remains HOLD_OWNER_GO. The packed backend is not production-ready. E29 and E30 remain not started. Existing bounded owner GO exceptions and the global HOLD default are unchanged. No new production dependencies and no CPU behavior change.
 
 ## Available evidence (owner SSH, 2026-12-25)
 
@@ -19,6 +19,10 @@ Keep E01 independent i64 oracle and exact base-3 (ternary) / base-5 (pentary) re
 ## E28 — correctness and operational proof
 
 Start with read-only health/capability preflight and explicit bounded opt-in. Use an already admitted existing CUDA interface; if unavailable, stop for dependency/toolchain admission. No custom driver, root, permission changes, VM, nvdriver replacement or production activation. Preregister time, device memory and temperature limits conservatively against the host's measured cooling/power envelope; begin with short small-buffer jobs, stop on new Xid/PCIe/ACPI errors, thermal throttle, sustained thermal rise, SSH instability or allocation failure. Never run uncontrolled burn-in. Capture versions, device capability, logs before/after, allocation/cleanup, input hashes and complete output comparison. Exact scalar oracle agreement on ternary/pentary GEMV/GEMM, signed extrema, invalid shape/codes, accumulation bounds, irregular tails and zero-size handling. Unsupported operations must be explicit. Use independent CPU reference; no claim from mere CUDA availability. If correctness or host safety fails, stop and retain CPU path.
+
+## Published experimental receipt
+
+Reviewed unpacked and packed PTX, Python harnesses, sanitized manifests, and the concise receipt are in `qualification/e28-experimental`. Baseline `cdd7fb5a8223c2ede949ac7325eb6554998e8b5d`. CPU oracle sources match `28b1fd9e7b74579038af2fa2d5025217b63feaae`, so earlier numerical comparisons still apply to this master. The packed backend is not production-ready. The optional Rust CUDA Driver API loader applies on this baseline and remains outside the publication. E29 and E30 remain not started.
 
 ## E29 — measured crossover and prepared weights
 

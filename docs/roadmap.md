@@ -1,6 +1,6 @@
 # Roadmap and execution gates
 
-Scope reconciliation proposal: M3.G / RUST-24 (#539) is additive to the CPU roadmap. Existing gates and package authorizations remain unchanged. See [M3.G local GPU qualification](gpu-qualification.md).
+Scope reconciliation proposal: M3.G / RUST-24 (#539) is additive to the CPU roadmap. E28 experimental evidence is published at qualification/e28-experimental and its backlog status is in_progress. Existing gates and package authorizations remain unchanged. See [M3.G local GPU qualification](gpu-qualification.md).
 Planning baseline v1.0. M0 research, architecture and reuse; M1 oracle and baselines; M2 representation; M3 kernels and execution; M4 adaptive planning; M5 integration/quality; M6 hardware/economics; M7 research release decision. Dependencies, not chronological milestone numbering, govern execution.
 
 G0 reviewed planning and owner GO; G1 licenses/pins/isolated admission; G2 independent baseline and adopt/extend/build/stop; G3 mathematical correctness; G4 qualified ISA and meaningful measured performance; G5 real model quality and economics; G6 owner-approved signed publication with canonical qualification and license/NOTICE/SBOM. If OSS meets goals, adopt/contribute. If no value, stop. E05–E20 may be inapplicable after reuse decision. No product implementation, source dependencies, experiments or runtime change authorized by documentation-only init.
@@ -362,6 +362,7 @@ Session protocol: start with selected ID and latest receipt; verify exact source
 - Scope: Bounded opt-in local GTX 1650 CUDA experiment using admitted existing interfaces; exact ternary/pentary GEMV/GEMM vs independent i64 oracle; no new dependencies or production runtime.
 - Deliverable: Raw correctness and host-safety receipt
 - Acceptance: Exact results, checked bounds and tails; declared resource caps and no host error or thermal stop; unavailable capabilities reported honestly.
+- Evidence: qualification/e28-experimental records reviewed unpacked and packed sm_75 PTX, Python harnesses, and sanitized manifests on baseline cdd7fb5a8223c2ede949ac7325eb6554998e8b5d. CPU oracle sources match 28b1fd9e7b74579038af2fa2d5025217b63feaae. The packed backend is not production-ready. The Rust Driver API loader remains an unmerged scratch proposal.
 - Authorization: HOLD_OWNER_GO
 
 ## E29 — Paired CPU/GPU projection and weight reuse screen (M3.G, RUST-24)

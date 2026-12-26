@@ -2,7 +2,7 @@
 
 Status: proposed research scope, not implemented. RUST-24 / Vikunja #539.
 Baseline: master 05bcf26bec91ad1b48b7f7b51c4c6b33c1d24961 (P18 merged in PR #29).
-E28–E30 remain not started; existing bounded owner GO exceptions and global HOLD default are unchanged. No new dependencies or production changes.
+E28 has an external supervisor policy qualified with offline mocks only. `LIVE_SUPERVISION_ENABLED` is false, so the live host commands stay closed. E29 and E30 remain not started. Existing bounded owner GO exceptions and the global HOLD default are unchanged. No new crates.io dependencies or production changes.
 
 ## Available evidence (owner SSH, 2026-12-25)
 

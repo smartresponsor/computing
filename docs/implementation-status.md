@@ -1,6 +1,6 @@
 # Computing — implementation status and specification crosswalk
 
-GPU scope reconciliation proposal (2026-12-25), based on master 05bcf26bec91ad1b48b7f7b51c4c6b33c1d24961 (P18 merged in PR #29). [M3.G local GPU qualification](gpu-qualification.md) records owner-reported device smoke tests, not Computing GPU correctness or performance. E28–E30 are not started, and E04 final adoption remains undecided.
+GPU scope reconciliation proposal (2026-12-25), based on master 05bcf26bec91ad1b48b7f7b51c4c6b33c1d24961 (P18 merged in PR #29). [M3.G local GPU qualification](gpu-qualification.md) records owner-reported device smoke tests, not Computing GPU correctness or performance. E28 has an external GPU safety supervisor policy at `qualification/e28-external-supervisor`. It is qualified with offline mocks only. `LIVE_SUPERVISION_ENABLED` is false, and the packed backend is not production-ready. E29 and E30 are not started, and E04 final adoption remains undecided.
 
 Reconciled 2026-12-20 (America/Chicago), against master
 `e76310184d1292d548403c6621fc62ce99389240` (P16 merged in PR #26).

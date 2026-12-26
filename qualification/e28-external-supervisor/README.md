@@ -1,0 +1,60 @@
+# E28 external GPU safety supervisor
+
+Offline policy for an outer supervisor. It is not inside a CUDA client and it
+does not replace the static live hold.
+
+`LIVE_SUPERVISION_ENABLED` is false. `run_live` returns before any host
+command. Tests inject a clock, thermal and journal probes, and a worker
+control. They do not call `nvidia-smi`, `journalctl`, or the GPU.
+
+The policy is exercised only with injected mocks. It does not implement
+host-process adapters or a hard watchdog. Synchronous trait calls can block;
+post-return budget checks reject overruns but cannot interrupt them. A real
+adapter must enforce each I/O deadline, native process identity and reaping,
+and positive journal cursor continuity before separately authorized live use.
+
+The proposed policy:
+
+- A total budget of 60 seconds and a post-launch case budget of 5 seconds.
+  Expiry asks the worker to exit, waits about one second, and kills it only
+  if it is still alive. An unreaped worker requires owner recovery. A stuck
+  driver can outlive the client. Launch permission counts against the case
+  budget from before the grant call; attempted starts with uncertain outcome
+  require cleanup. Success requires independently witnessed reaped exit code 0,
+  not merely a process reported absent.
+- A thermal sample at least every 200 ms for the life of the worker. The
+  sample must name PCI `00000000:01:00.0` and compute capability `7.5`, with
+  a finite temperature at or above 0 C. A gap, a probe failure, a temperature
+  at or above 75 C, or a rise of 10 C from the first sample fails the session.
+- A positive current-boot kernel journal witness before the worker starts:
+  one kernel record whose boot id matches the native boot id and whose cursor
+  is non-empty. An empty read is a failure. Later reads fail on command
+  errors, 1001 or more lines, or `Xid`, `NVRM`, `AER`, `PCIe`, `ACPI`, or
+  `fallen off`.
+- Cleanup errors, a non-zero live-byte count, a non-zero/unobserved reaped exit,
+  or a bad worker status do not fall back to another device or to a retry.
+  The trusted caller specifies an exact JobBinding (session, fixture, PCI,
+  expected output SHA-256 and launch count); any different worker receipt
+  is rejected. The default binding is synthetic offline-only. Future real
+  adapters must establish these fields from verified execution rather than
+  trusting an unauthenticated worker declaration.
+
+The packed backend is not production-ready. `PRODUCTION_READY` is false.
+
+```sh
+cargo test --offline --manifest-path qualification/e28-external-supervisor/Cargo.toml
+cargo fmt --check --all --manifest-path qualification/e28-external-supervisor/Cargo.toml
+cargo clippy --offline --all-targets --manifest-path qualification/e28-external-supervisor/Cargo.toml -- -D warnings
+```
+
+## Direct-child lifecycle primitive (offline only)
+
+The `process::BoundedChild` primitive uses the OS-owned child handle,
+monotonic deadlines, nonblocking `try_wait`, explicit force-stop and bounded
+reaping. Tests launch only direct harmless executables (true, false, sleep),
+not shells, GPU binaries or host probes. A deadline is never a numerical
+PASS, and an unreaped process is owner recovery. Standard streams are null
+for this slice; worker IPC and bounded output capture, graceful stop protocol,
+proof of process-tree containment, real telemetry and actual CUDA integration
+remain separate. Synchronous OS calls cannot be forcibly interrupted by this
+primitive. `run_live` remains statically held; no activation is authorized.

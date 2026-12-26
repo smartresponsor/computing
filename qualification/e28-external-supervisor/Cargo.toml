@@ -1,0 +1,19 @@
+[package]
+name = "computing-gpu-supervisor"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "External GPU safety supervisor policy. Offline mocks only. Not production-ready."
+
+# Not a dependency of computing-oracle. No crates.io dependencies.
+# Host journalctl, nvidia-smi, and worker processes are not started while
+# LIVE_SUPERVISION_ENABLED is false.
+[dependencies]
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[lints.clippy]
+all = "warn"
+pedantic = "warn"

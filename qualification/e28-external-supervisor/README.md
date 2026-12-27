@@ -741,8 +741,32 @@ review. Keep historical Stage 1 source/receipt pins intact. Raw evidence stays
 in the protected coordinator evidence store; the hashes above bind the
 independently observed result. No GPU retry was made.
 
-**Current registered coverage:** Stage 1 23/23 applicable, Stage 2 1/122
+**At the pilot checkpoint, registered coverage:** Stage 1 23/23 applicable, Stage 2 1/122
 distinct cases, 1/366 required successful runs, 0/122 cases at all three
 repeats. Stage 2 metamorphic checks and Stage 3 pending. Next: signed source
 publication and bounded four-case campaign; then remaining qualification,
 E29 paired transfer-inclusive timing and E30 measured selection.
+
+
+### Stage 2 — registered GPU matrix complete (2026-12-27 UTC)
+
+The fixed Stage 2 registry is now fully covered: **122/122 distinct cases,
+366/366 exact successful GPU runs**, three repeats of every registered case.
+The consolidated [matrix receipt](fixtures/e28-stage2-matrix-receipt.json)
+(SHA256 `4f31de7ecb9479e9e6c109afbea3f9c415cd7b5d5736324a56c447f8c842aea5`)
+records 13 successful campaign scopes, 357,984 exact numerical output bytes,
+16,288 sensor samples and 1,098 role cleanup observations. Historical failed or
+unadmitted attempts were not credited. The 18-run final campaign completed
+18/18 with three role sockets at zero active connections and no lingering
+worker. Earlier accepted receipts were checked against protected coordinator
+ledgers at owner renewals. The matrix receipt is a sanitized evidence index,
+not a replacement for protected raw evidence; the initial pilot is bound to
+the existing signed source checkpoint rather than an unavailable client file.
+
+Current validation: CPU oracle 145/145, Stage 1 registered evidence 23/23,
+Stage 2 registered matrix 122/122 and 366/366 repeats. This does **not** close
+standalone metamorphic checks (batch independence, representable sign symmetry,
+split-K additivity, and padding neutrality) or Stage 3 model-shaped correctness.
+The matrix cannot establish production readiness or speedup. No runtime change,
+new live authorization or master merge follows from this documentation.
+E29 and E30 stay on HOLD.

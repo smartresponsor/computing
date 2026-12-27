@@ -49,3 +49,7 @@ boundary against the owner running their own binary. Only the separately
 pinned build, after a fresh preflight and run-specific owner approval, may
 be admitted by the independent managed relay. Feature tests use mocks;
 no live GPU launch in a build qualification.
+
+## Guarded output candidate (offline validation required)
+
+For each nonempty GPU result, reserve and charge 32-byte prefix and suffix guards in the same Y allocation. The kernel receives only the checked aligned interior address. Initialize both guards to distinct fixed bytes and the interior to a non-result pattern; copy the complete allocation back and validate both guards before returning any i64 values. Corruption poisons the context and returns BackendFault (never CPU fallback). Explicit free uses the original base. The loader exposes a count of guarded readbacks after successful X/Y cleanup; a future separately pinned worker must bind that witness to its result. Existing Stage 1 wire/session and historical tested ELF remain unchanged; a new candidate is not live-authorized.

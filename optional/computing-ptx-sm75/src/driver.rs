@@ -313,6 +313,7 @@ impl OpenGuard {
             pentary,
             live: Cell::new(0),
             launches: Cell::new(0),
+            output_guard_checks: Cell::new(0),
             weight_allocs: Cell::new(0),
             started,
             poisoned: Cell::new(false),
@@ -328,6 +329,7 @@ struct ContextState {
     pentary: *mut c_void,
     live: Cell<u64>,
     launches: Cell<u32>,
+    output_guard_checks: Cell<u32>,
     weight_allocs: Cell<u32>,
     started: Instant,
     poisoned: Cell<bool>,
@@ -671,30 +673,108 @@ impl DeviceMem {
         self.bytes = 0;
         self.state.release(ptr, bytes)
     }
-    fn read_i64(&self, count: usize) -> Result<Vec<i64>, Error> {
-        let nbytes = count.checked_mul(8).ok_or(Error::ShapeOverflow {
+}
+
+// Keep the result address 8-byte aligned and reserve distinguishable guards.
+const Y_GUARD_BYTES: usize = 32;
+const Y_PREFIX: u8 = 0xa5;
+const Y_SUFFIX: u8 = 0x5a;
+const Y_UNWRITTEN: u8 = 0xcd;
+
+struct OutputLayout {
+    payload_bytes: usize,
+    total_bytes: usize,
+}
+
+impl OutputLayout {
+    fn new(count: usize) -> Result<Self, Error> {
+        let shape = Error::ShapeOverflow {
             rows: count,
             cols: 8,
-        })?;
-        if u64::try_from(nbytes).ok() != Some(self.bytes) {
-            return Err(fault("device download size mismatch"));
+        };
+        let payload_bytes = count.checked_mul(8).ok_or(shape.clone())?;
+        let total_bytes = payload_bytes.checked_add(2 * Y_GUARD_BYTES).ok_or(shape)?;
+        Ok(Self {
+            payload_bytes,
+            total_bytes,
+        })
+    }
+
+    fn payload_ptr(&self, base: u64) -> Result<u64, Error> {
+        let total = u64::try_from(self.total_bytes)
+            .map_err(|_| fault("output device pointer size overflow"))?;
+        if base == 0 || !base.is_multiple_of(8) || base.checked_add(total).is_none() {
+            return Err(fault("invalid output device address"));
         }
-        let mut raw = vec![0_u8; nbytes];
-        self.state.copy_to_host(self.ptr, &mut raw)?;
-        let (chunks, rest) = raw.as_chunks::<8>();
-        debug_assert_eq!(rest.len(), 0);
-        let mut out = Vec::with_capacity(count);
-        for chunk in chunks {
-            out.push(i64::from_le_bytes(*chunk));
+        base.checked_add(u64::try_from(Y_GUARD_BYTES).expect("fixed guard length"))
+            .ok_or_else(|| fault("output device pointer overflow"))
+    }
+
+    fn initialized_bytes(&self) -> Vec<u8> {
+        let mut raw = vec![Y_UNWRITTEN; self.total_bytes];
+        raw[..Y_GUARD_BYTES].fill(Y_PREFIX);
+        raw[Y_GUARD_BYTES + self.payload_bytes..].fill(Y_SUFFIX);
+        raw
+    }
+
+    fn decode(&self, raw: &[u8]) -> Result<Vec<i64>, Error> {
+        if raw.len() != self.total_bytes {
+            return Err(fault("guarded output download size mismatch"));
         }
-        if out.len() != count {
-            return Err(Error::LengthMismatch {
-                what: "provider-output",
-                expected: count,
-                actual: out.len(),
-            });
+        let end = Y_GUARD_BYTES + self.payload_bytes;
+        if raw[..Y_GUARD_BYTES].iter().any(|&byte| byte != Y_PREFIX)
+            || raw[end..].iter().any(|&byte| byte != Y_SUFFIX)
+        {
+            return Err(fault("output buffer guard corrupted"));
         }
-        Ok(out)
+        let (chunks, rest) = raw[Y_GUARD_BYTES..end].as_chunks::<8>();
+        if !rest.is_empty() {
+            return Err(fault("guarded output alignment mismatch"));
+        }
+        Ok(chunks.iter().copied().map(i64::from_le_bytes).collect())
+    }
+}
+
+struct GuardedOutput {
+    mem: DeviceMem,
+    layout: OutputLayout,
+    payload_ptr: u64,
+}
+
+impl GuardedOutput {
+    fn new(state: &std::rc::Rc<ContextState>, layout: OutputLayout) -> Result<Self, Error> {
+        // Check live aggregate budget before allocating the host initialization buffer.
+        let charged =
+            u64::try_from(layout.total_bytes).map_err(|_| fault("guarded output size overflow"))?;
+        state.account(charged)?;
+        state.admit_work()?;
+        let mem = DeviceMem::upload(state, &layout.initialized_bytes())?;
+        let payload_ptr = match layout.payload_ptr(mem.ptr) {
+            Ok(ptr) => ptr,
+            Err(err) => {
+                state.poisoned.set(true);
+                return Err(err);
+            }
+        };
+        Ok(Self {
+            mem,
+            layout,
+            payload_ptr,
+        })
+    }
+
+    fn read(&self) -> Result<Vec<i64>, Error> {
+        let mut raw = vec![0_u8; self.layout.total_bytes];
+        self.mem.state.copy_to_host(self.mem.ptr, &mut raw)?;
+        let result = self.layout.decode(&raw);
+        if result.is_err() {
+            self.mem.state.poisoned.set(true);
+        }
+        result
+    }
+
+    fn free(self) -> Result<(), Error> {
+        self.mem.free()
     }
 }
 
@@ -816,6 +896,12 @@ impl PtxLoader {
         self.state.launches.get()
     }
 
+    /// Successful guarded output readbacks after explicit X/Y cleanup.
+    #[must_use]
+    pub fn output_guard_checks(&self) -> u32 {
+        self.state.output_guard_checks.get()
+    }
+
     /// Uploaded nonempty cached weight count.
     #[must_use]
     pub fn weight_allocs(&self) -> u32 {
@@ -892,15 +978,12 @@ impl PtxLoader {
             rows: batch,
             cols: rows,
         })?;
-        let y_bytes = y_len.checked_mul(8).ok_or(Error::ShapeOverflow {
-            rows: batch,
-            cols: rows,
-        })?;
+        let y_layout = OutputLayout::new(y_len)?;
         let x_bytes = u64::try_from(activations.len())
             .map_err(|_| Error::ShapeOverflow { rows: batch, cols })?;
         let w_bytes = u64::try_from(prepared.payload().len())
             .map_err(|_| Error::ShapeOverflow { rows, cols })?;
-        let y_budget = u64::try_from(y_bytes).map_err(|_| Error::ShapeOverflow {
+        let y_budget = u64::try_from(y_layout.total_bytes).map_err(|_| Error::ShapeOverflow {
             rows: batch,
             cols: rows,
         })?;
@@ -915,27 +998,30 @@ impl PtxLoader {
             .flat_map(|value| value.to_ne_bytes())
             .collect();
         let x = DeviceMem::upload(&self.state, &host_x)?;
-        let y = DeviceMem::alloc(&self.state, y_bytes)?;
+        let y = GuardedOutput::new(&self.state, y_layout)?;
         let result = self
             .state
             .launch(
                 kind,
                 x.ptr,
                 w_ptr,
-                y.ptr,
+                y.payload_ptr,
                 LaunchDims {
                     batch: batch_u32,
                     rows: rows_u32,
                     cols: cols_u32,
                 },
             )
-            .and_then(|()| y.read_i64(y_len));
+            .and_then(|()| y.read());
         let y_release = y.free();
         let x_release = x.free();
         y_release?;
         x_release?;
         let result = result?;
         self.state.admit_work()?;
+        self.state
+            .output_guard_checks
+            .set(self.state.output_guard_checks.get().saturating_add(1));
         Ok(result)
     }
 }
@@ -1413,6 +1499,7 @@ mod mock_contract {
             pentary: handle(43),
             live: Cell::new(0),
             launches: Cell::new(0),
+            output_guard_checks: Cell::new(0),
             weight_allocs: Cell::new(0),
             started: Instant::now(),
             poisoned: Cell::new(false),
@@ -1494,6 +1581,149 @@ mod mock_contract {
             b"",
         ] {
             assert!(!gold_pci_bytes(bad));
+        }
+    }
+    // Single-buffer Driver API mocks: no CUDA library, driver, or device.
+    thread_local! {
+        static OUTPUT_MEM: RefCell<Vec<u8>> = const { RefCell::new(Vec::new()) };
+    }
+    const MOCK_BASE: u64 = 0x1000;
+
+    unsafe extern "C" fn output_alloc(out: *mut u64, size: usize) -> i32 {
+        let ok = OUTPUT_MEM.with(|m| {
+            let mut mem = m.borrow_mut();
+            if !mem.is_empty() || size == 0 || size > 1024 {
+                return false;
+            }
+            mem.resize(size, 0);
+            true
+        });
+        if !ok {
+            return 999;
+        }
+        // SAFETY: allocator caller provides a valid u64 out pointer.
+        unsafe { *out = MOCK_BASE };
+        0
+    }
+    unsafe extern "C" fn output_free(address: u64) -> i32 {
+        if address != MOCK_BASE {
+            return 999;
+        }
+        OUTPUT_MEM.with(|m| {
+            let mut mem = m.borrow_mut();
+            if mem.is_empty() {
+                return 999;
+            }
+            mem.clear();
+            0
+        })
+    }
+    unsafe extern "C" fn output_upload(address: u64, src: *const c_void, size: usize) -> i32 {
+        if address != MOCK_BASE || src.is_null() {
+            return 999;
+        }
+        OUTPUT_MEM.with(|m| {
+            let mut mem = m.borrow_mut();
+            if mem.len() != size {
+                return 999;
+            }
+            // SAFETY: the exact guarded allocation size has been checked,
+            // and the synchronous caller supplies a source slice of that size.
+            let bytes = unsafe { std::slice::from_raw_parts(src.cast::<u8>(), size) };
+            mem.copy_from_slice(bytes);
+            0
+        })
+    }
+    unsafe extern "C" fn output_download(dst: *mut c_void, address: u64, size: usize) -> i32 {
+        if address != MOCK_BASE || dst.is_null() {
+            return 999;
+        }
+        OUTPUT_MEM.with(|m| {
+            let mem = m.borrow();
+            if mem.len() != size {
+                return 999;
+            }
+            // SAFETY: the exact guarded allocation size has been checked,
+            // and the synchronous caller provides a writable buffer of that size.
+            let bytes = unsafe { std::slice::from_raw_parts_mut(dst.cast::<u8>(), size) };
+            bytes.copy_from_slice(&mem);
+            0
+        })
+    }
+
+    fn output_state() -> std::rc::Rc<ContextState> {
+        let mut s = state();
+        OUTPUT_MEM.with(|m| m.borrow_mut().clear());
+        s.api.mem_alloc = output_alloc;
+        s.api.mem_free = output_free;
+        s.api.hto_d = output_upload;
+        s.api.d_to_h = output_download;
+        std::rc::Rc::new(s)
+    }
+
+    #[test]
+    fn guarded_output_layout_checks_overflow_and_budget() {
+        let layout = OutputLayout::new(2).unwrap();
+        assert_eq!(layout.total_bytes, 80);
+        assert_eq!(layout.payload_ptr(MOCK_BASE).unwrap(), MOCK_BASE + 32);
+        for address in [0, MOCK_BASE + 1, u64::MAX - 7] {
+            assert!(matches!(
+                layout.payload_ptr(address),
+                Err(Error::BackendFault { .. })
+            ));
+        }
+        assert!(matches!(
+            OutputLayout::new(usize::MAX),
+            Err(Error::ShapeOverflow { .. })
+        ));
+        let full = OutputLayout::new(usize::try_from(MAX_DEVICE_BYTES / 8).unwrap()).unwrap();
+        assert!(matches!(
+            enforce_device_budget(0, 0, u64::try_from(full.total_bytes).unwrap()),
+            Err(Error::ResourceLimit { .. })
+        ));
+        let s = output_state();
+        s.live.set(MAX_DEVICE_BYTES - 63);
+        assert!(matches!(
+            GuardedOutput::new(&s, layout),
+            Err(Error::ResourceLimit { .. })
+        ));
+        assert!(OUTPUT_MEM.with(|m| m.borrow().is_empty()));
+    }
+
+    #[test]
+    fn guarded_output_mock_reads_exact_payload_and_releases_base() {
+        let s = output_state();
+        let y = GuardedOutput::new(&s, OutputLayout::new(2).unwrap()).unwrap();
+        assert_eq!(s.live.get(), 80);
+        assert_eq!(y.payload_ptr, MOCK_BASE + 32);
+        OUTPUT_MEM.with(|m| {
+            let mut bytes = m.borrow_mut();
+            assert_eq!(&bytes[..32], &[Y_PREFIX; 32]);
+            assert_eq!(&bytes[32..48], &[Y_UNWRITTEN; 16]);
+            assert_eq!(&bytes[48..], &[Y_SUFFIX; 32]);
+            bytes[32..40].copy_from_slice(&157_i64.to_le_bytes());
+            bytes[40..48].copy_from_slice(&(-128_i64).to_le_bytes());
+        });
+        assert_eq!(y.read().unwrap(), [157, -128]);
+        assert!(!s.poisoned.get());
+        y.free().unwrap();
+        assert_eq!(s.live.get(), 0);
+        assert!(OUTPUT_MEM.with(|m| m.borrow().is_empty()));
+    }
+
+    #[test]
+    fn guarded_output_mock_refuses_prefix_or_suffix_damage_and_reaps() {
+        // One byte at either end, or immediately adjoining the logical output.
+        for index in [0, 31, 48, 79] {
+            let s = output_state();
+            let y = GuardedOutput::new(&s, OutputLayout::new(2).unwrap()).unwrap();
+            OUTPUT_MEM.with(|m| m.borrow_mut()[index] ^= 1);
+            assert!(matches!(y.read(), Err(Error::BackendFault { .. })));
+            assert!(s.poisoned.get());
+            assert!(matches!(s.admit_work(), Err(Error::BackendFault { .. })));
+            y.free().unwrap();
+            assert_eq!(s.live.get(), 0);
+            assert!(OUTPUT_MEM.with(|m| m.borrow().is_empty()));
         }
     }
 }

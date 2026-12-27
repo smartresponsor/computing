@@ -9,7 +9,7 @@ Session protocol: start with selected ID and latest receipt; verify exact source
 
 ## Progress checkpoint — 2026-12-27 UTC
 
-**Current critical path:** M3.G / E28 all registered Stage 1 cases passed (21/21 guarded GPU compute and 2/2 offline no-launch). Stage 2 registered GPU matrix passed (122/122 distinct cases, 366/366 required successful runs). Standalone metamorphic checks and Stage 3 remain open; E29 and E30 have not started. The CPU-first research path and conditional build/reuse decision remain in scope.
+**Current critical path:** M3.G / E28 all registered Stage 1 cases passed (21/21 guarded GPU compute and 2/2 offline no-launch). Stage 2 registered GPU matrix passed (122/122 distinct cases, 366/366 required successful runs). Standalone metamorphic checks passed (90/90 runs, 18/18 relations across three repetitions); Stage 3 remains open; E29 and E30 have not started. The CPU-first research path and conditional build/reuse decision remain in scope.
 
 Counts are *coverage*, not estimated effort or percentage of product completion:
 - Planning: 19/22 packages drafted (86%); P19, P20, P21 outstanding; formal review not complete.
@@ -22,7 +22,7 @@ Counts are *coverage*, not estimated effort or percentage of product completion:
 | M1 Oracle/baselines | Exact scalar i64 reference; Quintrit AVX2 and BitNet corrected AVX2 paths demonstrated | Review reproducible registered benchmarks; qualify physical CPU baseline |
 | M2 Representation | Ternary/pentary packing and immutable prepared weights in prototypes | Canonical versioned format, tails, scale/quantization and sparse layouts |
 | M3 CPU execution | Existing CPU kernels, finite groups and projection screen; custom SIMD not justified yet | Decide which native kernels and physical-host tests are needed |
-| M3.G GPU | Stage 0 health and direct native Bootstrap GPU path PASS; 23/23 Stage 1 applicable evidence; 145/145 CPU oracle entries; Stage 2 122/122 GPU (366/366 runs); full E28 pending | Standalone metamorphic checks, Stage 3, E29 timing and E30 selection |
+| M3.G GPU | Stage 0 health and direct native Bootstrap GPU path PASS; 23/23 Stage 1 applicable evidence; 145/145 CPU oracle entries; Stage 2 122/122 GPU (366/366 runs); full E28 pending | Stage 3 model-shaped correctness, E29 timing and E30 selection |
 | M4 Adaptive | Design drafted; experimental selector only | Measured dense/sparse and CPU/GPU decision policy |
 | M5 Product/model | Synthetic model-shaped projections and interface/quality specs | Real model operator, quality metrics and validated consumer |
 | M6 Hardware/economics | Local GTX 1650 verified on short tests, server plan drafted | Native R730xd/R740xd measurement, equivalent-quality value proof |
@@ -30,12 +30,12 @@ Counts are *coverage*, not estimated effort or percentage of product completion:
 
 Immediate sequence:
 1. Reconcile and review the two draft GPU PRs against current master (`8fa5b455f13fb40852f86e505afbcced3726e6cc`; PR #31 archival evidence merged). PR #32 loader and PR #33 supervisor remain open; retain the exact executed SHAs and receipts.
-2. E28: 23/23 registered Stage 1 entries have applicable evidence (21/21 guarded GPU compute, 2/2 offline no-launch). Stage 2 worker/supervisor 122/122 offline binding and CPU oracle PASS. All registered Stage 2 shapes and three repeats each passed exact independent CPU oracle comparison: 122/122 distinct, 366/366 runs. Consolidated receipt records 357,984 exact numerical output bytes, 16,288 sensor samples and 1,098 role cleanup observations. Standalone metamorphic checks and Stage 3 remain pending. Maintain exact ternary/pentary GEMV/GEMM, signed extrema, overflow/bounds, explicit unsupported/invalid/zero handling, raw telemetry, output and cleanup evidence. Stop on first fault, no automatic retry; every new live campaign requires bounded owner grant.
+2. E28: 23/23 registered Stage 1 entries have applicable evidence (21/21 guarded GPU compute, 2/2 offline no-launch). Stage 2 worker/supervisor 122/122 offline binding and CPU oracle PASS. All registered Stage 2 shapes and three repeats each passed exact independent CPU oracle comparison: 122/122 distinct, 366/366 runs. Consolidated receipt records 357,984 exact numerical output bytes, 16,288 sensor samples and 1,098 role cleanup observations. Standalone metamorphic checks passed: 30/30 distinct, 90/90 GPU runs and 54/54 actual-output relation-repeat assertions; Stage 3 remains pending. Maintain exact ternary/pentary GEMV/GEMM, signed extrema, overflow/bounds, explicit unsupported/invalid/zero handling, raw telemetry, output and cleanup evidence. Stop on first fault, no automatic retry; every new live campaign requires bounded owner grant.
 3. E29: paired identical fixtures and cold/warm prepared weights, transfers and end-to-end timings; no speed claim from kernel-only timing.
 4. E30: derive device crossover and fail-closed fallback from E29, then final E04 reuse decision; do not implement needless kernels.
 5. When physical lab servers are available, qualify CPU baselines in parallel; proceed to real model quality, economics and release decision.
 
-Registered Stage 1+2 applicable distinct evidence: 145/145 (100%); Stage 2 repeat depth 366/366. This excludes standalone metamorphic work and Stage 3, so it is not overall E28 completion. Direct execution infrastructure is qualified for bounded owner-approved campaigns, not production. All registered matrix grants are consumed.
+Registered Stage 1+2 applicable distinct evidence: 145/145 (100%); Stage 2 repeat depth 366/366. The separate metamorphic cohort is also complete; this excludes Stage 3, so it is not overall E28 completion. Direct execution infrastructure is qualified for bounded owner-approved campaigns, not production. All registered matrix grants are consumed.
 
 No new live authorization, master mutation or production activation follows from this progress checkpoint. [Consolidated Stage 2 matrix receipt](../qualification/e28-external-supervisor/fixtures/e28-stage2-matrix-receipt.json). [Exact Stage 1 receipt](../qualification/e28-external-supervisor/README.md#stage-1--all-21-gpu-compute-cases-and-two-offline-no-launch-contracts-pass-2026-12-27-utc).
 
@@ -390,7 +390,7 @@ No new live authorization, master mutation or production activation follows from
 - Authorization: HOLD_OWNER_GO
 
 ## E28 — Local CUDA correctness qualification (M3.G, RUST-24)
-- Progress (2026-12-27 UTC): 21 guarded ternary/pentary CUDA cases passed, two no-launch offline; 145/145 CPU fixtures match; Stage 2 registered matrix 122/122 distinct and 366/366 runs PASS; standalone metamorphic checks and Stage 3 pending. [Evidence](../qualification/e28-external-supervisor/README.md#stage-1--all-21-gpu-compute-cases-and-two-offline-no-launch-contracts-pass-2026-12-27-utc).
+- Progress (2026-12-27 UTC): 21 guarded ternary/pentary CUDA cases passed, two no-launch offline; 145/145 CPU fixtures match; Stage 2 registered matrix 122/122 distinct and 366/366 runs PASS; standalone metamorphic checks 90/90 runs and 18/18 relations PASS; Stage 3 pending. [Evidence](../qualification/e28-external-supervisor/README.md#stage-1--all-21-gpu-compute-cases-and-two-offline-no-launch-contracts-pass-2026-12-27-utc).
 - Dependencies: E01
 - Scope: Bounded opt-in local GTX 1650 CUDA experiment using admitted existing interfaces; exact ternary/pentary GEMV/GEMM vs independent i64 oracle; no new dependencies or production runtime.
 - Deliverable: Raw correctness and host-safety receipt

@@ -807,7 +807,27 @@ tests excluded. Exact dedicated-role refusal tested without GPU.
 | Loader offline test/Clippy log | `e32c8bd0f9385083c4b6e981dfcbcbbbda10be12382ecb895a0c2a793fad5926` |
 | Supervisor offline test/Clippy log | `ca6b317003cb993ec1ac67ea55eacf57a5d9d67fd7b100041cef7a36f9f8996b` |
 
-Live metamorphic progress: **0/90**. No native activation, GPU computation
+At preregistration, live metamorphic progress was **0/90**. No native activation, GPU computation
 or owner grant follows from publication. Preserve prior matrix receipts,
 thermal/power/journal/containment gates, exact artifact hashes, and current
 boot owner admission. E28 remains open.
+
+
+### Stage 2 — standalone metamorphic live cohort complete (2026-12-27 UTC)
+
+**90/90 GPU runs PASS, 30/30 fixtures, 18/18 relations and 54/54
+relation-repeat assertions.** Actual i64 output bytes, rather than only
+expected hashes, were independently verified for each repeat using
+`verify_outputs`. Both alphabets pass batch independence, sign symmetry
+(including representability restrictions), split-K at packing and 32
+boundaries, M/K zero-padding, and joint K permutation. Two owner-bounded
+campaigns completed 60/60 and 30/30 respectively. All 12,384 numerical
+bytes matched the independent CPU reference, 3,757 sensor samples and 270
+role cleanup observations retained. The final role sockets had 30 accepts
+each, zero active connections, and no lingering worker.
+
+[Consolidated metamorphic receipt](fixtures/e28-metamorphic-receipt.json)
+SHA256 `7f33b0263ff523353caa60156d7695336181ba393d398a8a949426f1d48a6c26`.
+Both the registered Stage 2 matrix and standalone metamorphic cohort are
+complete; E28 Stage 3 (model-shaped correctness) remains pending. No
+performance claim or production qualification. E29/E30 stay on HOLD.

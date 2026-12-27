@@ -80,6 +80,9 @@ def launch(address,stderr_path):
         err=os.open(stderr_path,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW|os.O_CLOEXEC,0o600)
         os.dup2(err,2)
         os.close(err)
+        # settimeout() sets O_NONBLOCK on the underlying socket. The
+        # Rust worker uses blocking stdio and must wait for the explicit GO.
+        peer.setblocking(True)
         os.dup2(peer.fileno(),0)
         os.dup2(peer.fileno(),1)
         peer.close()
@@ -221,5 +224,16 @@ if __name__=="__main__":
         if args.relay:main()
         else:launch(*args.launch)
     except Exception as exc:
-        print(f"MANAGED_GPU_STAGE1_REFUSED:{exc}",file=sys.stderr)
+        reason=f"MANAGED_GPU_STAGE1_REFUSED:{exc}"
+        if args.relay:
+            # Rust deliberately discards relay stderr; preserve the reason in
+            # the same isolated owner evidence directory, never stdout.
+            try:
+                receipt=Path(os.environ["E28_NUMERIC_RECEIPT"])
+                need(receipt.is_absolute() and receipt.parent.is_dir(),"ERROR_RECEIPT_CUSTODY")
+                with receipt.with_name("gpu-relay-error.json").open("x") as evidence:
+                    json.dump(dict(status="RELAY_BLOCKED",reason=reason[:512]),evidence);evidence.write("\n")
+            except Exception:
+                pass
+        print(reason,file=sys.stderr)
         sys.exit(1)

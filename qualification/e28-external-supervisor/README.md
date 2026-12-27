@@ -386,3 +386,23 @@ numerical receipt `60f8e3b7cfa76370bc38d4e2d12ab07a814871ae62dd2788a99e95045b07a
 supervisor ELF `9d33cc57b655c36da3fe43d943e07aa0a127b501bc4cddabe9435f5d3779a72b`.
 Worker ELF unchanged. No GPU launch or performance claim; a new owner
 window is required for actual GPU work.
+
+### Exact launcher blocking handoff correction
+
+Third attempted run: 14 policy samples, 15 accepted frames, 101.319 ms
+maximum gap, current journal PASS, Rust sent GO to its relay but no
+`gpu-grant.json` exists; relay never forwarded GO to the CUDA worker.
+Worker stderr `READ_FAILED`; no validated numerical receipt. Both exact
+cgroups removed and both PIDs gone; all 47 raw hashes verified. Receipt
+`46666b20a8bf651848b43cc5b976a2e38f114e62b0144f89a6f82055a88a7894`.
+Root cause independently reproduced with exact pinned worker, JOB, delay
+and STOP only: inherited nonblocking socket caused READY then READ_FAILED;
+blocking socket yielded READY, waited for STOP, then LAUNCH_NOT_GRANTED.
+Python `settimeout` sets O_NONBLOCK; clear it before duplicating worker
+stdin/stdout. New exact launcher regression `test-stage1-launch-no-go.py
+--no-go` uses the verified worker ELF, ADMIT/JOB handshake and delayed
+STOP; passed READY, wait, no result, exit 1, expected LAUNCH_NOT_GRANTED.
+The relay also records bounded failure reasons in isolated evidence when
+stderr is unavailable. No GO was sent by these reproductions, no CUDA
+work, no weakened protection. Retain the failed live receipt; require a
+new owner-specific window and the corrected sealed artifact.

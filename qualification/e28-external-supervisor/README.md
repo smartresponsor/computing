@@ -770,3 +770,44 @@ split-K additivity, and padding neutrality) or Stage 3 model-shaped correctness.
 The matrix cannot establish production readiness or speedup. No runtime change,
 new live authorization or master merge follows from this documentation.
 E29 and E30 stay on HOLD.
+
+### Stage 2 — standalone metamorphic candidate (offline, 2026-12-27 UTC)
+
+Preregistered 30 fixed fixtures, 18 relation assertions (nine per alphabet),
+and 90 proposed guarded launches (three repeats each). This is a separate
+cohort, not an extension of the already complete 366-run matrix. Both base
+cases per alphabet are rerun within the exact new candidate. The relations
+cover batch row independence, W negation including representable -128
+activation cases, X negation and joint negation on representable inputs,
+split-K at codec-group and 32 boundaries, zero-padding K to 64 and M to
+32, and joint K permutation. Padded extra output rows must be zero.
+
+[Manifest](fixtures/e28-metamorphic-v1.json) SHA256
+`6a981cc84a355f1fd8ad74dd789893db83e6f5e4c857046d32802d7cad66355f`.
+The [generator and relation verifier](tools/stage2-metamorphic.py) and
+[negative tests](tools/test-stage2-metamorphic.py) reject missing, duplicate,
+corrupt, non-live or unclean supplied receipts. Actual output relations must
+be checked for every repeat, not just the per-case CPU hash.
+
+The [candidate table generator](tools/stage2-metamorphic-generate-candidate.py)
+adds only fixed fixture entries to disposable archives of loader
+`3086137c232594fdd7e164d9f9d15441d38cfa78` and supervisor
+`9d208cb9d851d8cbf7de9e7502a9926216c0c0a0`, retaining previous registrations
+and their regression tests. The live admission matrix is restricted to the
+new cohort. Independent Rust CPU oracle crosscheck of all 30 inputs passed;
+four Python offline tests passed; both default and feature-enabled loader
+and supervisor test suites, Clippy -D warnings and fmt passed, owner-only
+tests excluded. Exact dedicated-role refusal tested without GPU.
+
+| Candidate artifact | SHA256 |
+| --- | --- |
+| Worker ELF | `92c4b4e20e30c880eb22352786d5a16206e3b078179148c143fa9d8e50086a14` |
+| Supervisor ELF | `11b46058de7c6807808890ddbf52b100914ebd26efdfd145a98961d5c8f8eaec` |
+| Independent CPU binary fixture | `a9462b57f79f088428ff4f78e7ffe3f131ef7329a59394885057c9670eb62226` |
+| Loader offline test/Clippy log | `e32c8bd0f9385083c4b6e981dfcbcbbbda10be12382ecb895a0c2a793fad5926` |
+| Supervisor offline test/Clippy log | `ca6b317003cb993ec1ac67ea55eacf57a5d9d67fd7b100041cef7a36f9f8996b` |
+
+Live metamorphic progress: **0/90**. No native activation, GPU computation
+or owner grant follows from publication. Preserve prior matrix receipts,
+thermal/power/journal/containment gates, exact artifact hashes, and current
+boot owner admission. E28 remains open.

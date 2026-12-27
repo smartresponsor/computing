@@ -584,3 +584,42 @@ consumed; no automatic retry or production activation. Next: remaining
 eight inline cases in small fresh owner-authorized batches; then bounded
 full-output protocol, then Stage 2, then E29 paired timing and E30
 selection. No throughput claim follows from these correctness results.
+
+
+### Guarded batches B1/B2 — all 13 inline cases pass (2026-12-27 UTC)
+
+Eight further distinct GPU cases passed sequentially on the same pinned
+worker `e80022ad35b718a04b1f3b53b18ccb9dcbbb7005` and supervisor
+`9ebf186414c20cf9346316a37778f9d4000952d0` (exact compile-tree
+manifest `3309f023f411e0dd2f5eca8fdff4c61dd544dc00334cb8477b704a527671e4ef`
+rechecked before every case and after collection).
+Both owner batches completed, with exact native cleanup, guard check,
+and idle return for each case.
+
+| Case | Actual output | Gap | Receipt SHA256 |
+| --- | --- | --- | --- |
+| g4-pentary-partial-0 | [40] | 106.155ms | `6c271771232102d3d524c929eaca76bf3a397f4c1c3a7706b66d0ba27af2cd39` |
+| g4-pentary-partial-1 | [124] | 102.205ms | `71f7bfc35f5c9c32de02beb5f1b59808e0ce153cc36f256b0bb12de20ad54c6f` |
+| g5-ternary-positive | [81280] | 137.480ms | `29469023b5e4ee8e423fa94d1c86d7c8336f8a4f876c821a2b1d802462b84a25` |
+| g5-pentary-negative | [81920] | 139.304ms | `879bcb649505d62095397cebfde0f25b603640ad5aa829957769df3e6b402d69` |
+| g7-pentary-tail | [-375,94] | 107.775ms | `5f61b5b4949aa9753dfa2784e98f732a67153c5be046cf981bd7645b71bf545c` |
+| g8-zero-k | [0,0,0,0,0,0] | 105.066ms | `cd83fa7ce360f1c42aafc395ec1af9c1737305f73ed94ae6fe136e9003c06c2f` |
+| s1-tuples-ternary-k1 | [128,0,-128,-127,0,127] | 124.621ms | `80e592eb83a7bf34ac4e36ee3d88f85eb4b87443ee5ed69cdc4f63a8fa06d2c0` |
+| s1-tuples-pentary-k1 | [256,128,0,-128,-256,-254,-127,0,127,254] | 154.235ms | `7713d3ac3104fdcd08fdc2ec712c0ff9e83215ef7131669503163ebc06454c99` |
+
+All 853 B1/B2 raw evidence hashes verified (419+434), plus prior 566
+successful guarded-case raw hashes: 1,419 total. Max sampled 67.56 C,
+67 MiB VRAM, 18.89 W, gap 154.235 ms; all idle returns at 6 MiB, 0%
+utilization. Actual signed i64 outputs, GUARDS 1, exact bounded one launch,
+zero live bytes and zero exit, worker/sensor cleanup and journal witnesses
+verified. No repeated computation in subsequent evidence collection.
+
+**Current coverage:** 13/13 inline Stage 1 GPU compute PASS (100%);
+13/21 all Stage 1 GPU compute cases PASS (62%); two no-launch cases
+verified offline, hence 15/23 Stage 1 entries have applicable evidence.
+All 145 independent CPU oracle cases pass. Eight exhaustive/full-output
+Stage 1 GPU cases remain (two all-activation, two exhaustive packed-code,
+four tuple K=2/3 cases). Their actual vectors require independently
+qualified bounded full-output transport; no digest-only success.
+Stage 2 0/122 GPU; Stage 3 not started. E28 remains open and E29/E30 HOLD.
+No performance claim, new runtime, or live/production activation.

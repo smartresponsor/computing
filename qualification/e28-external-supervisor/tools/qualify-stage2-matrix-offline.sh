@@ -15,10 +15,19 @@ SHA256
 )
 SOURCE="$(realpath -- "$1")"
 PIN=2fcf52a61b3977bbc9c9f1f4bae4a2ae1ac1e9ff
-[[ "$(git -C "$SOURCE" rev-parse HEAD)" == "$PIN" ]]
-[[ -z "$(git -C "$SOURCE" status --porcelain)" ]]
-command -v cargo >/dev/null
-command -v rustc >/dev/null
+[[ "$(id -u)" == 1000 ]] || { echo E28_OWNER_UID_REQUIRED >&2; exit 1; }
+[[ "$(git -C "$SOURCE" rev-parse HEAD)" == "$PIN" ]] || { echo E28_LOADER_PIN_MISMATCH >&2; exit 1; }
+[[ -z "$(git -C "$SOURCE" status --porcelain)" ]] || { echo E28_LOADER_WORKTREE_DIRTY >&2; exit 1; }
+# Use the same owner-pinned Rust environment as the earlier Stage 1 build.
+export PATH=/home/alex/.cargo/bin:/usr/bin:/bin
+export CARGO_HOME=/home/alex/.cargo RUSTUP_HOME=/home/alex/.rustup
+export RUSTUP_TOOLCHAIN=stable-x86_64-unknown-linux-gnu CARGO_NET_OFFLINE=true
+export CARGO_TERM_COLOR=never CUDA_VISIBLE_DEVICES=
+unset COMPUTING_PTX_GPU RUSTFLAGS CARGO_ENCODED_RUSTFLAGS RUSTDOCFLAGS
+command -v cargo >/dev/null || { echo E28_CARGO_UNAVAILABLE >&2; exit 1; }
+command -v rustc >/dev/null || { echo E28_RUSTC_UNAVAILABLE >&2; exit 1; }
+[[ "$(rustc --version | awk '{print $2}')" == 1.101.0 ]] || { echo E28_RUST_TOOLCHAIN_MISMATCH >&2; exit 1; }
+echo E28_OWNER_OFFLINE_TOOLCHAIN_PASS
 D=$(mktemp -d "$HOME/smartresponse/e28-matrix-offline.XXXXXX")
 echo "E28_MATRIX_RESULTS=$D"
 mkdir "$D/tree" "$D/logs"

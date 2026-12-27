@@ -478,8 +478,15 @@ owner limits; Stage 3 larger shapes are deferred. No new device execution.
 `tools/qualify-stage2-matrix-offline.sh` builds the root CPU-only Rust oracle
 in an isolated exact loader archive and compares every packed/output byte
 for the 145 fixtures. It also runs the existing root tests; no optional
-CUDA binary or ignored test. Script syntax and Python checks PASS; actual
-Rust run pending owner toolchain (not available in Bootstrap).
+CUDA binary or ignored test. Script syntax and Python checks PASS. Owner SSH Rust 1.101.0 CPU-only run
+PASS on 2026-12-27 UTC: all 145 packed payload and i64 output vectors
+matched exactly; standalone matrix test plus 31 tests in the full root
+suite (18 backend, 12 oracle, 1 matrix), zero failures/ignored. All 103
+tracked bytes in the exact loader archive at
+`2fcf52a61b3977bbc9c9f1f4bae4a2ae1ac1e9ff` verified independently. Rust
+log SHA-256 `39efef8615436f03800e2875e188bd065b99b1c6d71152e3c99ac3995cd4bb2e`,
+Python log `72d027fa67c023916a84534a00fc59e0e923c8ed8281e3e98c62cd0f7ef0e27d`.
+No GPU run; only the two earlier actual CUDA witnesses remain qualified.
 
 Next candidate engineering (not qualified yet): preserve the exact Stage 1
 worker; add a separately pinned Stage 2 candidate, source/fixture input

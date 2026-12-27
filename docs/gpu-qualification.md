@@ -1,8 +1,11 @@
 # M3.G — Local GPU qualification and adaptive execution
 
-Status: research in progress; first two supervised CUDA cases passed, full E28 pending. RUST-24 / Vikunja #539.
-Baseline: master 05bcf26bec91ad1b48b7f7b51c4c6b33c1d24961 (P18 merged in PR #29).
-E28 Stage 1 passed two owner-authorized packed CUDA GEMV fixtures on GTX 1650 Max-Q (ternary [157,40] and pentary [506]); see the [verified receipt](../qualification/e28-external-supervisor/README.md#first-two-supervised-cuda-cases--pass-2026-12-27-utc). `LIVE_SUPERVISION_ENABLED` and production readiness remain false; the one-time experiment is consumed. E29 and E30 remain not started. Existing bounded owner GO exceptions and the global HOLD default are unchanged. No new crates.io dependencies or production changes.
+
+On 2026-12-27 UTC, two actual owner-authorized supervised CUDA GEMV cases passed on GTX 1650 Max-Q (ternary [157,40] and pentary [506]), matching independent i64 oracle and verified cleanup. See [exact Stage 1 receipt](../qualification/e28-external-supervisor/README.md#first-two-supervised-cuda-cases--pass-2026-12-27-utc). E28 remains in progress, historical Python archive remains inert and unqualified, no performance or full qualification claim. `LIVE_SUPERVISION_ENABLED=false` and `PRODUCTION_READY=false`; one-time authorization consumed. E29/E30 remain HOLD.
+
+Status: E28 historical experimental evidence is archived (DO NOT RUN). Backlog status is in_progress; host-safety requalification is required. RUST-24 / Vikunja #539.
+Baseline: master cdd7fb5a8223c2ede949ac7325eb6554998e8b5d (PR #30). CPU oracle sources match 28b1fd9e7b74579038af2fa2d5025217b63feaae.
+E28 artifacts: qualification/e28-experimental. Authorization: bounded E28 experiment only, per OD-2026-12-26-E28 and docs/e28-gpu-correctness-scope.md; historical runs are an authorized experiment/observation, not a qualification. The packed backend is not production-ready. E29 and E30 remain not started. Existing bounded owner GO exceptions and the global HOLD default are unchanged. No new production dependencies and no CPU behavior change.
 
 ## Available evidence (owner SSH, 2026-12-25)
 
@@ -19,6 +22,10 @@ Keep E01 independent i64 oracle and exact base-3 (ternary) / base-5 (pentary) re
 ## E28 — correctness and operational proof
 
 Start with read-only health/capability preflight and explicit bounded opt-in. Use an already admitted existing CUDA interface; if unavailable, stop for dependency/toolchain admission. No custom driver, root, permission changes, VM, nvdriver replacement or production activation. Preregister time, device memory and temperature limits conservatively against the host's measured cooling/power envelope; begin with short small-buffer jobs, stop on new Xid/PCIe/ACPI errors, thermal throttle, sustained thermal rise, SSH instability or allocation failure. Never run uncontrolled burn-in. Capture versions, device capability, logs before/after, allocation/cleanup, input hashes and complete output comparison. Exact scalar oracle agreement on ternary/pentary GEMV/GEMM, signed extrema, invalid shape/codes, accumulation bounds, irregular tails and zero-size handling. Unsupported operations must be explicit. Use independent CPU reference; no claim from mere CUDA availability. If correctness or host safety fails, stop and retain CPU path.
+
+## Published experimental receipt
+
+Historical unpacked and packed PTX, inert Python source, sanitized manifests, and the archival receipt are in `qualification/e28-experimental`. The previous JIT log-buffer size ABI defect means the historical executions cannot establish host safety. Do not run the archived source. The separate [corrected Python candidate](../qualification/e28-requalification-candidate/README.md) has CPU/mocked tests only and live use remains HOLD. Baseline `cdd7fb5a8223c2ede949ac7325eb6554998e8b5d`. CPU oracle sources match `28b1fd9e7b74579038af2fa2d5025217b63feaae`, so earlier numerical comparisons are preserved as historical observations, not safety qualification. The packed backend is not production-ready. The optional Rust CUDA Driver API loader applies on this baseline and remains outside the publication. E29 and E30 remain not started.
 
 ## E29 — measured crossover and prepared weights
 

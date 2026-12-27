@@ -657,3 +657,52 @@ bad native frame. Requalify CPU rehearsal and only the eight full GPU
 cases under a fresh owner window, leaving thirteen prior guarded inline
 passes intact. No changes to numerical kernel, thermal limits, wall
 budgets, or authorization.
+
+
+### Stage 1 — all 21 GPU compute cases and two offline no-launch contracts pass (2026-12-27 UTC)
+
+After fixing sensor custody, all eight full-output GPU cases passed again,
+under signed supervisor `5b92f372cc771865c0716625ed66c1d83bee4f34`
+(test ELF `556673ba697bd9b377898136c522a2fe67f650dbf07bdd9dd809cebafe0d3c46`)
+and signed full worker `aa19af8039d5e5ce40e281b05b7733e9b65d7e6e`
+(ELF `9e7f5562a48c1e0c72c9d1d75bd5e34fafd88af8b4f49904f908a6850d770aea`).
+Exact actual compile-source manifest
+`f9b57cafaf8a5aac1e8da063b34809795c9af2a1a181840bf8178c55d83167f2`
+verified before each case and after receipt collection. The corrected
+native-sensor CPU rehearsal yielded independent 41-frame sensor file
+`0b23c60c177e8cc67060a3df671afd7b356d5988a2f1e83ce6d6268f371c388d`
+and exact 10,240-byte numerical file; receipt
+`af56492b2522ed0c3cc9e616db805c860332c8240a91b4a401f5219048d6c16a`.
+The earlier defective full receipts remain historical numerical evidence
+only; they are not used to count independent raw sensor proofs.
+
+| Case | Actual i64 elements / bytes | Raw sensor frames | Successful outer receipt SHA256 |
+| --- | --- | --- | --- |
+| s1-tuples-ternary-k2 | 18 / 144 | 52 | `70d520d9556d99aad41ecbf7e5c4284086007bd5150c8e1be31e5ccf7ef0dc28` |
+| s1-tuples-ternary-k3 | 54 / 432 | 40 | `9db07dd143a6d4478b89db0c656722665f8670f39aac2f39a97ac2333853d098` |
+| s1-exhaustive-codes-ternary | 486 / 3888 | 44 | `6a9c5a2beb1cdc236c36a8b4e1816f0d741d5acf0a890cd28ce0b71865615bcf` |
+| s1-k1-all-ternary | 768 / 6144 | 40 | `fa34a368e4af1ca01c9964f4cfd8c0359b88e18c348ce073069aed702e75c11b` |
+| s1-tuples-pentary-k2 | 50 / 400 | 45 | `3ea50777f8092dba4294230d867131c3585b0b58d2e2feb5b7ef67823248b6de` |
+| s1-tuples-pentary-k3 | 250 / 2000 | 52 | `d26dd3e3fe42a085627222155051690b780a05c69e97a319849dd8ca90289c84` |
+| s1-exhaustive-codes-pentary | 250 / 2000 | 41 | `f77a614c5f2bc1c2c22cc954dc2cb487aaa3986e2d23263e8198e1ec3ddd9716` |
+| s1-k1-all-pentary | 1280 / 10240 | 50 | `d01f46757e3c3efc29bbcfa392b0b552e54d0138ab3d973a45087c28a884748e` |
+
+All 25,248 actual numerical bytes matched the independent scalar generator
+and exact matrix SHA pins, not merely device-provided hashes. All 364
+native sensor frames independently decoded/revalidated, separate sensor
+capture bytes and receipt hashes checked; 816 raw evidence files verified
+(405+411), in addition to 1,419 from the 13 inline successes (2,235 total).
+Max sampled 67.84 C, 65 MiB VRAM, 19.42 W, policy max gap 166.304ms.
+All eight GUARDS 1, one launch, zero live bytes and exit, kernel journal
+continuity, exact worker/sensor cleanup, idle 6 MiB and 0% utilization.
+
+**Stage 1 registered matrix: 23/23 applicable case evidence (21/21
+real GPU compute + 2/2 offline no-launch contracts).** All 145 CPU matrix
+fixtures pass. Stage 2 is 0/122 GPU, Stage 3 not started, additional
+metamorphic/repeat and measured value decisions remain E28/E29/E30 work.
+Do not confuse Stage 1 matrix completion with full E28 qualification or a
+production-ready backend. The owner windows are consumed, no new GPU
+work authorized. Next: qualify generalized Stage 2 input/transport custody,
+edge/extrema/sparse cases and required repeats, preferably via a separately
+admitted constrained Computing execution profile rather than repeated
+interactive SSH. No runtime, driver, or master mutation in this checkpoint.

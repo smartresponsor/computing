@@ -31,6 +31,7 @@ enum Mode {
     Direct,
     Managed,
     ManagedNumerical,
+    ManagedGuardedInline,
 }
 
 /// One-shot direct worker with a bounded Unix-stream wire protocol.
@@ -93,6 +94,39 @@ impl IpcWorker {
         worker
     }
 
+    /// Guarded inline fixture mode: exact values, guards and containment.
+    /// This does not authorize live work or choose a binary.
+    #[must_use]
+    pub fn new_managed_guarded_inline(command: Command, start_deadline: Instant) -> Self {
+        let mut worker = Self::new_managed_fixture(command, start_deadline);
+        worker.mode = Mode::ManagedGuardedInline;
+        worker
+    }
+
+    fn expected_values(&self, binding: &JobBinding) -> Option<Vec<i64>> {
+        match self.mode {
+            Mode::ManagedNumerical => numerical_values(binding),
+            Mode::ManagedGuardedInline => {
+                if binding.session_id != "e28-gold-stage1-inline-guarded-v1"
+                    || binding.pci != "00000000:01:00.0"
+                    || binding.launches != 1
+                {
+                    return None;
+                }
+                let (digest, values) = guarded_inline_case(&binding.fixture_id)?;
+                (binding.output_sha256 == digest).then(|| values.to_vec())
+            }
+            _ => None,
+        }
+    }
+
+    fn numerical(&self) -> bool {
+        matches!(
+            self.mode,
+            Mode::ManagedNumerical | Mode::ManagedGuardedInline
+        )
+    }
+
     /// Actual values accepted from the terminal wire, only after proved zero exit.
     #[must_use]
     pub fn verified_values(&self) -> Option<&[i64]> {
@@ -140,11 +174,19 @@ impl IpcWorker {
     fn terminal(&mut self) -> Option<WorkerMessage> {
         let mut expected = format!("RESULT {} PASS 0 0\n", self.job);
         let result_len = expected.len();
-        if self.mode == Mode::ManagedNumerical {
-            let Some(values) = self.binding.as_ref().and_then(numerical_values) else {
+        if self.numerical() {
+            let Some(values) = self
+                .binding
+                .as_ref()
+                .and_then(|binding| self.expected_values(binding))
+            else {
                 return Some(self.invalid());
             };
             expected.push_str(&values_frame(&values));
+        }
+        let values_end = expected.len();
+        if self.mode == Mode::ManagedGuardedInline {
+            expected.push_str("GUARDS 1\n");
         }
         let expected = expected.as_bytes();
         if self.input.len() < expected.len() {
@@ -170,8 +212,8 @@ impl IpcWorker {
         if self.is_alive() {
             return None;
         }
-        if self.mode == Mode::ManagedNumerical {
-            let actual = std::str::from_utf8(&self.input[result_len..expected.len()])
+        if self.numerical() {
+            let actual = std::str::from_utf8(&self.input[result_len..values_end])
                 .ok()
                 .and_then(|line| line.strip_prefix("VALUES "))
                 .and_then(|line| line.strip_suffix('\n'))
@@ -275,6 +317,138 @@ fn numerical_values(binding: &JobBinding) -> Option<Vec<i64>> {
     )
 }
 
+type InlineCase = (&'static str, [u8; 32], &'static [i64]);
+const GUARDED_INLINE_CASES: [InlineCase; 13] = [
+    (
+        "e28-ternary-first",
+        [
+            0xc6, 0x84, 0xe8, 0x9b, 0x05, 0xe7, 0x00, 0x67, 0x41, 0x97, 0x8a, 0xaa, 0x98, 0x7b,
+            0x4d, 0x88, 0xd0, 0x30, 0x2a, 0xdb, 0x6a, 0x1e, 0x21, 0x72, 0x6b, 0x11, 0x2e, 0xed,
+            0x40, 0x13, 0x9e, 0xee,
+        ],
+        &[157, 40],
+    ),
+    (
+        "e28-pentary-extreme",
+        [
+            0x99, 0x18, 0x0b, 0xbe, 0x32, 0x68, 0x56, 0x2a, 0x38, 0x08, 0x38, 0xe8, 0x70, 0xa5,
+            0x7c, 0x4a, 0x17, 0x51, 0x1d, 0xb7, 0xa1, 0xa5, 0xac, 0x9d, 0x37, 0xa1, 0x64, 0x73,
+            0x5a, 0x03, 0xbb, 0x85,
+        ],
+        &[506],
+    ),
+    (
+        "g3-batched-ternary",
+        [
+            0x95, 0x14, 0xb2, 0x65, 0xde, 0xd7, 0xf9, 0x35, 0x09, 0x9d, 0x12, 0x2a, 0xb6, 0x69,
+            0xf4, 0x4d, 0xb7, 0x19, 0x54, 0xc2, 0x82, 0x5e, 0x4e, 0x5c, 0xd2, 0x90, 0xfc, 0x57,
+            0x1e, 0xf9, 0x75, 0x86,
+        ],
+        &[-255, 127, 18, -13],
+    ),
+    (
+        "g4-pentary-partial-0",
+        [
+            0x55, 0x2a, 0x4a, 0x66, 0x08, 0xd3, 0x84, 0x32, 0x7b, 0x04, 0x10, 0xf4, 0xda, 0x0f,
+            0x5d, 0xa2, 0x6e, 0x1e, 0x98, 0x3f, 0x02, 0xe8, 0xd6, 0xca, 0x1e, 0x11, 0x5c, 0xd8,
+            0x9b, 0xef, 0x08, 0x29,
+        ],
+        &[40],
+    ),
+    (
+        "g4-pentary-partial-1",
+        [
+            0x4f, 0x50, 0x75, 0xf4, 0x2d, 0x4d, 0x19, 0xc4, 0xcb, 0xda, 0x4f, 0x04, 0x5e, 0x3d,
+            0x82, 0xc7, 0x78, 0xd2, 0x1e, 0xe4, 0x66, 0x15, 0x3b, 0x2d, 0x2a, 0xe9, 0x7e, 0x8c,
+            0x40, 0xea, 0x90, 0xcc,
+        ],
+        &[124],
+    ),
+    (
+        "g5-ternary-positive",
+        [
+            0x1a, 0xfb, 0x85, 0xf3, 0x71, 0xbc, 0xb8, 0xd2, 0x2b, 0xe9, 0x69, 0x28, 0x65, 0x36,
+            0x00, 0x93, 0x4d, 0x88, 0x38, 0xf6, 0xfd, 0x4e, 0xe3, 0x73, 0x2d, 0x4d, 0xd5, 0xa3,
+            0x22, 0xb3, 0x64, 0x11,
+        ],
+        &[81280],
+    ),
+    (
+        "g5-ternary-negative",
+        [
+            0x24, 0x32, 0xf9, 0x2b, 0x44, 0x19, 0xe2, 0x8a, 0x86, 0xfc, 0xca, 0x87, 0xb5, 0x42,
+            0x6f, 0x37, 0x38, 0xa2, 0x6e, 0x7e, 0x29, 0xa5, 0xe4, 0x5f, 0x2b, 0x7f, 0x52, 0x37,
+            0xe6, 0x4c, 0x16, 0xb3,
+        ],
+        &[81920],
+    ),
+    (
+        "g5-pentary-negative",
+        [
+            0x24, 0x32, 0xf9, 0x2b, 0x44, 0x19, 0xe2, 0x8a, 0x86, 0xfc, 0xca, 0x87, 0xb5, 0x42,
+            0x6f, 0x37, 0x38, 0xa2, 0x6e, 0x7e, 0x29, 0xa5, 0xe4, 0x5f, 0x2b, 0x7f, 0x52, 0x37,
+            0xe6, 0x4c, 0x16, 0xb3,
+        ],
+        &[81920],
+    ),
+    (
+        "g6-ternary-tail",
+        [
+            0x62, 0xbd, 0x05, 0x38, 0x95, 0x06, 0x3e, 0xb4, 0x2c, 0x88, 0x79, 0xd7, 0x1f, 0xdd,
+            0x1e, 0x4e, 0x37, 0xcf, 0x84, 0xcc, 0xe0, 0xb2, 0x2f, 0x3c, 0xdd, 0xc9, 0x49, 0x38,
+            0x9b, 0x32, 0x97, 0x72,
+        ],
+        &[
+            -40, -98, -47, -69, 69, -23, -81, -64, -52, 52, -6, -64, -81, -35, 35,
+        ],
+    ),
+    (
+        "g7-pentary-tail",
+        [
+            0x5f, 0x6c, 0x05, 0x5c, 0x36, 0xcc, 0xc2, 0x6e, 0x0d, 0x80, 0x9b, 0x4d, 0x96, 0x98,
+            0xe3, 0x76, 0x4b, 0x78, 0xdb, 0x45, 0xb3, 0xa8, 0xdc, 0xe9, 0x94, 0x40, 0x1e, 0x31,
+            0x81, 0xa3, 0xc3, 0x54,
+        ],
+        &[-375, 94],
+    ),
+    (
+        "g8-zero-k",
+        [
+            0x17, 0xb0, 0x76, 0x1f, 0x87, 0xb0, 0x81, 0xd5, 0xcf, 0x10, 0x75, 0x7c, 0xcc, 0x89,
+            0xf1, 0x2b, 0xe3, 0x55, 0xc7, 0x0e, 0x2e, 0x29, 0xdf, 0x28, 0x8b, 0x65, 0xb3, 0x07,
+            0x10, 0xdc, 0xbc, 0xd1,
+        ],
+        &[0, 0, 0, 0, 0, 0],
+    ),
+    (
+        "s1-tuples-ternary-k1",
+        [
+            0xe0, 0xd7, 0x7e, 0x11, 0x0b, 0xed, 0x0b, 0x81, 0x94, 0x1d, 0x61, 0x26, 0x0c, 0x37,
+            0x37, 0xfd, 0x41, 0xe7, 0xd2, 0x8e, 0xe3, 0xf9, 0x6b, 0x9a, 0x9b, 0x7e, 0x6a, 0xb2,
+            0xf7, 0xa5, 0x9e, 0xfe,
+        ],
+        &[128, 0, -128, -127, 0, 127],
+    ),
+    (
+        "s1-tuples-pentary-k1",
+        [
+            0xe6, 0xac, 0x75, 0x56, 0x8a, 0xf5, 0x55, 0xcf, 0xe8, 0x60, 0x66, 0xb8, 0x5a, 0xe0,
+            0xfc, 0x0b, 0x64, 0xd6, 0x24, 0x76, 0x79, 0xef, 0x2b, 0x4c, 0xce, 0xe2, 0x68, 0xa2,
+            0x0e, 0xa4, 0x1a, 0xe2,
+        ],
+        &[256, 128, 0, -128, -256, -254, -127, 0, 127, 254],
+    ),
+];
+
+/// Fixed Stage 1 inline values and digest pins from the CPU-qualified matrix v1.
+/// No caller-supplied values, large-output cases, or empty-output cases are accepted.
+#[must_use]
+pub fn guarded_inline_case(id: &str) -> Option<([u8; 32], &'static [i64])> {
+    GUARDED_INLINE_CASES
+        .iter()
+        .find_map(|&(name, digest, values)| (name == id).then_some((digest, values)))
+}
+
 fn values_frame(values: &[i64]) -> String {
     format!(
         "VALUES {}\n",
@@ -318,7 +492,7 @@ impl Worker for IpcWorker {
             return Err(WorkerFault);
         }
         self.phase = Phase::Closed;
-        if self.mode == Mode::ManagedNumerical && numerical_values(binding).is_none() {
+        if self.numerical() && self.expected_values(binding).is_none() {
             return Err(WorkerFault);
         }
         self.job = wire_job(binding)?;

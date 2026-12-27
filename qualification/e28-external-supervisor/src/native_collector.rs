@@ -586,13 +586,12 @@ mod tests {
             assert!(!crate::LIVE_SUPERVISION_ENABLED);
             assert!(!crate::PRODUCTION_READY);
         }
-        assert_eq!(
-            std::env::var("E28_STAGE1_RUN").as_deref(),
-            Ok("e28-gold-stage1-20261227")
-        );
+        let session = std::env::var("E28_STAGE1_RUN").unwrap();
+        let guarded = session == "e28-gold-stage1-inline-guarded-v1";
+        assert!(guarded || session == "e28-gold-stage1-20261227");
         let rehearsal = std::env::var("E28_STAGE1_REHEARSAL").as_deref() == Ok("cpu-only");
         let fixture = std::env::var("E28_STAGE1_FIXTURE").unwrap();
-        assert!(!rehearsal || fixture == "e28-ternary-first");
+        assert!(!rehearsal || (!guarded && fixture == "e28-ternary-first"));
         let address = PathBuf::from(std::env::var_os("E28_PERSISTENT_SENSOR_SOCKET").unwrap());
         let output = PathBuf::from(std::env::var_os("E28_PERSISTENT_JOURNAL_DIR").unwrap());
         let receipt = PathBuf::from(std::env::var_os("E28_NUMERIC_RECEIPT").unwrap());
@@ -609,27 +608,12 @@ mod tests {
         policy.binding.session_id = if rehearsal {
             "e28-managed-cpu-numeric-qualification"
         } else {
-            "e28-gold-stage1-20261227"
+            session.as_str()
         }
         .to_owned();
         policy.binding.fixture_id.clone_from(&fixture);
-        policy.binding.output_sha256 = [
-            0xc6, 0x84, 0xe8, 0x9b, 0x05, 0xe7, 0x00, 0x67, 0x41, 0x97, 0x8a, 0xaa, 0x98, 0x7b,
-            0x4d, 0x88, 0xd0, 0x30, 0x2a, 0xdb, 0x6a, 0x1e, 0x21, 0x72, 0x6b, 0x11, 0x2e, 0xed,
-            0x40, 0x13, 0x9e, 0xee,
-        ];
-        let expected: &[i64] = match fixture.as_str() {
-            "e28-ternary-first" => &[157, 40],
-            "e28-pentary-extreme" => {
-                policy.binding.output_sha256 = [
-                    0x99, 0x18, 0x0b, 0xbe, 0x32, 0x68, 0x56, 0x2a, 0x38, 0x08, 0x38, 0xe8, 0x70,
-                    0xa5, 0x7c, 0x4a, 0x17, 0x51, 0x1d, 0xb7, 0xa1, 0xa5, 0xac, 0x9d, 0x37, 0xa1,
-                    0x64, 0x73, 0x5a, 0x03, 0xbb, 0x85,
-                ];
-                &[506]
-            }
-            _ => panic!("stage1 fixture refused"),
-        };
+        let (digest, expected) = stage1_expected(&fixture, guarded);
+        policy.binding.output_sha256 = digest;
         policy.binding.launches = 1;
         let deadline = clock.0 + Duration::from_millis(policy.total_ms);
         let mut collector = NativeCollector::new(
@@ -650,10 +634,18 @@ mod tests {
             } else {
                 concat!(env!("CARGO_MANIFEST_DIR"), "/tools/stage1-managed-relay.py")
             },
-            "--relay",
+            if guarded {
+                "--guarded-relay"
+            } else {
+                "--relay"
+            },
         ])
         .env("CUDA_VISIBLE_DEVICES", "");
-        let mut worker = IpcWorker::new_managed_numerical_fixture(cmd, deadline);
+        let mut worker = if guarded {
+            IpcWorker::new_managed_guarded_inline(cmd, deadline)
+        } else {
+            IpcWorker::new_managed_numerical_fixture(cmd, deadline)
+        };
         let report = supervise(&policy, &mut collector, &mut worker, &clock, true);
         let sensor = collector.into_source().into_thermal();
         let gap = sensor.max_gap().as_micros();
@@ -674,6 +666,13 @@ mod tests {
         assert!(receipt.is_file());
         drop(sensor);
         println!("E28_GPU_STAGE1_CASE_SUPERVISOR_PASS");
+    }
+
+    #[cfg(target_os = "linux")]
+    fn stage1_expected(fixture: &str, guarded: bool) -> ([u8; 32], &'static [i64]) {
+        let allowed = guarded || matches!(fixture, "e28-ternary-first" | "e28-pentary-extreme");
+        assert!(allowed, "stage1 fixture refused");
+        crate::worker_ipc::guarded_inline_case(fixture).expect("stage1 fixture refused")
     }
 
     #[test]

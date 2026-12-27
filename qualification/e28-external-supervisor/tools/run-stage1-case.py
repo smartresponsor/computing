@@ -79,7 +79,9 @@ def check_ac():
              if (q/"type").is_file() and (q/"type").read_text().strip()=="Mains"),"AC_LOST")
 
 def qualify_stage1(rehearsal=False):
-    need(os.environ.get("E28_STAGE1_RUN")=="e28-gold-stage1-20261227","OWNER_STAGE1_RUN_REQUIRED")
+    session=os.environ.get("E28_STAGE1_RUN")
+    guarded=session=="e28-gold-stage1-inline-guarded-v1"
+    need((guarded and not rehearsal) or session=="e28-gold-stage1-20261227","OWNER_STAGE1_RUN_REQUIRED")
     need(os.getuid()==os.geteuid()==1000,"OWNER_REQUIRED")
     os.umask(0o077)
     root=Path(os.environ["E28_PERSISTENT_EVIDENCE"])
@@ -192,6 +194,16 @@ def qualify_stage1(rehearsal=False):
         p=root/"numeric-receipt.json";n=json.loads(p.read_bytes())
         if rehearsal:
             need(n["status"]=="E28_CPU_NUMERICAL_RELAY_PASS" and n["worker_kind"]=="cpu_scalar_only" and not n["gpu_invoked"] and n["go_forwarded"] and n["actual_values"]==[157,40],"CPU_NUMERICAL_REHEARSAL_INVALID")
+        elif guarded:
+            relay=SELF.with_name("stage1-managed-relay.py")
+            g=runpy.run_path(str(relay),run_name="guarded_receipt_validation")
+            fixture=os.environ["E28_STAGE1_FIXTURE"]
+            need(n["job"].split(" ")[2]==fixture,"GUARDED_RECEIPT_FIXTURE")
+            expected=g["guarded_scalar"]((n["job"]+"\n").encode("ascii"))
+            need(n["status"]=="E28_GPU_STAGE1_RELAY_PASS" and n["worker_kind"]=="cuda_packed_sm75"
+                 and n["binary_sha256"]==g["INLINE_ELF_HASH"] and n["worker_commit"]==g["INLINE_WORKER_COMMIT"]
+                 and n["gpu_invoked"] and n["go_forwarded"] and n["guard_checks"]==1
+                 and n["actual_values"]==expected and n["wire"].endswith("GUARDS 1\n"),"GUARDED_RECEIPT_INVALID")
         else:
             need(n["status"]=="E28_GPU_STAGE1_RELAY_PASS" and n["worker_kind"]=="cuda_packed_sm75"
                  and n["binary_sha256"]=="02d7446f53f296b03814e6e5921a3ddf5da429ff638c35860e2cc745a6e1c5e5"

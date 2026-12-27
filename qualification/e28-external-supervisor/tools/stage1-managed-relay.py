@@ -21,6 +21,10 @@ HARNESS = SELF.with_name("qualify-contained-ipc.py")
 ELF=SELF.with_name("stage1-worker")
 ELF_HASH="02d7446f53f296b03814e6e5921a3ddf5da429ff638c35860e2cc745a6e1c5e5"
 ELF_BYTES=6686048
+INLINE_ELF=SELF.with_name("inline-stage1-worker")
+INLINE_ELF_HASH="21d4cf8ded6a3cbe0cdcd18cd784211ea7c6d47eac312b8a2ee1b90b9bf93c02"
+INLINE_ELF_BYTES=6828184
+INLINE_WORKER_COMMIT="e80022ad35b718a04b1f3b53b18ccb9dcbbb7005"
 WORKER_COMMIT="e4a396612a735787d2c145458c9e56334c998fc3"
 HARNESS_HASH = "6ccf8a8f61dccdf7f08f5a9addd4404a5244db1e3bdeb69ed4c9042fcaa04979"
 def scalar(job):
@@ -37,13 +41,30 @@ def scalar(job):
     need(digest==fields[4],"EXPECTED_HASH_MISMATCH")
     return result
 
-def checked_elf():
-    fd=os.open(ELF,os.O_RDONLY|os.O_NOFOLLOW|os.O_CLOEXEC)
+def guarded_scalar(job):
+    fields=job.decode("ascii").rstrip("\n").split(" ")
+    need(len(fields)==6 and fields[0]=="JOB" and fields[1]=="e28-gold-stage1-inline-guarded-v1"
+         and fields[3]=="00000000:01:00.0" and fields[5]=="1","GUARDED_BINDING")
+    manifest=SELF.parent.parent/"fixtures/e28-matrix-v1.json"
+    generator=SELF.with_name("stage2-matrix.py")
+    need(hashlib.sha256(manifest.read_bytes()).hexdigest()=="c206639742e9312dc8063e70b2d12d680a35f98723caa17acb3a86104461ab08","MATRIX_HASH")
+    need(hashlib.sha256(generator.read_bytes()).hexdigest()=="4965b06894ac58c7a58ab0398360ae6f5855b1d493ee4a9526eb20008f29a804","GENERATOR_HASH")
+    registry={c["id"]:c for c in json.loads(manifest.read_text())["cases"] if c["stage"]==1 and c["transport"]=="inline-values"}
+    need(fields[2] in registry,"GUARDED_FIXTURE")
+    pin=registry[fields[2]]
+    g=runpy.run_path(str(generator),run_name="inline_offline_oracle")
+    c=next(c for c in g["fixtures"]() if c.id==fields[2])
+    need(g["entry"](c)==pin and fields[4]==pin["y_sha256"],"GUARDED_FIXTURE_HASH")
+    return list(g["oracle"](c))
+
+def checked_elf(guarded=False):
+    path,sha,size=(INLINE_ELF,INLINE_ELF_HASH,INLINE_ELF_BYTES) if guarded else (ELF,ELF_HASH,ELF_BYTES)
+    fd=os.open(path,os.O_RDONLY|os.O_NOFOLLOW|os.O_CLOEXEC)
     try:
         before=os.fstat(fd)
         need(stat.S_ISREG(before.st_mode) and before.st_uid==1000 and
              stat.S_IMODE(before.st_mode)==0o500 and before.st_nlink==1 and
-             before.st_size==ELF_BYTES,"ELF_CUSTODY_INVALID")
+             before.st_size==size,"ELF_CUSTODY_INVALID")
         h=hashlib.sha256()
         prefix=os.read(fd,4)
         need(prefix==b"\x7fELF","NOT_ELF")
@@ -54,7 +75,7 @@ def checked_elf():
                 break
             h.update(block)
         after=os.fstat(fd)
-        need(h.hexdigest()==ELF_HASH and
+        need(h.hexdigest()==sha and
              (before.st_dev,before.st_ino,before.st_size,before.st_mtime_ns,before.st_ctime_ns)==
              (after.st_dev,after.st_ino,after.st_size,after.st_mtime_ns,after.st_ctime_ns),
              "ELF_HASH_OR_IDENTITY_CHANGED")
@@ -64,9 +85,9 @@ def checked_elf():
         os.close(fd)
         raise
 
-def launch(address,stderr_path):
+def launch(address,stderr_path,guarded=False):
     need(os.getuid()==os.geteuid()==1000,"OWNER_REQUIRED")
-    fd=checked_elf()
+    fd=checked_elf(guarded)
     with socket.socket(socket.AF_UNIX,socket.SOCK_STREAM) as peer:
         peer.settimeout(5)
         peer.connect(address)
@@ -88,7 +109,7 @@ def launch(address,stderr_path):
         peer.close()
         need(os.execve in os.supports_fd,"FD_EXEC_UNAVAILABLE")
         # No path lookup between verification and exec; exact held ELF only.
-        os.execve(fd,[str(ELF),"--e28-stage1-owner-candidate"],{"PATH":"/usr/bin:/bin","LC_ALL":"C"})
+        os.execve(fd,[str(INLINE_ELF if guarded else ELF),"--e28-stage1-inline-guarded-candidate" if guarded else "--e28-stage1-owner-candidate"],{"PATH":"/usr/bin:/bin","LC_ALL":"C"})
 
 def need(ok, why):
     if not ok:
@@ -103,7 +124,7 @@ def emit(data):
     sys.stdout.buffer.write(data)
     sys.stdout.buffer.flush()
 
-def main():
+def main(guarded=False):
     need(os.getuid() == os.geteuid() == 1000, "OWNER_REQUIRED")
     os.umask(0o077)
     need(hashlib.sha256(HARNESS.read_bytes()).hexdigest() == HARNESS_HASH,
@@ -115,11 +136,14 @@ def main():
     job = outer_frame()
     need(re.fullmatch(rb"JOB [A-Za-z0-9:._-]{1,80} [A-Za-z0-9:._-]{1,80} [A-Za-z0-9:._-]{1,80} [0-9a-f]{64} [1-9][0-9]{0,9}\n",job),
          "JOB_BINDING_INVALID")
-    values=scalar(job)
+    values=guarded_scalar(job) if guarded else scalar(job)
     expected=b"RESULT "+job[4:-1]+b" PASS 0 0\n"+("VALUES "+" ".join(map(str,values))+"\n").encode("ascii")
+    if guarded:expected+=b"GUARDS 1\n"
+    need(len(expected)+96<=512,"GUARDED_WIRE_LIMIT")
+    selected_hash,selected_commit=(INLINE_ELF_HASH,INLINE_WORKER_COMMIT) if guarded else (ELF_HASH,WORKER_COMMIT)
     receipt_path=Path(os.environ["E28_NUMERIC_RECEIPT"])
     need(receipt_path.is_absolute() and receipt_path.parent.is_dir() and not receipt_path.exists(),"NUMERIC_RECEIPT_CUSTODY")
-    initial_fd=checked_elf()
+    initial_fd=checked_elf(guarded)
     os.close(initial_fd)
     unit="e28-stage1-"+uuid.uuid4().hex+".service"
     admission=receipt_path.with_name("gpu-admission.json")
@@ -146,7 +170,7 @@ def main():
                      "--property=TasksMax=8","--property=NoNewPrivileges=yes",
                      "--property=RemainAfterExit=yes","--property=StandardOutput=null",
                      "--property=StandardError=null","--",h["PYTHON"],"-I","-B",str(SELF),
-                     "--launch",address,stderr_path])
+                     "--launch-inline" if guarded else "--launch",address,stderr_path])
                 initial=show(unit)
                 h["verify_context"](unit,initial)
                 inv=initial["InvocationID"]
@@ -165,7 +189,7 @@ def main():
                     need(show(unit).get("InvocationID")==inv,"INVOCATION_CHANGED")
                     with admission.open("x") as f:
                         json.dump(dict(unit=unit,initial=initial,member=member,cgroup_inode=list(inode),
-                                       binary_sha256=ELF_HASH,worker_commit=WORKER_COMMIT),f)
+                                       binary_sha256=selected_hash,worker_commit=selected_commit),f)
                     h["send"](peer,b"ADMIT\n",deadline)
                     h["send"](peer,job,deadline)
                     ready,closed=h["receive"](peer,deadline)
@@ -197,8 +221,9 @@ def main():
                     need(err.is_file() and not err.is_symlink() and err.stat().st_size==0,"WORKER_STDERR_NONEMPTY")
                     witness=f"CONTAINED {inv} {pid} {member['start_ticks']} {cleanup['cgroup_state']} ZERO\n".encode()
                     receipt=dict(status="E28_GPU_STAGE1_RELAY_PASS",worker_kind="cuda_packed_sm75",
-                        gpu_invoked=True,binary_sha256=ELF_HASH,worker_commit=WORKER_COMMIT,go_forwarded=True,job=job.decode("ascii").rstrip(),
+                        gpu_invoked=True,binary_sha256=selected_hash,worker_commit=selected_commit,go_forwarded=True,job=job.decode("ascii").rstrip(),
                         actual_values=[int(v) for v in data.decode("ascii").splitlines()[1].split(" ")[1:]],
+                        guard_checks=1 if guarded else None,
                         wire=data.decode("ascii"),wire_sha256=hashlib.sha256(data).hexdigest(),
                         initial=initial,final=final,member=member,cleanup=cleanup,containment=witness.decode("ascii").rstrip())
                     with receipt_path.open("x") as f:json.dump(receipt,f,sort_keys=True,indent=2);f.write("\n")
@@ -219,13 +244,16 @@ if __name__=="__main__":
     modes=parser.add_mutually_exclusive_group(required=True)
     modes.add_argument("--relay",action="store_true")
     modes.add_argument("--launch",nargs=2)
+    modes.add_argument("--guarded-relay",action="store_true")
+    modes.add_argument("--launch-inline",nargs=2)
     args=parser.parse_args()
     try:
-        if args.relay:main()
+        if args.relay or args.guarded_relay:main(args.guarded_relay)
+        elif args.launch_inline:launch(*args.launch_inline,guarded=True)
         else:launch(*args.launch)
     except Exception as exc:
         reason=f"MANAGED_GPU_STAGE1_REFUSED:{exc}"
-        if args.relay:
+        if args.relay or args.guarded_relay:
             # Rust deliberately discards relay stderr; preserve the reason in
             # the same isolated owner evidence directory, never stdout.
             try:

@@ -502,3 +502,14 @@ Keep existing exact thermal/journal/deadline and reaping controls, default
 hold, no fallback on faults, one case per contained worker. Use bounded
 owner-approved windows; no stage escalation when a mandatory receipt is
 missing. Full E28 remains in progress; E29 and E30 are not started.
+
+### Guarded inline Stage 1 IPC (offline candidate; not authorized)
+The guarded IPC mode admits only the 13 inline cases of matrix v1 and the new
+fixed session `e28-gold-stage1-inline-guarded-v1`. It checks the complete
+expected i64 frame and exactly one canonical `GUARDS 1` before containment
+and zero exit; missing, extra, noncanonical, or zero guard frames are rejected.
+The native relay independently verifies matrix/generator hashes and scalar
+outputs, binds the exact candidate ELF to the signed worker commit, and
+records the canonical guard witness. The owner runner validates this receipt.
+A separately qualified owner bundle and a fresh explicit run window remain
+required. No GPU launch or production activation is authorized.

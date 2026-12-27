@@ -290,3 +290,92 @@ fn managed_numerical_requires_actual_values_and_exact_binding() {
         }
     }
 }
+
+#[test]
+fn guarded_inline_requires_exact_guard_and_fixture_binding() {
+    use computing_gpu_supervisor::worker_ipc::guarded_inline_case;
+    for fixture in [
+        "e28-ternary-first",
+        "e28-pentary-extreme",
+        "g3-batched-ternary",
+        "g4-pentary-partial-0",
+        "g4-pentary-partial-1",
+        "g5-ternary-positive",
+        "g5-ternary-negative",
+        "g5-pentary-negative",
+        "g6-ternary-tail",
+        "g7-pentary-tail",
+        "g8-zero-k",
+        "s1-tuples-ternary-k1",
+        "s1-tuples-pentary-k1",
+    ] {
+        let (digest, values) = guarded_inline_case(fixture).unwrap();
+        for mode in if fixture == "e28-ternary-first" {
+            &[
+                "pass",
+                "guard_missing",
+                "guard_zero",
+                "guard_double",
+                "guard_noncanonical",
+                "wrong",
+                "nonzero",
+                "old_session",
+                "wrong_digest",
+            ][..]
+        } else {
+            &["pass"][..]
+        } {
+            let mut command = Command::new("/usr/bin/python3");
+            command.args([
+                "-I",
+                "-B",
+                concat!(
+                    env!("CARGO_MANIFEST_DIR"),
+                    "/tests/fixtures/numerical_bridge.py"
+                ),
+                mode,
+            ]);
+            let clock = Clock(Instant::now());
+            let mut p = Policy::e28_host();
+            p.total_ms = 3000;
+            p.case_ms = 2000;
+            p.sample_ms = 5000;
+            p.binding.session_id = if *mode == "old_session" {
+                "e28-gold-stage1-20261227"
+            } else {
+                "e28-gold-stage1-inline-guarded-v1"
+            }
+            .to_owned();
+            p.binding.fixture_id = fixture.to_owned();
+            p.binding.output_sha256 = if *mode == "wrong_digest" {
+                [0; 32]
+            } else {
+                digest
+            };
+            p.binding.launches = 1;
+            let mut worker =
+                IpcWorker::new_managed_guarded_inline(command, clock.0 + Duration::from_secs(3));
+            let report = supervise(&p, &mut SyntheticProbe, &mut worker, &clock, true);
+            if *mode == "pass" {
+                assert_eq!(
+                    report.status,
+                    Status::CandidateNumericalPassNotQualified,
+                    "{fixture}"
+                );
+                assert_eq!(worker.verified_values(), Some(values));
+                assert_eq!(worker.reaped_exit_code(), Some(0));
+            } else {
+                assert_ne!(
+                    report.status,
+                    Status::CandidateNumericalPassNotQualified,
+                    "{mode}"
+                );
+                assert!(worker.verified_values().is_none());
+            }
+            assert!(!report.production_ready && !report.automatic_retry_allowed);
+        }
+    }
+    for fixture in ["g8-zero-b", "g8-zero-m", "s1-k1-all-ternary", "unknown"] {
+        assert!(guarded_inline_case(fixture).is_none());
+    }
+}

@@ -42,13 +42,12 @@ def project_sample(line, baseline):
     need(all(v=="Not Active" for v in fields[7:]),"THROTTLE_STOP")
     return (", ".join(fields[:4])+"\n").encode("ascii")
 
-class PacedSensor:
-    """Validate every native frame; publish only the newest fresh sample at 100 ms cadence."""
+class RequestedSensor:
+    """Validate every native frame; return only a newer fresh sample for an explicit request."""
     def __init__(self):
         self.latest=None
         self.last_timestamp=None
         self.last_arrival=None
-        self.last_forward=None
         self.last_forward_timestamp=None
         self.received=0
         self.forwarded=0
@@ -68,11 +67,9 @@ class PacedSensor:
 
     def take(self,now,wall):
         if self.latest is None:return None
-        if self.last_forward is not None and now-self.last_forward<.100:return None
         projected,ts=self.latest
         if ts==self.last_forward_timestamp:return None
         need(-.005<=wall-ts<=.200 and now-self.last_arrival<=.200,"SENSOR_FORWARD_STALE")
-        self.last_forward=now
         self.last_forward_timestamp=ts
         self.forwarded+=1
         return projected
@@ -81,7 +78,7 @@ def check_ac():
     need(any((q/"online").read_text().strip()=="1" for q in Path("/sys/class/power_supply").iterdir()
              if (q/"type").is_file() and (q/"type").read_text().strip()=="Mains"),"AC_LOST")
 
-def qualify_stage1():
+def qualify_stage1(rehearsal=False):
     need(os.environ.get("E28_STAGE1_RUN")=="e28-gold-stage1-20261227","OWNER_STAGE1_RUN_REQUIRED")
     need(os.getuid()==os.geteuid()==1000,"OWNER_REQUIRED")
     os.umask(0o077)
@@ -93,10 +90,10 @@ def qualify_stage1():
     need(sha(tree)==TREE_SHA and sha(sensor)==SENSOR_SHA,"HELPER_HASH_MISMATCH")
     h=runpy.run_path(str(tree),run_name="e28_tree_helpers")
     unit="e28-persistent-"+uuid.uuid4().hex+".service"
-    receipt=dict(schema=1,unit=unit,errors=[],live_authorized=True,gpu_compute_launched=False,
+    receipt=dict(schema=1,unit=unit,errors=[],live_authorized=not rehearsal,gpu_compute_launched=False,
                  production_mutation=False,cleanup_verified=False)
     invocation=None;group=None;inode=None;members=[];test=None
-    raw=bytearray(); pending=bytearray(); paced=PacedSensor()
+    raw=bytearray(); pending=bytearray(); paced=RequestedSensor()
     baseline=json.loads(Path(os.environ["E28_STAGE1_PREFLIGHT"]).read_bytes())["checks"]["gpu"]
     try:
         ps=h["cmd"](["/usr/bin/ps","-eo","pid,stat,comm"]).stdout.splitlines()
@@ -112,6 +109,8 @@ def qualify_stage1():
                 env.update(E28_PERSISTENT_SENSOR_SOCKET=outer_addr,E28_PERSISTENT_JOURNAL_DIR=str(journal),
                            CUDA_VISIBLE_DEVICES="")
                 env["E28_NUMERIC_RECEIPT"]=str(root/"numeric-receipt.json")
+                env.pop("E28_STAGE1_REHEARSAL",None)
+                if rehearsal:env["E28_STAGE1_REHEARSAL"]="cpu-only"
                 case="owner_persistent_gpu_stage1"
                 # The only Rust case is the exact ignored harmless worker policy. Compile before sensor start.
                 test=subprocess.Popen([str(SELF.with_name("stage1-supervisor-test")),
@@ -147,17 +146,22 @@ def qualify_stage1():
                         inner.settimeout(1);inner.sendall(b"START\n")
                         deadline=time.monotonic()+12
                         outer.settimeout(.2)
+                        requested=False
                         while time.monotonic()<deadline:
                             ready,_,_=select.select([outer,inner],[],[],min(.005,max(0,deadline-time.monotonic())))
                             if outer in ready:
                                 try:
-                                    need(outer.recv(1)==b"","UNEXPECTED_RUST_INPUT")
-                                    receipt["rust_close_kind"]="eof"
+                                    message=outer.recv(2)
+                                    if not message:
+                                        receipt["rust_close_kind"]="eof"
+                                        break
+                                    need(message==b"S" and not requested,"SENSOR_REQUEST_PROTOCOL")
+                                    requested=True
                                 except ConnectionResetError:
                                     # Deadline stop may leave unread samples in the socket.
                                     # Reset is not proof of successful Rust policy completion.
                                     receipt["rust_close_kind"]="reset"
-                                break
+                                    break
                             if inner in ready:
                                 data=inner.recv(4096)
                                 need(data,"SENSOR_EARLY_EOF")
@@ -174,8 +178,10 @@ def qualify_stage1():
                                     receipt["rust_close_kind"]="send_closed"
                                     break
                             try:
-                                fresh=paced.take(time.monotonic(),time.time())
-                                if fresh is not None:outer.sendall(fresh)
+                                fresh=paced.take(time.monotonic(),time.time()) if requested else None
+                                if fresh is not None:
+                                    outer.sendall(fresh)
+                                    requested=False
                             except (BrokenPipeError,ConnectionResetError):
                                 receipt["rust_close_kind"]="send_closed"
                                 break
@@ -184,10 +190,15 @@ def qualify_stage1():
         receipt["rust_exit"]=test.wait(timeout=5)
         need(receipt["rust_exit"]==0,"RUST_POLICY_FAILED")
         p=root/"numeric-receipt.json";n=json.loads(p.read_bytes())
-        need(n["status"]=="E28_GPU_STAGE1_RELAY_PASS" and n["worker_kind"]=="cuda_packed_sm75"
-             and n["binary_sha256"]=="02d7446f53f296b03814e6e5921a3ddf5da429ff638c35860e2cc745a6e1c5e5"
-             and n["worker_commit"]=="e4a396612a735787d2c145458c9e56334c998fc3"
-             and n["gpu_invoked"] and n["go_forwarded"] and n["actual_values"]==([157,40] if os.environ["E28_STAGE1_FIXTURE"]=="e28-ternary-first" else [506])
+        if rehearsal:
+            need(n["status"]=="E28_CPU_NUMERICAL_RELAY_PASS" and n["worker_kind"]=="cpu_scalar_only" and not n["gpu_invoked"] and n["go_forwarded"] and n["actual_values"]==[157,40],"CPU_NUMERICAL_REHEARSAL_INVALID")
+        else:
+            need(n["status"]=="E28_GPU_STAGE1_RELAY_PASS" and n["worker_kind"]=="cuda_packed_sm75"
+                 and n["binary_sha256"]=="02d7446f53f296b03814e6e5921a3ddf5da429ff638c35860e2cc745a6e1c5e5"
+                 and n["worker_commit"]=="e4a396612a735787d2c145458c9e56334c998fc3"
+                 and n["gpu_invoked"] and n["go_forwarded"] and n["actual_values"]==([157,40] if os.environ["E28_STAGE1_FIXTURE"]=="e28-ternary-first" else [506])
+                     ,"GPU_NUMERICAL_RECEIPT_INVALID")
+        need(n["go_forwarded"]
              and n["cleanup"]["all_exact_pids_gone"] and n["cleanup"]["cgroup_state"] in ("empty","removed")
              and n["initial"]["InvocationID"]==n["final"]["InvocationID"]
              and int(n["initial"]["MainPID"])==n["member"]["pid"]==int(n["final"]["ExecMainPID"])
@@ -232,13 +243,13 @@ def qualify_stage1():
     (root/"sensor.raw").write_bytes(raw)
     receipt["raw_sha256"]={str(p.relative_to(root)):sha(p) for p in sorted(root.rglob("*")) if p.is_file()}
     ok=not receipt["errors"] and receipt["cleanup_verified"] and receipt.get("rust_exit")==0 and "numeric_receipt_sha256" in receipt
-    prefix="E28_GPU_STAGE1"
+    prefix="E28_CPU_STAGE1_REHEARSAL" if rehearsal else "E28_GPU_STAGE1"
     receipt["status"]=prefix+("_CASE_PASS" if ok else "_BLOCKED")
     p=root/"receipt.json";p.write_text(json.dumps(receipt,indent=2,sort_keys=True)+"\n")
     print(json.dumps(dict(status=receipt["status"],receipt=str(p),sha256=sha(p),
-                     cleanup_verified=receipt["cleanup_verified"],errors=receipt["errors"],live_authorized=True)))
+                     cleanup_verified=receipt["cleanup_verified"],errors=receipt["errors"],live_authorized=not rehearsal)))
     return 0 if receipt["status"].endswith("CASE_PASS") else 1
 
 if __name__=="__main__":
-    need(sys.argv[1:]==["--owner-stage1-case"],"EXPLICIT_STAGE1_CASE_REQUIRED")
-    sys.exit(qualify_stage1())
+    need(sys.argv[1:] in (["--owner-stage1-case"],["--rehearse-cpu-only"]),"EXPLICIT_STAGE1_CASE_REQUIRED")
+    sys.exit(qualify_stage1(sys.argv[1:]==["--rehearse-cpu-only"]))

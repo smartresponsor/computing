@@ -3,7 +3,7 @@
 use crate::journal::thermal_csv;
 use crate::native_collector::{Query, Source};
 use crate::{ProbeError, ThermalSample};
-use std::io::{ErrorKind, Read};
+use std::io::{ErrorKind, Read, Write};
 use std::os::unix::net::UnixStream;
 use std::thread;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
@@ -117,6 +117,7 @@ pub struct ThermalStream {
     poisoned: bool,
     max_gap: Duration,
     observations: usize,
+    pull: bool,
 }
 
 impl ThermalStream {
@@ -134,14 +135,32 @@ impl ThermalStream {
             poisoned: false,
             max_gap: Duration::ZERO,
             observations: 0,
+            pull: false,
         })
     }
 
+    /// Request one fresh frame from a continuously validated sensor relay.
+    /// # Errors
+    /// Fails if the stream cannot be made nonblocking.
+    pub fn new_pull(stream: UnixStream) -> Result<Self, ProbeError> {
+        let mut source = Self::new(stream)?;
+        source.pull = true;
+        Ok(source)
+    }
+
     fn frame(&mut self, deadline: Instant) -> Result<Vec<u8>, ProbeError> {
+        if self.pull {
+            // One request, one response. Never read a queue of unsolicited samples.
+            if Instant::now() >= deadline || self.stream.write(b"S").ok() != Some(1) {
+                return Err(ProbeError::Unavailable);
+            }
+        }
         let mut data = Vec::with_capacity(MAX_FRAME);
         let mut buf = [0_u8; MAX_FRAME + 1];
         loop {
             if Instant::now() >= deadline {
+                #[cfg(test)]
+                eprintln!("THERMAL_FRAME_DEADLINE");
                 return Err(ProbeError::Unavailable);
             }
             match self.stream.read(&mut buf) {
@@ -154,6 +173,8 @@ impl ThermalStream {
                     if let Some(i) = data.iter().position(|b| *b == b'\n') {
                         // A batch or partial next frame must not look fresh.
                         if i + 1 != data.len() {
+                            #[cfg(test)]
+                            eprintln!("THERMAL_BUFFERED_FRAME");
                             return Err(ProbeError::Unavailable);
                         }
                         return Ok(data);

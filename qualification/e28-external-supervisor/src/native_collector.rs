@@ -590,21 +590,28 @@ mod tests {
             std::env::var("E28_STAGE1_RUN").as_deref(),
             Ok("e28-gold-stage1-20261227")
         );
+        let rehearsal = std::env::var("E28_STAGE1_REHEARSAL").as_deref() == Ok("cpu-only");
         let fixture = std::env::var("E28_STAGE1_FIXTURE").unwrap();
+        assert!(!rehearsal || fixture == "e28-ternary-first");
         let address = PathBuf::from(std::env::var_os("E28_PERSISTENT_SENSOR_SOCKET").unwrap());
         let output = PathBuf::from(std::env::var_os("E28_PERSISTENT_JOURNAL_DIR").unwrap());
         let receipt = PathBuf::from(std::env::var_os("E28_NUMERIC_RECEIPT").unwrap());
         assert!(address.is_absolute() && output.is_absolute() && receipt.is_absolute());
         assert_eq!(fs::read_dir(&output).unwrap().count(), 0);
         assert!(!receipt.exists());
-        let mut sensor = ThermalStream::new(UnixStream::connect(address).unwrap()).unwrap();
+        let mut sensor = ThermalStream::new_pull(UnixStream::connect(address).unwrap()).unwrap();
         sensor
             .warmup(Instant::now() + Duration::from_secs(5))
             .unwrap();
         let clock = OwnerClock(Instant::now());
         let mut policy = Policy::e28_host();
         policy.total_ms = 8_000;
-        policy.binding.session_id = "e28-gold-stage1-20261227".to_owned();
+        policy.binding.session_id = if rehearsal {
+            "e28-managed-cpu-numeric-qualification"
+        } else {
+            "e28-gold-stage1-20261227"
+        }
+        .to_owned();
         policy.binding.fixture_id.clone_from(&fixture);
         policy.binding.output_sha256 = [
             0xc6, 0x84, 0xe8, 0x9b, 0x05, 0xe7, 0x00, 0x67, 0x41, 0x97, 0x8a, 0xaa, 0x98, 0x7b,
@@ -635,7 +642,14 @@ mod tests {
         cmd.args([
             "-I",
             "-B",
-            concat!(env!("CARGO_MANIFEST_DIR"), "/tools/stage1-managed-relay.py"),
+            if rehearsal {
+                concat!(
+                    env!("CARGO_MANIFEST_DIR"),
+                    "/tools/managed-numerical-relay.py"
+                )
+            } else {
+                concat!(env!("CARGO_MANIFEST_DIR"), "/tools/stage1-managed-relay.py")
+            },
             "--relay",
         ])
         .env("CUDA_VISIBLE_DEVICES", "");

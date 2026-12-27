@@ -365,3 +365,24 @@ formatting, Clippy passed; six ignored. Prepared manifest
 `aaccba27b8d2868335dc03e6f6ddf8efd6b7c20cd5497d6f2280b307f39c93d8`,
 new supervisor ELF `b72dc657814d79a8f5d24158d57194ff2528a62b65c2d57bcb353e915afa3d32`;
 worker ELF unchanged. No live authority retained from consumed prior run.
+
+### Requested telemetry and CPU-only integrated rehearsal
+
+Second live attempt stopped before GO: 5 policy samples, six accepted
+stream frames, 105.025 ms gap, 17 raw frames and 9 forwarded, exact
+CUDA worker admitted but no grant file, no compute, both cgroups removed.
+Receipt `6d80c4bfc1724150af0bc12bc14aba704d2e90aa7937cfa987c8e1a3405f7c98`.
+A request-response transport now sends one new, fresh frame per explicit
+supervisor request while independently checking every raw sensor frame.
+Strict existing thermal freshness, cadence, resource, and journal limits
+still apply; the ordinary push adapter remains unchanged. The CPU-only
+rehearsal selects the existing CPU scalar relay, not CUDA. Full rehearsal
+PASS: 13 policy samples, 14 stream frames, max 107.039 ms gap, journal
+continuity, `[157,40]`, zero exit and exact cleanup. 43 raw hashes verified;
+outer receipt `b67fd4347efe0d104d8abc7c9c51724fb36f3ad9429cca8b3dc6d0e32453adef`,
+numerical receipt `60f8e3b7cfa76370bc38d4e2d12ab07a814871ae62dd2788a99e95045b07a44b`.
+50 standard tests, fmt, Clippy and pure request checks PASS. Manifest
+`1a746bc1fe98b81ebc1eb09e312e856d9cf9a39de27f022dc8efb7315c3b10fa`,
+supervisor ELF `9d33cc57b655c36da3fe43d943e07aa0a127b501bc4cddabe9435f5d3779a72b`.
+Worker ELF unchanged. No GPU launch or performance claim; a new owner
+window is required for actual GPU work.

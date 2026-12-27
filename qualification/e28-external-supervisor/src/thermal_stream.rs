@@ -10,6 +10,7 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 const GAP: Duration = Duration::from_millis(200);
 const GAP_MS: u64 = 200;
+const INITIAL_MAX_AGE_MS: u64 = 100;
 const STARTUP: Duration = Duration::from_secs(5);
 const MAX_FRAME: usize = 160;
 
@@ -118,6 +119,7 @@ pub struct ThermalStream {
     max_gap: Duration,
     observations: usize,
     pull: bool,
+    warmup_sample: Option<ThermalSample>,
 }
 
 impl ThermalStream {
@@ -136,6 +138,7 @@ impl ThermalStream {
             max_gap: Duration::ZERO,
             observations: 0,
             pull: false,
+            warmup_sample: None,
         })
     }
 
@@ -229,7 +232,34 @@ impl ThermalStream {
             self.poisoned = true;
             return Err(ProbeError::Unavailable);
         }
-        self.observe(deadline.min(Instant::now() + STARTUP))
+        let sample = self.observe(deadline.min(Instant::now() + STARTUP))?;
+        self.warmup_sample = Some(sample.clone());
+        Ok(sample)
+    }
+
+    // The first policy observation may consume the independently validated
+    // warmup frame exactly once, only while its actual receive and native
+    // timestamps are both fresh. It does not advance last/observations.
+    // All later observations require new strictly increasing sensor frames.
+    fn take_initial(&mut self, deadline: Instant) -> Result<ThermalSample, ProbeError> {
+        if self.poisoned {
+            return Err(ProbeError::Unavailable);
+        }
+        self.poisoned = true;
+        let now = Instant::now();
+        let wall = wall_ms()?;
+        let (timestamp, received) = self.last.ok_or(ProbeError::Unavailable)?;
+        let sample = self.warmup_sample.take().ok_or(ProbeError::Unavailable)?;
+        if self.observations != 1
+            || now >= deadline
+            || now.saturating_duration_since(received) > Duration::from_millis(INITIAL_MAX_AGE_MS)
+            || timestamp > wall.saturating_add(5)
+            || wall.saturating_sub(timestamp) > INITIAL_MAX_AGE_MS
+        {
+            return Err(ProbeError::Unavailable);
+        }
+        self.poisoned = false;
+        Ok(sample)
     }
 
     /// Consume one new observation before both the cadence and caller deadline.
@@ -240,6 +270,7 @@ impl ThermalStream {
             self.poisoned = true;
             return Err(ProbeError::Unavailable);
         }
+        self.warmup_sample = None;
         self.observe(deadline)
     }
 
@@ -261,13 +292,29 @@ impl ThermalStream {
 pub struct PersistentSource<J> {
     journal: J,
     thermal: ThermalStream,
+    initial_pending: bool,
 }
 
 impl<J: Source> PersistentSource<J> {
     /// Build from an independently admitted, warmed sensor.
     #[must_use]
     pub fn new(journal: J, thermal: ThermalStream) -> Self {
-        Self { journal, thermal }
+        Self {
+            journal,
+            thermal,
+            initial_pending: false,
+        }
+    }
+
+    /// Guarded preflight only: consume a previously validated, at-most-100ms-old
+    /// warmup frame as the first policy sample; never reuse a frame thereafter.
+    #[must_use]
+    pub fn with_initial_sample(journal: J, thermal: ThermalStream) -> Self {
+        Self {
+            journal,
+            thermal,
+            initial_pending: true,
+        }
     }
 
     /// Reclaim the owned stream for independent cleanup/receipt.
@@ -280,7 +327,12 @@ impl<J: Source> PersistentSource<J> {
 impl<J: Source> Source for PersistentSource<J> {
     fn query(&mut self, query: &Query, deadline: Instant) -> Result<Vec<u8>, ProbeError> {
         if matches!(query, Query::Thermal) {
-            let s = self.thermal.sample(deadline)?;
+            let s = if self.initial_pending {
+                self.initial_pending = false;
+                self.thermal.take_initial(deadline)?
+            } else {
+                self.thermal.sample(deadline)?
+            };
             Ok(format!("{}, {}, {}\n", s.pci, s.compute_cap, s.temp_c).into_bytes())
         } else {
             self.journal.query(query, deadline)
@@ -350,5 +402,45 @@ mod tests {
         let deadline = Instant::now() + Duration::from_millis(10);
         assert_eq!(stream.warmup(deadline), Err(ProbeError::Unavailable));
         assert_eq!(stream.observations(), 0);
+    }
+    #[test]
+    fn initial_sample_is_single_use_and_strictly_fresh() {
+        fn initial(age: u64, timestamp_age: u64) -> (ThermalStream, UnixStream) {
+            let (a, b) = UnixStream::pair().unwrap();
+            let mut stream = ThermalStream::new_pull(a).unwrap();
+            stream.last = Some((
+                wall_ms().unwrap() - timestamp_age,
+                Instant::now()
+                    .checked_sub(Duration::from_millis(age))
+                    .unwrap(),
+            ));
+            stream.initial_temp = Some(59.0);
+            stream.observations = 1;
+            stream.warmup_sample = Some(ThermalSample {
+                pci: "00000000:01:00.0".to_owned(),
+                compute_cap: "7.5".to_owned(),
+                temp_c: 59.0,
+            });
+            (stream, b)
+        }
+        let (mut stream, _peer) = initial(20, 20);
+        let previous = stream.last;
+        let deadline = Instant::now() + Duration::from_millis(100);
+        assert!((stream.take_initial(deadline).unwrap().temp_c - 59.0).abs() < f64::EPSILON);
+        assert_eq!(stream.last, previous);
+        assert_eq!(stream.observations(), 1);
+        assert_eq!(stream.take_initial(deadline), Err(ProbeError::Unavailable));
+        assert!(stream.poisoned);
+        for (age, timestamp_age) in [(101, 20), (20, 101)] {
+            let (mut stream, _peer) = initial(age, timestamp_age);
+            assert_eq!(stream.take_initial(deadline), Err(ProbeError::Unavailable));
+            assert!(stream.poisoned);
+        }
+        let (mut stream, _peer) = initial(20, 20);
+        assert_eq!(
+            stream.take_initial(Instant::now()),
+            Err(ProbeError::Unavailable)
+        );
+        assert!(stream.poisoned);
     }
 }

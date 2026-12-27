@@ -513,3 +513,16 @@ outputs, binds the exact candidate ELF to the signed worker commit, and
 records the canonical guard witness. The owner runner validates this receipt.
 A separately qualified owner bundle and a fresh explicit run window remain
 required. No GPU launch or production activation is authorized.
+
+### Guarded batch A preflight timing correction (held)
+Two real guarded numerical cases passed with exact values, GUARDS 1 and idle
+return. G3 stopped before worker start/GO: the first observation's delta
+journal read reached its 180ms deadline after a 169ms raw native frame gap.
+No numerical fault was observed. The guarded first policy sample may consume
+the independently validated warmup sample once, only if both actual arrival
+and native timestamp are at most 100ms old. Do not update the arrival or
+observation count, and require strictly newer frames for every later
+observation, particularly the forced observation before GO. Preserve the
+180ms observation deadline, 200ms cadence, kernel cursor continuity, all
+thermal/resource/cleanup gates, and no automatic retry. Unusable warmup
+evidence poisons the stream; no fallback or relaxed timing.

@@ -616,12 +616,13 @@ mod tests {
         policy.binding.output_sha256 = digest;
         policy.binding.launches = 1;
         let deadline = clock.0 + Duration::from_millis(policy.total_ms);
-        let mut collector = NativeCollector::new(
-            PersistentSource::new(OwnerJournalSource { output, count: 0 }, sensor),
-            deadline,
-            180,
-        )
-        .unwrap();
+        let journal = OwnerJournalSource { output, count: 0 };
+        let source = if guarded {
+            PersistentSource::with_initial_sample(journal, sensor)
+        } else {
+            PersistentSource::new(journal, sensor)
+        };
+        let mut collector = NativeCollector::new(source, deadline, 180).unwrap();
         let mut cmd = Command::new("/usr/bin/python3");
         cmd.args([
             "-I",

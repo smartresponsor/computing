@@ -344,3 +344,24 @@ production gates stay disabled. No GPU launch, live qualification, or
 production readiness has been established. Next step: owner-approved
 single-use window, two fixed cases only, external supervision and numerical
 receipts. No E29/E30 or benchmark claim.
+
+### Expanded sensor pacing correction (no GPU compute)
+
+First owner trial stopped before worker admission: 59.31 C, 11.17 W,
+6 MiB, no throttle, but no second sample inside the unchanged 180 ms
+observation reserve. Receipt `d571dd9326d230b2a1bfbb2ec07de604980c8fe03db67ddc705f8ce461a71593`,
+zero work/GO, exact sensor cleanup. Measured 12 wide samples with 100 ms
+loop delay: 183.8–191.6 ms gap, receipt
+`d7b868b55d919d63fb0cbcc2ca5dc04478a60dcea2a728ecb6e1cd0f1fb690eb`.
+20 ms loop delay: 30 samples, 29.535–113.426 ms gap after cold start;
+32 raw hashes, journal continuity and cleanup verified, receipt
+`b0cdba344371c6d4c9e3febe229d15a8069c3c59deac5aad3c24d39e3d7ddeb9`.
+The relay validates every raw sample and AC, PCI/SM identity and timestamp,
+then forwards the newest fresh sample at a 100 ms minimum interval;
+no stale/repeated sample or unvalidated skipped frame. Rust's 180 ms
+reserve and 200 ms cadence, thermal/resource limits and exact cleanup
+are unchanged. Independent pure fixture checks, standard 50 tests,
+formatting, Clippy passed; six ignored. Prepared manifest
+`aaccba27b8d2868335dc03e6f6ddf8efd6b7c20cd5497d6f2280b307f39c93d8`,
+new supervisor ELF `b72dc657814d79a8f5d24158d57194ff2528a62b65c2d57bcb353e915afa3d32`;
+worker ELF unchanged. No live authority retained from consumed prior run.

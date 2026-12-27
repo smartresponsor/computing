@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Managed read-only sensor relay for the explicitly ignored Rust policy test."""
 import hashlib
+import datetime as dt
 import json
 import os
 from pathlib import Path
@@ -19,7 +20,7 @@ import uuid
 
 SELF=Path(__file__).resolve()
 TREE_SHA="da3a9ff472811cd1bf6e1125d9e44f63235790649e66f2bd3c526d4a433a02d2"
-SENSOR_SHA="bbed30fee0436859d58390c6b8d749dc5d991f6c4a9f14db301951ec5f4098d3"
+SENSOR_SHA="0f0416e8823993f04d525e3e80a62686b2d12ead68b060a1dce37bd344a86448"
 
 def need(ok,why):
     if not ok:raise RuntimeError(why)
@@ -41,6 +42,41 @@ def project_sample(line, baseline):
     need(all(v=="Not Active" for v in fields[7:]),"THROTTLE_STOP")
     return (", ".join(fields[:4])+"\n").encode("ascii")
 
+class PacedSensor:
+    """Validate every native frame; publish only the newest fresh sample at 100 ms cadence."""
+    def __init__(self):
+        self.latest=None
+        self.last_timestamp=None
+        self.last_arrival=None
+        self.last_forward=None
+        self.last_forward_timestamp=None
+        self.received=0
+        self.forwarded=0
+
+    def ingest(self,line,baseline,now,wall):
+        projected=project_sample(line,baseline)
+        fields=projected.decode("ascii").strip().split(", ")
+        need(fields[1]=="00000000:01:00.0" and fields[2]=="7.5","SENSOR_IDENTITY")
+        ts=dt.datetime.strptime(fields[0],"%Y/%m/%d %H:%M:%S.%f").replace(tzinfo=dt.timezone.utc).timestamp()
+        need(-.005<=wall-ts<=.200,"SENSOR_TIMESTAMP_STALE")
+        if self.last_timestamp is not None:
+            need(0<ts-self.last_timestamp<=.200 and now-self.last_arrival<=.200,"SENSOR_RAW_GAP")
+        self.last_timestamp=ts
+        self.last_arrival=now
+        self.latest=(projected,ts)
+        self.received+=1
+
+    def take(self,now,wall):
+        if self.latest is None:return None
+        if self.last_forward is not None and now-self.last_forward<.100:return None
+        projected,ts=self.latest
+        if ts==self.last_forward_timestamp:return None
+        need(-.005<=wall-ts<=.200 and now-self.last_arrival<=.200,"SENSOR_FORWARD_STALE")
+        self.last_forward=now
+        self.last_forward_timestamp=ts
+        self.forwarded+=1
+        return projected
+
 def check_ac():
     need(any((q/"online").read_text().strip()=="1" for q in Path("/sys/class/power_supply").iterdir()
              if (q/"type").is_file() and (q/"type").read_text().strip()=="Mains"),"AC_LOST")
@@ -60,7 +96,7 @@ def qualify_stage1():
     receipt=dict(schema=1,unit=unit,errors=[],live_authorized=True,gpu_compute_launched=False,
                  production_mutation=False,cleanup_verified=False)
     invocation=None;group=None;inode=None;members=[];test=None
-    raw=bytearray(); pending=bytearray()
+    raw=bytearray(); pending=bytearray(); paced=PacedSensor()
     baseline=json.loads(Path(os.environ["E28_STAGE1_PREFLIGHT"]).read_bytes())["checks"]["gpu"]
     try:
         ps=h["cmd"](["/usr/bin/ps","-eo","pid,stat,comm"]).stdout.splitlines()
@@ -112,7 +148,7 @@ def qualify_stage1():
                         deadline=time.monotonic()+12
                         outer.settimeout(.2)
                         while time.monotonic()<deadline:
-                            ready,_,_=select.select([outer,inner],[],[],min(.2,max(0,deadline-time.monotonic())))
+                            ready,_,_=select.select([outer,inner],[],[],min(.005,max(0,deadline-time.monotonic())))
                             if outer in ready:
                                 try:
                                     need(outer.recv(1)==b"","UNEXPECTED_RUST_INPUT")
@@ -133,10 +169,17 @@ def qualify_stage1():
                                     while b"\n" in pending:
                                         line,_,rest=pending.partition(b"\n");pending=bytearray(rest)
                                         check_ac()
-                                        outer.sendall(project_sample(line,baseline))
+                                        paced.ingest(line,baseline,time.monotonic(),time.time())
                                 except (BrokenPipeError,ConnectionResetError):
                                     receipt["rust_close_kind"]="send_closed"
                                     break
+                            try:
+                                fresh=paced.take(time.monotonic(),time.time())
+                                if fresh is not None:outer.sendall(fresh)
+                            except (BrokenPipeError,ConnectionResetError):
+                                receipt["rust_close_kind"]="send_closed"
+                                break
+                        receipt.update(sensor_frames_received=paced.received,sensor_frames_forwarded=paced.forwarded)
                         need(receipt.get("rust_close_kind"),"RELAY_DEADLINE")
         receipt["rust_exit"]=test.wait(timeout=5)
         need(receipt["rust_exit"]==0,"RUST_POLICY_FAILED")

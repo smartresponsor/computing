@@ -21,7 +21,7 @@ TREE_SHA = "da3a9ff472811cd1bf6e1125d9e44f63235790649e66f2bd3c526d4a433a02d2"
 NVIDIA = "/usr/bin/nvidia-smi"
 ARGS = [NVIDIA, "--id=00000000:01:00.0",
         "--query-gpu=timestamp,pci.bus_id,compute_cap,temperature.gpu,power.draw,memory.used,utilization.gpu,clocks_event_reasons.sw_power_cap,clocks_event_reasons.hw_slowdown,clocks_event_reasons.hw_thermal_slowdown,clocks_event_reasons.hw_power_brake_slowdown,clocks_event_reasons.sw_thermal_slowdown",
-        "--format=csv,noheader,nounits", "--loop-ms=100"]
+        "--format=csv,noheader,nounits", "--loop-ms=20"]
 SAMPLES = 30
 STARTUP_S = 5
 MAX_GAP_S = 0.200

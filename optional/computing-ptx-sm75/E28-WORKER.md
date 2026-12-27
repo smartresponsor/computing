@@ -70,3 +70,17 @@ No successful frame without precisely one guard check, one launch, exact values,
 zero live bytes and successful release/close. A matching independently qualified
 supervisor parser, immutable executable binding, and fresh owner live window are
 required before any GPU run. The default and production gates remain false.
+
+### Stage 1 full-output held candidate
+The eight exhaustive Stage 1 compute fixtures above the inline output limit
+are admitted exclusively under `e28-gold-stage1-full-guarded-v1` and explicit
+`--e28-stage1-full-guarded-candidate`. The existing inline session cannot
+select a full fixture and vice versa. Input remains bounded to 512 bytes.
+The result carries `DATA i64le <count> <lowercase hex>` with every actual
+signed i64 byte, 17..1280 values (136..10240 bytes, 272..20480 hex chars),
+followed by the canonical guard witness. Exact CPU oracle, digest, single
+launch, one guard check, zero live bytes and close remain mandatory.
+The outer separate full-output relay/supervisor must compare and retain
+all actual bytes, bound transport, prove EOF, containment and zero exit.
+Offline only: no full-output GPU authorization, production enablement,
+or historical inline binary replacement follows.

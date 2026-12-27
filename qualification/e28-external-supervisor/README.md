@@ -635,3 +635,25 @@ exit. Oversize, changed/truncated bytes, noncanonical case/size, old
 session, digest, missing guard and nonzero exit are rejected. The actual
 native relay binding and independently retained raw output are subsequent
 qualification requirements; no GPU run authorized by this change.
+
+### Full-output evidence custody defect (historical runs; requalification HOLD)
+All eight GPU full-output numerical vectors matched the independent CPU
+oracle byte-for-byte; guards, actual output files, journal logs, policy
+acceptance, exact cleanup and idle return succeeded. However, the full
+receipt validation assigned its output bytes to the same local variable
+as the accumulated sensor bytes. The final write overwrote `sensor.raw`
+with the numerical vector in all eight full runs and the full CPU rehearsal.
+Their original raw sensor evidence cannot be recovered from the pinned
+receipts; preserve those receipts as partial numerical evidence. Do not
+count these as complete independent host-telemetry qualification.
+
+The fix separates `sensor_wire` and `actual_output_bytes`, retains the
+raw sensor bytes including any trailing partial frame, verifies the number
+of validated complete frames, PCI/compute identity, timestamp continuity
+and each validated resource/thermal field before accepting a receipt.
+A full numerical file identical to the sensor file is explicitly rejected.
+Offline regression includes wrong type/count, binary collision, stale or
+bad native frame. Requalify CPU rehearsal and only the eight full GPU
+cases under a fresh owner window, leaving thirteen prior guarded inline
+passes intact. No changes to numerical kernel, thermal limits, wall
+budgets, or authorization.

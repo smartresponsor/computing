@@ -74,6 +74,22 @@ class RequestedSensor:
         self.forwarded+=1
         return projected
 
+def validate_sensor_capture(sensor_wire,received,baseline):
+    # Independently check raw custody without changing any stored byte.
+    # A trailing partial frame is preserved but not counted as a sample.
+    need(isinstance(sensor_wire,bytearray) and 0<len(sensor_wire)<65536,"SENSOR_CAPTURE_TYPE_OR_SIZE")
+    frames=sensor_wire.split(b"\n")[:-1]
+    need(len(frames)==received and received>0,"SENSOR_CAPTURE_COUNT_MISMATCH")
+    previous=None
+    for line in frames:
+        projected=project_sample(line,baseline)
+        fields=projected.decode("ascii").strip().split(", ")
+        need(fields[1]=="00000000:01:00.0" and fields[2]=="7.5","SENSOR_CAPTURE_IDENTITY")
+        timestamp=dt.datetime.strptime(fields[0],"%Y/%m/%d %H:%M:%S.%f")
+        if previous is not None:need(0<(timestamp-previous).total_seconds()<=.200,"SENSOR_CAPTURE_GAP")
+        previous=timestamp
+    return len(frames)
+
 def check_ac():
     need(any((q/"online").read_text().strip()=="1" for q in Path("/sys/class/power_supply").iterdir()
              if (q/"type").is_file() and (q/"type").read_text().strip()=="Mains"),"AC_LOST")
@@ -96,7 +112,7 @@ def qualify_stage1(rehearsal=False):
     receipt=dict(schema=1,unit=unit,errors=[],live_authorized=not rehearsal,gpu_compute_launched=False,
                  production_mutation=False,cleanup_verified=False)
     invocation=None;group=None;inode=None;members=[];test=None
-    raw=bytearray(); pending=bytearray(); paced=RequestedSensor()
+    sensor_wire=bytearray(); pending=bytearray(); paced=RequestedSensor()
     baseline=json.loads(Path(os.environ["E28_STAGE1_PREFLIGHT"]).read_bytes())["checks"]["gpu"]
     try:
         ps=h["cmd"](["/usr/bin/ps","-eo","pid,stat,comm"]).stdout.splitlines()
@@ -168,8 +184,8 @@ def qualify_stage1(rehearsal=False):
                             if inner in ready:
                                 data=inner.recv(4096)
                                 need(data,"SENSOR_EARLY_EOF")
-                                need(len(raw)+len(data)<65536,"SENSOR_STREAM_CAP")
-                                raw.extend(data)
+                                need(len(sensor_wire)+len(data)<65536,"SENSOR_STREAM_CAP")
+                                sensor_wire.extend(data)
                                 pending.extend(data)
                                 need(len(pending)<4096,"SENSOR_FRAME_LIMIT")
                                 try:
@@ -198,9 +214,9 @@ def qualify_stage1(rehearsal=False):
             fixture=os.environ["E28_STAGE1_FIXTURE"]
             need(n["job"].split(" ")[2]==fixture,"FULL_RECEIPT_FIXTURE")
             expected=g["guarded_scalar"]((n["job"]+"\n").encode("ascii"),True)
-            actual,raw=g["full_decode"](n["wire"].encode("ascii"))
+            actual,actual_output_bytes=g["full_decode"](n["wire"].encode("ascii"))
             need(n["full_output"] and actual==expected==n["actual_values"] and n["wire"].endswith("GUARDS 1\n")
-                 and raw==(root/"actual-output.i64le").read_bytes() and hashlib.sha256(raw).hexdigest()==n["output_bytes_sha256"]
+                 and actual_output_bytes==(root/"actual-output.i64le").read_bytes() and hashlib.sha256(actual_output_bytes).hexdigest()==n["output_bytes_sha256"]
                  and n["go_forwarded"],"FULL_RECEIPT_INVALID")
             if rehearsal:
                 need(n["status"]=="E28_CPU_NUMERICAL_RELAY_PASS" and n["worker_kind"]=="cpu_scalar_only"
@@ -271,7 +287,12 @@ def qualify_stage1(rehearsal=False):
             receipt["failed_worker_cleanup"]=h["observe_end"](group2,tuple(g["cgroup_inode"]),[g["member"]],5)
         except Exception as exc:
             receipt["errors"].append("GPU_WORKER_CLEANUP:"+str(exc))
-    (root/"sensor.raw").write_bytes(raw)
+    (root/"sensor.raw").write_bytes(sensor_wire)
+    if not receipt["errors"]:
+        try:
+            receipt["sensor_raw_samples"]=validate_sensor_capture(sensor_wire,paced.received,baseline)
+            if full:need((root/"sensor.raw").read_bytes()!=(root/"actual-output.i64le").read_bytes(),"SENSOR_OUTPUT_COLLISION")
+        except Exception as exc:receipt["errors"].append("SENSOR_CUSTODY:"+str(exc))
     receipt["raw_sha256"]={str(p.relative_to(root)):sha(p) for p in sorted(root.rglob("*")) if p.is_file()}
     ok=not receipt["errors"] and receipt["cleanup_verified"] and receipt.get("rust_exit")==0 and "numeric_receipt_sha256" in receipt
     prefix="E28_CPU_STAGE1_REHEARSAL" if rehearsal else "E28_GPU_STAGE1"

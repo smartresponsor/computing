@@ -452,3 +452,46 @@ with GEMM/batches, packed tails, zero/invalid shape/codes and bounds,
 repeatability and exact CPU oracle checks, separating offline negative
 fixtures from actual GPU work. E29 paired timings and E30 selection remain
 HOLD; no production readiness, runtime activation, or new GPU grant.
+
+### E28 remaining matrix preregistration (offline only)
+
+The original scope in `docs/e28-gpu-correctness-scope.md` defines Stage 1
+as all golden/tiny cases; only G1/G2 have actual GPU witnesses so far.
+`fixtures/e28-matrix-v1.json` now freezes 145 logical positive/empty cases:
+23 Stage 1 (two witnessed), 122 Stage 2, 17 offline negative requirements.
+It includes all G1–G8 unit-scale/partial vectors, the 81,280 saturation
+regression, all signed-byte activations at K=1, every valid ternary and
+pentary byte code, small tuples, and independent B/M/K edge sweeps for both
+alphabets, constant extrema at K=640/4096, sparse/zero and seeded full-range
+cases. Inputs and packed bytes are independently derived and hashed; Y is
+exact little-endian i64. Seven offline Python tests verify manifest drift,
+golden hashes, round-trips and neutral padding, every oracle element, batch
+independence, sign symmetry (negate weights), split-K additivity, and
+fail-closed full-output validation. Manifest SHA-256
+`c206639742e9312dc8063e70b2d12d680a35f98723caa17acb3a86104461ab08`;
+portable fixture binary SHA-256
+`e334a88aa94f7ee3ac89731d23567b5db1df8ea58572458dcf73560dd784a7cf`.
+The largest expected device allocation including proposed canaries here is
+10,565 bytes. Stage 2 proposes three repeats per case, subject to fresh
+owner limits; Stage 3 larger shapes are deferred. No new device execution.
+
+`tools/qualify-stage2-matrix-offline.sh` builds the root CPU-only Rust oracle
+in an isolated exact loader archive and compares every packed/output byte
+for the 145 fixtures. It also runs the existing root tests; no optional
+CUDA binary or ignored test. Script syntax and Python checks PASS; actual
+Rust run pending owner toolchain (not available in Bootstrap).
+
+Next candidate engineering (not qualified yet): preserve the exact Stage 1
+worker; add a separately pinned Stage 2 candidate, source/fixture input
+binding and bounded case allowlist. Of these cases 85 have manageable
+inline outputs, 58 require a bounded sealed full-output receipt (actual
+bytes verified against the independent oracle, not hash-only), two require
+no provider invocation. A further missing safety witness is GPU output
+canary preservation on tail shapes: the current loader allocates exactly
+Y without guard regions, so implement guarded prefix/suffix, charge them
+to the device cap, independently read both guards back, fail on damage
+before issuing any successful result, and qualify with CPU/mock tests.
+Keep existing exact thermal/journal/deadline and reaping controls, default
+hold, no fallback on faults, one case per contained worker. Use bounded
+owner-approved windows; no stage escalation when a mandatory receipt is
+missing. Full E28 remains in progress; E29 and E30 are not started.

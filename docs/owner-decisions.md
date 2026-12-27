@@ -149,3 +149,37 @@ See `docs/e04-model-projections.md`.
 - Owner direction: return to Computing, reconcile the CPU-only documentation and milestone with the newly available laptop GPU, and proceed; cluster is medium-term, no VM.
 - This handoff records direction, not an unrestricted implementation GO. E28 is the next proposed bounded checkpoint after repository write protection is resolved and its exact harness scope is recorded. E29/E30 remain independently gated. Existing GO exceptions, PAQ-12, D08 and E04 adoption rules are unchanged.
 - Evidence and limits: [M3.G local GPU qualification](gpu-qualification.md). Task RUST-24 (#539).
+
+## OD-2026-12-26-E28 — E28 execution permission recorded
+
+- Confirmation: on 2026-12-26 00:19 CST (America/Chicago) the owner
+  confirmed in chat, in answer to whether E28 execution permission
+  had been given through Vikunja or another tool: "Разрешение было,
+  запишем его" ("The permission existed; record it"). Repository
+  reference: Vikunja task #539 (RUST-24), as cited in draft PR #31
+  and `OD-2026-12-25-GPU-DIRECTION`. The original date and exact
+  wording of the permission are not present in the repository
+  documents and are not reconstructed here; 2026-12-26 is the
+  confirmation/recording date, not a claimed original GO date.
+- Scope of this permission: the bounded E28 local GPU correctness
+  and host-safety experiment on the HP Spectre x360 / GTX 1650
+  Mobile, as framed by `docs/e28-gpu-correctness-scope.md`. This
+  includes the historical 2026-12-25 21:30 CST unpacked/packed
+  runs published in draft PR #31 and their custom PTX experimental
+  path, which is an explicit E28-only departure from the scope's
+  original "admitted existing interface only" wording.
+- Evidence status: those historical runs matched CPU values on
+  small shapes, but the P0 defect found in the historical harness
+  means they are an observation, not a qualification, and host
+  safety is not proven by them. The historical harness must not be
+  run again; the corrected candidate in PR #31 is CPU/mock-tested
+  only with live mode disabled.
+- Further live runs: only inside an owner-named access route and
+  time window, under the scope's confirmed limits and stop
+  conditions, with no passwords, tokens, or private keys through
+  chat. This record does not itself name a new live window.
+- Not authorized: E29, E30, distributed/cluster execution, real
+  models or model weights, a product GPU backend or production
+  dispatch, speedup/readiness claims, license grant (D08 remains
+  open), release, or production activation. Draft PR #31 remains
+  draft until brought into the recorded scope frame.

@@ -882,13 +882,14 @@
         "E01"
       ],
       "title": "Local CUDA correctness qualification",
-      "scope": "Bounded opt-in local GTX 1650 CUDA experiment using admitted existing interfaces; exact ternary/pentary GEMV/GEMM vs independent i64 oracle; no new dependencies or production runtime.",
+      "scope": "Bounded opt-in local GTX 1650 CUDA experiment, including the custom PTX experimental path authorized for E28 only; exact ternary/pentary GEMV/GEMM vs independent i64 oracle; no production runtime.",
       "deliverable": "Raw correctness and host-safety receipt",
       "acceptance": "Exact results, checked bounds and tails; declared resource caps and no host error or thermal stop; unavailable capabilities reported honestly.",
       "phase": "execution",
-      "status": "not_started",
-      "authorization": "HOLD_OWNER_GO",
-      "sessionBudget": "one bounded qualification checkpoint"
+      "status": "in_progress",
+      "authorization": "OWNER_GO_E28_CONFIRMED_2026-12-26_EXPERIMENTAL_ONLY",
+      "sessionBudget": "one bounded qualification checkpoint",
+      "notes": "Exact scope in docs/e28-gpu-correctness-scope.md. Owner confirmed 2026-12-26 00:19 CST that E28 execution permission had already been given via Vikunja/another tool (Vikunja #539 / RUST-24); original date/wording not in repository and not reconstructed. See OD-2026-12-26-E28. Historical 2026-12-25 21:30 CST custom PTX runs in draft PR #31 are an authorized experiment and small-shape observation, not a qualification, due to the P0 historical-harness defect; corrected candidate is CPU/mock-tested only with live mode disabled. Further live runs require owner-named access window and confirmed safety limits. E29/E30 remain HOLD_OWNER_GO."
     },
     {
       "id": "E29",

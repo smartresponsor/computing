@@ -9,7 +9,7 @@ Session protocol: start with selected ID and latest receipt; verify exact source
 
 ## Progress checkpoint — 2026-12-27 UTC
 
-**Current critical path:** M3.G / E28 all registered Stage 1 cases passed (21/21 guarded GPU compute and 2/2 offline no-launch). Stage 2 registered GPU matrix passed (122/122 distinct cases, 366/366 required successful runs). Standalone metamorphic checks passed (90/90 runs, 18/18 relations across three repetitions); Stage 3 remains open; E29 and E30 have not started. The CPU-first research path and conditional build/reuse decision remain in scope.
+**Current critical path:** M3.G / E28 all registered Stage 1 cases passed (21/21 guarded GPU compute and 2/2 offline no-launch). Stage 2 registered GPU matrix passed (122/122 distinct cases, 366/366 required successful runs). Standalone metamorphic checks passed (90/90 runs, 18/18 relations across three repetitions); Stage 3 16/16 model-shaped CPU fixtures passed, live 0/48; E29 and E30 have not started. The CPU-first research path and conditional build/reuse decision remain in scope.
 
 Counts are *coverage*, not estimated effort or percentage of product completion:
 - Planning: 19/22 packages drafted (86%); P19, P20, P21 outstanding; formal review not complete.
@@ -22,7 +22,7 @@ Counts are *coverage*, not estimated effort or percentage of product completion:
 | M1 Oracle/baselines | Exact scalar i64 reference; Quintrit AVX2 and BitNet corrected AVX2 paths demonstrated | Review reproducible registered benchmarks; qualify physical CPU baseline |
 | M2 Representation | Ternary/pentary packing and immutable prepared weights in prototypes | Canonical versioned format, tails, scale/quantization and sparse layouts |
 | M3 CPU execution | Existing CPU kernels, finite groups and projection screen; custom SIMD not justified yet | Decide which native kernels and physical-host tests are needed |
-| M3.G GPU | Stage 0 health and direct native Bootstrap GPU path PASS; 23/23 Stage 1 applicable evidence; 145/145 CPU oracle entries; Stage 2 122/122 GPU (366/366 runs); full E28 pending | Stage 3 model-shaped correctness, E29 timing and E30 selection |
+| M3.G GPU | Stage 0 health and direct native Bootstrap GPU path PASS; 23/23 Stage 1 applicable evidence; 145/145 CPU oracle entries; Stage 2 122/122 GPU (366/366 runs); full E28 pending | Stage 3 model-shaped correctness (16/16 CPU, 0/48 GPU), E29 timing and E30 selection |
 | M4 Adaptive | Design drafted; experimental selector only | Measured dense/sparse and CPU/GPU decision policy |
 | M5 Product/model | Synthetic model-shaped projections and interface/quality specs | Real model operator, quality metrics and validated consumer |
 | M6 Hardware/economics | Local GTX 1650 verified on short tests, server plan drafted | Native R730xd/R740xd measurement, equivalent-quality value proof |

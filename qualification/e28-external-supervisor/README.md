@@ -831,3 +831,57 @@ SHA256 `7f33b0263ff523353caa60156d7695336181ba393d398a8a949426f1d48a6c26`.
 Both the registered Stage 2 matrix and standalone metamorphic cohort are
 complete; E28 Stage 3 (model-shaped correctness) remains pending. No
 performance claim or production qualification. E29/E30 stay on HOLD.
+
+
+### Stage 3 — model-shaped candidate, offline qualification (2026-12-27 UTC)
+
+[Stage 3 manifest](fixtures/e28-stage3-v1.json), SHA256
+`e0de07f36eb16543e3f4f43b9ca34ff8610c764e99778f376c0e5b269573433a`.
+16 fixtures: 4 model-shaped M×K dimensions (1024×1024, 2560×2560,
+6912×2560, 2560×6912), B=1 and B=4, both alphabets. Three repeats each:
+48 guarded runs, initially 0/48. Ternary B=4 X/W/Y exactly match historical
+E04 synthetic xorshift64 hashes; B=1 is prefix of B=4, pentary is the
+independently generated same-seed alphabet variant. No model weights or
+quality claim. Independent [C reference](tools/stage3-reference.c) and
+[Rust CPU oracle](fixtures/e28-stage3-oracle.rs) agree on all 16 logical
+arrays, packed payloads and exact i64 outputs. Maximum planned device bytes
+including canaries: 6,134,336 (unchanged 64 MiB cap); maximum raw output
+221,184 bytes (27,648 i64 values).
+
+The [fixed candidate generator](tools/stage3-generate-candidate.py)
+operates only on isolated archives of loader `3086137c232594fdd7e164d9f9d15441d38cfa78`
+and supervisor `1ac727f0179009a659e6c4822eefe5b58dc181ac`. Earlier Stage 2
+registrations and regression tests remain intact. The new session has its
+own finite output limit; legacy 1,280-value full-output cap remains.
+The [held native wire review delta](fixtures/stage3-native-wire-review.patch)
+uses a distinct Stage 3 manifest and fixture-only admission. Bounded
+socket receive uses peek/consume without consuming the following frame;
+the normal request limit remains 65,536 bytes, larger result frames only
+under explicit result cap. All 16 synthetic fixed wire cases and rejection
+of malformed/truncated/oversize results passed. Real-child synthetic
+[maximum-output test](fixtures/stage3-wire-test.rs) uses
+[synthetic mock](fixtures/stage3-wire-mock.py), checks 221,184 actual bytes,
+mutated/truncated/oversized/wrong count/trailing/nonzero negatives.
+No native device or production was invoked.
+
+Offline Rust default and feature-enabled tests, fmt and Clippy -D warnings
+passed for loader and supervisor; ignored hardware tests excluded.
+Exact feature-enabled binaries retain dedicated-role refusal, no GPU access
+in direct invocation. Release optimization is used for CPU input preparation
+within existing bounded deadlines; do not interpret offline timings as GPU
+performance.
+
+| Evidence | SHA256 |
+| --- | --- |
+| Worker ELF | `f7d5059de9de746c42aee399362cc53b6881c8a5c72a99f4b844e256ee6a149e` |
+| Supervisor ELF | `cfe3f37c14fe99562a61e53d701b3f12a0725a475b1097ce4b91bab40ea06e89` |
+| Native wire review delta | `9dccb4d1eef5af80d98bf3fa32de5bd79b328b4bb35fc45e56c47fcb44653b2a` |
+| Rust CPU crosscheck log | `4e5e54108840cd51c01b98b31353487b294a45f6cf6d4ccc244c6d407610384c` |
+| Loader test/Clippy log | `a750f4c94b56b62800dd2cf286db4c79d3a32c061695ac1f24b465d23e757362` |
+| Supervisor test/Clippy log | `e649974ee48b4b7c71a1e6423cffa10450bcb9991bc521c9a3b2278c3a5866ec` |
+| Maximum synthetic IPC log | `fbb271f6a1ffaf4d1e54db16d919712a5c1dfd9b1d05b3626fe51560c14b8568` |
+
+First proposed owner grant: six runs (1024×1024 B=1, both alphabets,
+three repeats) only. All old thermal, power, journal, cgroup, device
+budget and deadline gates preserved; stop on first fault. No runtime
+activation follows from this source publication.

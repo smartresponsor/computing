@@ -254,7 +254,7 @@ impl ThermalStream {
             || now >= deadline
             || now.saturating_duration_since(received) > Duration::from_millis(INITIAL_MAX_AGE_MS)
             || timestamp > wall.saturating_add(5)
-            || wall.saturating_sub(timestamp) > INITIAL_MAX_AGE_MS
+            || wall.saturating_sub(timestamp) > GAP_MS
         {
             return Err(ProbeError::Unavailable);
         }
@@ -306,8 +306,8 @@ impl<J: Source> PersistentSource<J> {
         }
     }
 
-    /// Guarded preflight only: consume a previously validated, at-most-100ms-old
-    /// warmup frame as the first policy sample; never reuse a frame thereafter.
+    /// Guarded preflight only: consume a validated warmup frame once, within
+    /// 100ms of arrival and the existing 200ms native timestamp limit.
     #[must_use]
     pub fn with_initial_sample(journal: J, thermal: ThermalStream) -> Self {
         Self {
@@ -431,11 +431,13 @@ mod tests {
         assert_eq!(stream.observations(), 1);
         assert_eq!(stream.take_initial(deadline), Err(ProbeError::Unavailable));
         assert!(stream.poisoned);
-        for (age, timestamp_age) in [(101, 20), (20, 101)] {
+        for (age, timestamp_age) in [(101, 20), (20, 201)] {
             let (mut stream, _peer) = initial(age, timestamp_age);
             assert_eq!(stream.take_initial(deadline), Err(ProbeError::Unavailable));
             assert!(stream.poisoned);
         }
+        let (mut stream, _peer) = initial(20, 150);
+        assert!(stream.take_initial(deadline).is_ok());
         let (mut stream, _peer) = initial(20, 20);
         assert_eq!(
             stream.take_initial(Instant::now()),

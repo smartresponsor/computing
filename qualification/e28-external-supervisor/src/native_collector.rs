@@ -575,12 +575,10 @@ mod tests {
     fn owner_persistent_gpu_stage1() {
         use super::NativeCollector;
         use crate::thermal_stream::{PersistentSource, ThermalStream};
-        use crate::worker_ipc::IpcWorker;
         use crate::{supervise, MonoClock, Policy, Status, Worker};
         use std::fs;
         use std::os::unix::net::UnixStream;
         use std::path::PathBuf;
-        use std::process::Command;
 
         const {
             assert!(!crate::LIVE_SUPERVISION_ENABLED);
@@ -591,13 +589,29 @@ mod tests {
         assert!(guarded || session == "e28-gold-stage1-20261227");
         let rehearsal = std::env::var("E28_STAGE1_REHEARSAL").as_deref() == Ok("cpu-only");
         let fixture = std::env::var("E28_STAGE1_FIXTURE").unwrap();
-        assert!(!rehearsal || (!guarded && fixture == "e28-ternary-first"));
+        assert!(
+            !rehearsal
+                || if guarded {
+                    fixture == "g3-batched-ternary"
+                } else {
+                    fixture == "e28-ternary-first"
+                }
+        );
         let address = PathBuf::from(std::env::var_os("E28_PERSISTENT_SENSOR_SOCKET").unwrap());
         let output = PathBuf::from(std::env::var_os("E28_PERSISTENT_JOURNAL_DIR").unwrap());
         let receipt = PathBuf::from(std::env::var_os("E28_NUMERIC_RECEIPT").unwrap());
         assert!(address.is_absolute() && output.is_absolute() && receipt.is_absolute());
         assert_eq!(fs::read_dir(&output).unwrap().count(), 0);
         assert!(!receipt.exists());
+        let mut journal = OwnerJournalSource { output, count: 0 };
+        let initial = if guarded {
+            Some(
+                preanchor(&mut journal, Instant::now() + Duration::from_millis(180))
+                    .expect("pre-warmup journal anchor"),
+            )
+        } else {
+            None
+        };
         let mut sensor = ThermalStream::new_pull(UnixStream::connect(address).unwrap()).unwrap();
         sensor
             .warmup(Instant::now() + Duration::from_secs(5))
@@ -605,7 +619,7 @@ mod tests {
         let clock = OwnerClock(Instant::now());
         let mut policy = Policy::e28_host();
         policy.total_ms = 8_000;
-        policy.binding.session_id = if rehearsal {
+        policy.binding.session_id = if rehearsal && !guarded {
             "e28-managed-cpu-numeric-qualification"
         } else {
             session.as_str()
@@ -616,37 +630,21 @@ mod tests {
         policy.binding.output_sha256 = digest;
         policy.binding.launches = 1;
         let deadline = clock.0 + Duration::from_millis(policy.total_ms);
-        let journal = OwnerJournalSource { output, count: 0 };
         let source = if guarded {
             PersistentSource::with_initial_sample(journal, sensor)
         } else {
             PersistentSource::new(journal, sensor)
         };
         let mut collector = NativeCollector::new(source, deadline, 180).unwrap();
-        let mut cmd = Command::new("/usr/bin/python3");
-        cmd.args([
-            "-I",
-            "-B",
-            if rehearsal {
-                concat!(
-                    env!("CARGO_MANIFEST_DIR"),
-                    "/tools/managed-numerical-relay.py"
-                )
-            } else {
-                concat!(env!("CARGO_MANIFEST_DIR"), "/tools/stage1-managed-relay.py")
-            },
-            if guarded {
-                "--guarded-relay"
-            } else {
-                "--relay"
-            },
-        ])
-        .env("CUDA_VISIBLE_DEVICES", "");
-        let mut worker = if guarded {
-            IpcWorker::new_managed_guarded_inline(cmd, deadline)
-        } else {
-            IpcWorker::new_managed_numerical_fixture(cmd, deadline)
-        };
+        if let Some((boot, chain, captured)) = initial {
+            assert!(
+                captured.elapsed() <= Duration::from_secs(5),
+                "pre-warmup anchor expired"
+            );
+            collector.boot = Some(boot);
+            collector.chain = Some(chain);
+        }
+        let mut worker = stage1_worker(guarded, rehearsal, deadline);
         let report = supervise(&policy, &mut collector, &mut worker, &clock, true);
         let sensor = collector.into_source().into_thermal();
         let gap = sensor.max_gap().as_micros();
@@ -667,6 +665,130 @@ mod tests {
         assert!(receipt.is_file());
         drop(sensor);
         println!("E28_GPU_STAGE1_CASE_SUPERVISOR_PASS");
+    }
+
+    #[cfg(target_os = "linux")]
+    fn stage1_worker(
+        guarded: bool,
+        rehearsal: bool,
+        deadline: Instant,
+    ) -> crate::worker_ipc::IpcWorker {
+        use crate::worker_ipc::IpcWorker;
+        use std::process::Command;
+        let mut cmd = Command::new("/usr/bin/python3");
+        cmd.args([
+            "-I",
+            "-B",
+            if rehearsal {
+                concat!(
+                    env!("CARGO_MANIFEST_DIR"),
+                    "/tools/managed-numerical-relay.py"
+                )
+            } else {
+                concat!(env!("CARGO_MANIFEST_DIR"), "/tools/stage1-managed-relay.py")
+            },
+            if guarded {
+                "--guarded-relay"
+            } else {
+                "--relay"
+            },
+        ])
+        .env("CUDA_VISIBLE_DEVICES", "");
+        if guarded {
+            IpcWorker::new_managed_guarded_inline(cmd, deadline)
+        } else {
+            IpcWorker::new_managed_numerical_fixture(cmd, deadline)
+        }
+    }
+
+    // Before even connecting to the native sensor, establish a bounded
+    // current-boot journal anchor. The first policy observation rechecks boot
+    // and reads an inclusive delta covering warmup, not a later anchor.
+    #[cfg(target_os = "linux")]
+    fn preanchor(
+        source: &mut impl Source,
+        deadline: Instant,
+    ) -> Result<(String, super::JournalChain, Instant), ProbeError> {
+        let mut bounded = |q: &Query| {
+            if Instant::now() >= deadline {
+                return Err(ProbeError::Unavailable);
+            }
+            let result = source.query(q, deadline);
+            if matches!(result, Err(ProbeError::Cleanup)) {
+                return result;
+            }
+            if Instant::now() >= deadline {
+                return Err(ProbeError::Unavailable);
+            }
+            result
+        };
+        let boot = super::canonical_boot(&bounded(&Query::Boot)?)?;
+        let raw = bounded(&Query::Anchor { boot: boot.clone() })?;
+        if super::canonical_boot(&bounded(&Query::Boot)?)? != boot {
+            return Err(ProbeError::JournalAccess);
+        }
+        let (chain, _) = super::JournalChain::start(&boot, &raw)?;
+        if Instant::now() >= deadline {
+            return Err(ProbeError::Unavailable);
+        }
+        Ok((boot, chain, Instant::now()))
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn preanchor_checks_boot_and_deadline() {
+        struct Fixture {
+            changed: bool,
+            calls: usize,
+        }
+        impl Source for Fixture {
+            fn query(&mut self, query: &Query, _deadline: Instant) -> Result<Vec<u8>, ProbeError> {
+                self.calls += 1;
+                match query {
+                    Query::Boot => Ok(if self.changed && self.calls == 3 {
+                        b"aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa\n".to_vec()
+                    } else {
+                        b"01234567-89ab-cdef-0123-456789abcdef\n".to_vec()
+                    }),
+                    Query::Anchor { boot } => Ok(format!(
+                        "__CURSOR=s=first
+__MONOTONIC_TIMESTAMP=1
+_BOOT_ID={boot}
+_TRANSPORT=kernel
+MESSAGE=anchor
+
+"
+                    )
+                    .into_bytes()),
+                    _ => panic!("unexpected source query"),
+                }
+            }
+        }
+        let mut source = Fixture {
+            changed: false,
+            calls: 0,
+        };
+        let (_, chain, _) =
+            preanchor(&mut source, Instant::now() + Duration::from_millis(180)).unwrap();
+        assert_eq!(chain.cursor(), "s=first");
+        assert_eq!(source.calls, 3);
+        let mut source = Fixture {
+            changed: true,
+            calls: 0,
+        };
+        assert!(matches!(
+            preanchor(&mut source, Instant::now() + Duration::from_millis(180)),
+            Err(ProbeError::JournalAccess)
+        ));
+        let mut source = Fixture {
+            changed: false,
+            calls: 0,
+        };
+        assert!(matches!(
+            preanchor(&mut source, Instant::now()),
+            Err(ProbeError::Unavailable)
+        ));
+        assert_eq!(source.calls, 0);
     }
 
     #[cfg(target_os = "linux")]

@@ -81,7 +81,7 @@ def check_ac():
 def qualify_stage1(rehearsal=False):
     session=os.environ.get("E28_STAGE1_RUN")
     guarded=session=="e28-gold-stage1-inline-guarded-v1"
-    need((guarded and not rehearsal) or session=="e28-gold-stage1-20261227","OWNER_STAGE1_RUN_REQUIRED")
+    need(guarded or session=="e28-gold-stage1-20261227","OWNER_STAGE1_RUN_REQUIRED")
     need(os.getuid()==os.geteuid()==1000,"OWNER_REQUIRED")
     os.umask(0o077)
     root=Path(os.environ["E28_PERSISTENT_EVIDENCE"])
@@ -193,7 +193,9 @@ def qualify_stage1(rehearsal=False):
         need(receipt["rust_exit"]==0,"RUST_POLICY_FAILED")
         p=root/"numeric-receipt.json";n=json.loads(p.read_bytes())
         if rehearsal:
-            need(n["status"]=="E28_CPU_NUMERICAL_RELAY_PASS" and n["worker_kind"]=="cpu_scalar_only" and not n["gpu_invoked"] and n["go_forwarded"] and n["actual_values"]==[157,40],"CPU_NUMERICAL_REHEARSAL_INVALID")
+            expected=[-255,127,18,-13] if guarded else [157,40]
+            need(n["status"]=="E28_CPU_NUMERICAL_RELAY_PASS" and n["worker_kind"]=="cpu_scalar_only" and not n["gpu_invoked"] and n["go_forwarded"] and n["actual_values"]==expected,"CPU_NUMERICAL_REHEARSAL_INVALID")
+            if guarded:need(n["synthetic_guard"] and n["wire"].endswith("GUARDS 1\n") and not (root/"gpu-grant.json").exists(),"CPU_GUARD_REHEARSAL_INVALID")
         elif guarded:
             relay=SELF.with_name("stage1-managed-relay.py")
             g=runpy.run_path(str(relay),run_name="guarded_receipt_validation")

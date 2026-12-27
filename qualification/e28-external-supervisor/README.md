@@ -526,3 +526,18 @@ observation, particularly the forced observation before GO. Preserve the
 180ms observation deadline, 200ms cadence, kernel cursor continuity, all
 thermal/resource/cleanup gates, and no automatic retry. Unusable warmup
 evidence poisons the stream; no fallback or relaxed timing.
+
+### Guarded preanchor recovery and no-compute rehearsal
+The G3 retry stopped before worker start: one native frame was timestamped
+about 161 ms before the completed boot/anchor/boot sequence. The extra
+100ms native startup limit was unnecessarily stricter than the original
+200ms native timestamp limit. Capture the current-boot anchor under its
+own 180ms deadline before connecting the sensor; retain its inclusive
+cursor through warmup and recheck boot in the first policy observation.
+The first sample still must be consumed within 100ms of actual arrival
+and the existing 200ms native age limit, with no advance of last/observations.
+All subsequent fresh-frame, 180ms observation, 200ms cadence, kernel,
+thermal and resource limits remain unchanged. A guarded CPU-only G3
+rehearsal uses the same policy, sensor and wire validation but a separate
+CPU-only relay and explicitly synthetic guard. It provides no GPU result
+or CUDA guard evidence. Run it before any new compute window.

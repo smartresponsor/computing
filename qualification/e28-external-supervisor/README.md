@@ -706,3 +706,43 @@ work authorized. Next: qualify generalized Stage 2 input/transport custody,
 edge/extrema/sparse cases and required repeats, preferably via a separately
 admitted constrained Computing execution profile rather than repeated
 interactive SSH. No runtime, driver, or master mutation in this checkpoint.
+
+
+### Stage 2 — first direct Bootstrap pilot (2026-12-27 UTC)
+
+This checkpoint records the first actual GPU case executed by Bootstrap through
+the fixed native coordinator, sensor, and worker identities without an owner
+terminal workload command. It is not full E28 qualification or production
+readiness. The local CPU capsule and private-role proof passed; Bootstrap
+cannot connect directly to the worker or sensor sockets. Exact root-owned
+artifact and unit pins were verified. The one-case owner campaign is consumed.
+
+| Evidence | Result |
+| --- | --- |
+| Registered case / repeat | s2-ternary-b1 / 1 |
+| Manifest oracle | [-5, 104, 162] |
+| Actual i64le bytes | fbffffffffffffff6800000000000000a200000000000000 |
+| Output SHA256 | 0012a04c6e186be297865289a96fe763a2a1bfefa130b277eb4234a8f2cfec16 |
+| Raw sensor frames / SHA256 | 58 / 946d6ce883de004aa8c8e6e48d240585f570a5e79dda7bf6ca5d230dc84c84d8 |
+| Numerical receipt SHA256 | b14954e4cf60e03d1158fc610e9a0e580b9264afb12b5c0e7baa859486de71b6 |
+| Supervisor log SHA256 | ac0f077a3445a5f334fd292b3191c4fc48c18711f683b64a611e8830eab8c347 |
+| Exact candidate worker ELF SHA256 | 21716c930218849385ec04a6ee797dbf732cff145a3dd044d3085753e11b7d3d |
+| Exact candidate supervisor ELF SHA256 | 59b199b27ee218be079405060c3c15d283af3bd74c1e15f6bcb992b8edfed92e |
+| Active profile manifest SHA256 | fc46f00d7747b268490cf3b59ecc57e302703e654bae1ebe8cce357598b6448f |
+| Independent Bootstrap result | GPU_STAGE2_CASE_PASS_NOT_FULL_QUALIFICATION |
+| Cleanup | Coordinator, sensor and worker cgroups removed; private access denied; zero live connections, one accepted connection per role |
+| Elapsed | 7.266 seconds (whole supervised case, not a performance benchmark) |
+
+Worker and supervisor Stage 2 source candidates were built and qualified in
+isolated drafts from the signed loader and supervisor bases. All 122 fixed
+Stage 2 registrations passed the offline CPU/wire checks; exact candidate
+source and native profile packaging still require signed publication and
+review. Keep historical Stage 1 source/receipt pins intact. Raw evidence stays
+in the protected coordinator evidence store; the hashes above bind the
+independently observed result. No GPU retry was made.
+
+**Current registered coverage:** Stage 1 23/23 applicable, Stage 2 1/122
+distinct cases, 1/366 required successful runs, 0/122 cases at all three
+repeats. Stage 2 metamorphic checks and Stage 3 pending. Next: signed source
+publication and bounded four-case campaign; then remaining qualification,
+E29 paired transfer-inclusive timing and E30 measured selection.

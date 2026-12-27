@@ -569,6 +569,99 @@ mod tests {
         println!("E28_PERSISTENT_NUMERICAL_CPU_PASS_NO_COMPUTE");
     }
 
+    #[cfg(target_os = "linux")]
+    #[test]
+    #[ignore = "owner-authorized Stage 1 separately pinned GPU worker"]
+    fn owner_persistent_gpu_stage1() {
+        use super::NativeCollector;
+        use crate::thermal_stream::{PersistentSource, ThermalStream};
+        use crate::worker_ipc::IpcWorker;
+        use crate::{supervise, MonoClock, Policy, Status, Worker};
+        use std::fs;
+        use std::os::unix::net::UnixStream;
+        use std::path::PathBuf;
+        use std::process::Command;
+
+        const {
+            assert!(!crate::LIVE_SUPERVISION_ENABLED);
+            assert!(!crate::PRODUCTION_READY);
+        }
+        assert_eq!(
+            std::env::var("E28_STAGE1_RUN").as_deref(),
+            Ok("e28-gold-stage1-20261227")
+        );
+        let fixture = std::env::var("E28_STAGE1_FIXTURE").unwrap();
+        let address = PathBuf::from(std::env::var_os("E28_PERSISTENT_SENSOR_SOCKET").unwrap());
+        let output = PathBuf::from(std::env::var_os("E28_PERSISTENT_JOURNAL_DIR").unwrap());
+        let receipt = PathBuf::from(std::env::var_os("E28_NUMERIC_RECEIPT").unwrap());
+        assert!(address.is_absolute() && output.is_absolute() && receipt.is_absolute());
+        assert_eq!(fs::read_dir(&output).unwrap().count(), 0);
+        assert!(!receipt.exists());
+        let mut sensor = ThermalStream::new(UnixStream::connect(address).unwrap()).unwrap();
+        sensor
+            .warmup(Instant::now() + Duration::from_secs(5))
+            .unwrap();
+        let clock = OwnerClock(Instant::now());
+        let mut policy = Policy::e28_host();
+        policy.total_ms = 8_000;
+        policy.binding.session_id = "e28-gold-stage1-20261227".to_owned();
+        policy.binding.fixture_id.clone_from(&fixture);
+        policy.binding.output_sha256 = [
+            0xc6, 0x84, 0xe8, 0x9b, 0x05, 0xe7, 0x00, 0x67, 0x41, 0x97, 0x8a, 0xaa, 0x98, 0x7b,
+            0x4d, 0x88, 0xd0, 0x30, 0x2a, 0xdb, 0x6a, 0x1e, 0x21, 0x72, 0x6b, 0x11, 0x2e, 0xed,
+            0x40, 0x13, 0x9e, 0xee,
+        ];
+        let expected: &[i64] = match fixture.as_str() {
+            "e28-ternary-first" => &[157, 40],
+            "e28-pentary-extreme" => {
+                policy.binding.output_sha256 = [
+                    0x99, 0x18, 0x0b, 0xbe, 0x32, 0x68, 0x56, 0x2a, 0x38, 0x08, 0x38, 0xe8, 0x70,
+                    0xa5, 0x7c, 0x4a, 0x17, 0x51, 0x1d, 0xb7, 0xa1, 0xa5, 0xac, 0x9d, 0x37, 0xa1,
+                    0x64, 0x73, 0x5a, 0x03, 0xbb, 0x85,
+                ];
+                &[506]
+            }
+            _ => panic!("stage1 fixture refused"),
+        };
+        policy.binding.launches = 1;
+        let deadline = clock.0 + Duration::from_millis(policy.total_ms);
+        let mut collector = NativeCollector::new(
+            PersistentSource::new(OwnerJournalSource { output, count: 0 }, sensor),
+            deadline,
+            180,
+        )
+        .unwrap();
+        let mut cmd = Command::new("/usr/bin/python3");
+        cmd.args([
+            "-I",
+            "-B",
+            concat!(env!("CARGO_MANIFEST_DIR"), "/tools/stage1-managed-relay.py"),
+            "--relay",
+        ])
+        .env("CUDA_VISIBLE_DEVICES", "");
+        let mut worker = IpcWorker::new_managed_numerical_fixture(cmd, deadline);
+        let report = supervise(&policy, &mut collector, &mut worker, &clock, true);
+        let sensor = collector.into_source().into_thermal();
+        let gap = sensor.max_gap().as_micros();
+        println!("E28_GPU_STAGE1 status={:?} samples={} stream_frames={} gap_us={} journal={} started={} grant={} reaped={:?} values={:?} exit={:?} elapsed_ms={}",
+            report.status,report.thermal_samples_c.len(),sensor.observations(),gap,report.journal_witness,report.worker_started,report.launch_permission_issued,
+            report.worker_reaped,worker.verified_values(),worker.reaped_exit_code(),clock.now_ms());
+        assert_eq!(report.status, Status::CandidateNumericalPassNotQualified);
+        assert!(report.journal_witness && report.worker_started && report.launch_permission_issued);
+        assert_eq!(worker.verified_values(), Some(expected));
+        assert_eq!(worker.reaped_exit_code(), Some(0));
+        assert_eq!(report.worker_reaped, Some(true));
+        assert!(
+            !report.requires_owner_recovery
+                && !report.automatic_retry_allowed
+                && !report.production_ready
+        );
+        assert!((1..=200_000).contains(&gap));
+        assert!(receipt.is_file());
+        drop(sensor);
+        println!("E28_GPU_STAGE1_CASE_SUPERVISOR_PASS");
+    }
+
     #[test]
     fn query_plan_is_fixed_and_inclusive() {
         let q = Query::Delta {

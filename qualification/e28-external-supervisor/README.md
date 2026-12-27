@@ -324,3 +324,23 @@ time/temperature/VRAM limits and stop/no-retry policy. Record actual
 values, manager exit, device cleanup and pre/post memory/utilization.
 The two fixtures only start E28 Stage 1; full E28 remains incomplete.
 No actual hardware compute is performed by this change.
+
+### Stage 1 prepared native candidate (no GPU execution)
+
+The owner-built isolated Stage 1 test executable and candidate worker were
+verified against the preparation manifests. Supervisor baseline
+`d38a6aeefae19b874dbd539efe6738a29670bd5f`, worker signed source
+`e4a396612a735787d2c145458c9e56334c998fc3`; worker ELF SHA-256
+`02d7446f53f296b03814e6e5921a3ddf5da429ff638c35860e2cc745a6e1c5e5`
+(6,686,048 bytes); supervisor test ELF SHA-256
+`8932069c376ce3d0d1e77a94aea9aec7ed3495083014f4589165b1f54bd0961a`.
+Preparation manifest SHA-256
+`afd4eae940b636251f6c0b3deb555574d6e31f5af6d922521f525a945353213e`.
+Rust 1.101.0: 50 tests passed, six ignored, formatting and strict Clippy
+passed; pure scalar and telemetry checks passed. Both binaries are local
+qualification artifacts, not committed. The exact GPU experiment is an
+ignored test with a separate owner-only wrapper; ordinary tests and
+production gates stay disabled. No GPU launch, live qualification, or
+production readiness has been established. Next step: owner-approved
+single-use window, two fixed cases only, external supervision and numerical
+receipts. No E29/E30 or benchmark claim.

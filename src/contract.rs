@@ -49,6 +49,45 @@ pub enum Error {
         /// Declared columns.
         cols: usize,
     },
+    /// A tail byte used a padding digit other than the zero-weight digit.
+    NonCanonicalTail {
+        /// Codec name: `"ternary-base3"` or `"pentary-base5"`.
+        codec: &'static str,
+        /// Index of the rejected byte in the payload.
+        byte_index: usize,
+        /// Digit position inside that byte. Zero is the least significant digit.
+        digit_index: usize,
+        /// The rejected digit.
+        digit: u8,
+    },
+    /// The backend id is not part of this contract.
+    UnsupportedBackend {
+        /// Rejected backend id.
+        id: &'static str,
+    },
+    /// A requested GPU backend is absent or refused. This is not a CPU result.
+    BackendUnavailable {
+        /// Requested backend id.
+        id: &'static str,
+        /// Static reason. No GPU output is attached to this error.
+        reason: &'static str,
+    },
+    /// A GPU execution or cleanup fault. Never eligible for automatic CPU fallback.
+    BackendFault {
+        /// Backend id.
+        id: &'static str,
+        /// Static reason identifying the failed operation.
+        reason: &'static str,
+    },
+    /// A packed GPU request exceeded the qualification byte cap.
+    ResourceLimit {
+        /// Bytes the request would have required.
+        requested: u64,
+        /// Admitted cap, in bytes.
+        cap: u64,
+    },
+    /// The format name is not a canonical v1 id.
+    UnknownFormat,
 }
 
 impl fmt::Display for Error {
@@ -84,6 +123,26 @@ impl fmt::Display for Error {
             Error::ShapeOverflow { rows, cols } => {
                 write!(f, "shape {rows}x{cols} overflows usize")
             }
+            Error::NonCanonicalTail {
+                codec,
+                byte_index,
+                digit_index,
+                digit,
+            } => write!(
+                f,
+                "non-canonical {codec} tail at byte {byte_index} digit {digit_index}: {digit}"
+            ),
+            Error::UnsupportedBackend { id } => write!(f, "unsupported backend: {id}"),
+            Error::BackendUnavailable { id, reason } => {
+                write!(f, "backend {id} unavailable: {reason}")
+            }
+            Error::BackendFault { id, reason } => {
+                write!(f, "backend {id} fault: {reason}")
+            }
+            Error::ResourceLimit { requested, cap } => {
+                write!(f, "resource limit: requested {requested}, cap {cap}")
+            }
+            Error::UnknownFormat => write!(f, "unknown format"),
         }
     }
 }

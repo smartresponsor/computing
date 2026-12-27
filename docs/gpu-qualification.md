@@ -1,5 +1,8 @@
 # M3.G — Local GPU qualification and adaptive execution
 
+
+The optional packed SM75 Rust CUDA loader at `optional/computing-ptx-sm75` is offline-qualified and held by default (`LIVE_QUALIFICATION_ENABLED=false`, `PRODUCTION_READY=false`). The exact separately built owner Stage 1 worker from signed commit `e4a396612a735787d2c145458c9e56334c998fc3` passed two actual supervised GEMV cases, ternary [157,40] and pentary [506], with exact oracle and cleanup verification; see [PR #33 evidence](https://github.com/smartresponsor/computing/pull/33). This is not full E28 qualification and does not requalify the historical Python archive. E29/E30 remain HOLD; no production or performance claim.
+
 Status: E28 historical experimental evidence is archived (DO NOT RUN). Backlog status is in_progress; host-safety requalification is required. RUST-24 / Vikunja #539.
 Baseline: master cdd7fb5a8223c2ede949ac7325eb6554998e8b5d (PR #30). CPU oracle sources match 28b1fd9e7b74579038af2fa2d5025217b63feaae.
 E28 artifacts: qualification/e28-experimental. Authorization: bounded E28 experiment only, per OD-2026-12-26-E28 and docs/e28-gpu-correctness-scope.md; historical runs are an authorized experiment/observation, not a qualification. The packed backend is not production-ready. E29 and E30 remain not started. Existing bounded owner GO exceptions and the global HOLD default are unchanged. No new production dependencies and no CPU behavior change.

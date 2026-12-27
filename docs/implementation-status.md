@@ -1,5 +1,8 @@
 # Computing — implementation status and specification crosswalk
 
+
+The optional packed SM75 Rust CUDA loader at `optional/computing-ptx-sm75` is offline-qualified and held by default (`LIVE_QUALIFICATION_ENABLED=false`, `PRODUCTION_READY=false`). The exact separately built owner Stage 1 worker from signed commit `e4a396612a735787d2c145458c9e56334c998fc3` passed two actual supervised GEMV cases, ternary [157,40] and pentary [506], with exact oracle and cleanup verification; see [PR #33 evidence](https://github.com/smartresponsor/computing/pull/33). This is not full E28 qualification and does not requalify the historical Python archive. E29/E30 remain HOLD; no production or performance claim.
+
 GPU scope reconciliation (2026-12-25). Historical artifacts were published against cdd7fb5a8223c2ede949ac7325eb6554998e8b5d and rebased onto the E28 scope frame in master. [M3.G local GPU qualification](gpu-qualification.md) keeps the owner-reported device smoke tests as host evidence only; those smoke numbers are not a Computing correctness or performance result. E28 historical experimental artifacts (DO NOT RUN) are archived at [qualification/e28-experimental](../qualification/e28-experimental/RECEIPT.md) and the backlog status is in_progress under OD-2026-12-26-E28 (bounded experiment only; historical runs are observation, not qualification). CPU oracle sources match 28b1fd9e7b74579038af2fa2d5025217b63feaae. E29 and E30 remain not started, and E04 final adoption remains undecided. The packed backend is not production-ready; the historical JIT size ABI defect requires separate host-safety requalification. Python candidate review is offline-only.
 
 Reconciled 2026-12-20 (America/Chicago), against master

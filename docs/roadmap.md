@@ -7,6 +7,36 @@ G0 reviewed planning and owner GO; G1 licenses/pins/isolated admission; G2 indep
 
 Session protocol: start with selected ID and latest receipt; verify exact source SHA and prerequisites. Small session one packet; medium two adjacent unblocked; larger milestone batch only approved. Stop before exceeding budget, checkpoint scope, hashes, tests/not run, results, blockers and next smallest package. Do not claim completion based on plan. Checkpoint fields: package_id, phase, status, authorization, prerequisite_receipts, scope_completed, files_and_hashes, source_state, commands/tests/not_run, results, blockers, decisions, next_package, updated_at.
 
+## Progress checkpoint — 2026-12-27 UTC
+
+**Current critical path:** M3.G / E28 first two supervised CUDA GEMV cases passed. Full E28 correctness matrix remains open; E29 and E30 have not started. The CPU-first research path and conditional build/reuse decision remain in scope.
+
+Counts are *coverage*, not estimated effort or percentage of product completion:
+- Planning: 19/22 packages drafted (86%); P19, P20, P21 outstanding; formal review not complete.
+- Execution: 5/31 packages have recorded work (16%): E01–E04 and E28. E01–E03 have demonstrated bounded capabilities; E04 and E28 have partial evidence; 26 packages are not started in the backlog. There is no completed status in the current schema. Some E05–E20 may be skipped on a reuse decision.
+- Combined: 24/53 planning or execution packages touched (45%); this is not product readiness.
+
+| Milestone | Evidence-based status | Next exit criterion |
+| --- | --- | --- |
+| M0 Research/reuse | Landscape, IP, architecture and candidate comparisons drafted; E04 prototype screen exists | Final adopt/extend/build/stop ADR after comparable measurements and owner/license questions |
+| M1 Oracle/baselines | Exact scalar i64 reference; Quintrit AVX2 and BitNet corrected AVX2 paths demonstrated | Review reproducible registered benchmarks; qualify physical CPU baseline |
+| M2 Representation | Ternary/pentary packing and immutable prepared weights in prototypes | Canonical versioned format, tails, scale/quantization and sparse layouts |
+| M3 CPU execution | Existing CPU kernels, finite groups and projection screen; custom SIMD not justified yet | Decide which native kernels and physical-host tests are needed |
+| M3.G GPU | E28 Stage 0 health, supervisor and exact two CUDA GEMV cases PASS; full E28 pending | Stage 2 full bounded correctness matrix, E29 paired timing, E30 crossover design |
+| M4 Adaptive | Design drafted; experimental selector only | Measured dense/sparse and CPU/GPU decision policy |
+| M5 Product/model | Synthetic model-shaped projections and interface/quality specs | Real model operator, quality metrics and validated consumer |
+| M6 Hardware/economics | Local GTX 1650 verified on short tests, server plan drafted | Native R730xd/R740xd measurement, equivalent-quality value proof |
+| M7 Release | Not started | License, canon, owner decision; research release only if justified |
+
+Immediate sequence:
+1. Reconcile and review the two draft GPU PRs against current master (`8fa5b455f13fb40852f86e505afbcced3726e6cc`; PR #31 archival evidence merged). PR #32 loader and PR #33 supervisor remain open; retain the exact executed SHAs and receipts.
+2. E28 remaining matrix: exact ternary/pentary GEMV/GEMM, batched cases, irregular tails, signed extrema, overflow/bounds and explicit unsupported/invalid/zero handling. Perform offline negative tests first; only bounded separately authorized live cases; retain exact CPU oracle, telemetry and cleanup evidence.
+3. E29: paired identical fixtures and cold/warm prepared weights, transfers and end-to-end timings; no speed claim from kernel-only timing.
+4. E30: derive device crossover and fail-closed fallback from E29, then final E04 reuse decision; do not implement needless kernels.
+5. When physical lab servers are available, qualify CPU baselines in parallel; proceed to real model quality, economics and release decision.
+
+No new live authorization, master mutation or production activation follows from this progress checkpoint. [Exact Stage 1 receipt](../qualification/e28-external-supervisor/README.md#first-two-supervised-cuda-cases--pass-2026-12-27-utc).
+
 ## P00 — Freeze planning snapshot (M0, RUST-1)
 - Dependencies: none
 - Scope: Define scope, owner, objectives, prohibitions, HOLD status, source index and task map.

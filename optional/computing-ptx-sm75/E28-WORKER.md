@@ -53,3 +53,20 @@ no live GPU launch in a build qualification.
 ## Guarded output candidate (offline validation required)
 
 For each nonempty GPU result, reserve and charge 32-byte prefix and suffix guards in the same Y allocation. The kernel receives only the checked aligned interior address. Initialize both guards to distinct fixed bytes and the interior to a non-result pattern; copy the complete allocation back and validate both guards before returning any i64 values. Corruption poisons the context and returns BackendFault (never CPU fallback). Explicit free uses the original base. The loader exposes a count of guarded readbacks after successful X/Y cleanup; a future separately pinned worker must bind that witness to its result. Existing Stage 1 wire/session and historical tested ELF remain unchanged; a new candidate is not live-authorized.
+
+### Guarded Stage 1 inline candidate (held)
+
+The new binary is distinct from the historical two-case Stage 1 binary. It admits
+only the thirteen inline cases from the independently CPU-qualified
+`e28-matrix-v1.json` (manifest SHA256
+`c206639742e9312dc8063e70b2d12d680a35f98723caa17acb3a86104461ab08`).
+The two empty-output no-launch cases and eight full-output cases are not admitted
+by this worker. Before CUDA, fixed logical input and packed/expected output digests
+must match. The separately built owner candidate requires the exact
+`--e28-stage1-inline-guarded-candidate` argument, session
+`e28-gold-stage1-inline-guarded-v1`, fixed Gold PCI and exact GO.
+A success frame includes a separate `GUARDS 1` witness after `VALUES`.
+No successful frame without precisely one guard check, one launch, exact values,
+zero live bytes and successful release/close. A matching independently qualified
+supervisor parser, immutable executable binding, and fresh owner live window are
+required before any GPU run. The default and production gates remain false.

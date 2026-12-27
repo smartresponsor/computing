@@ -585,13 +585,16 @@ mod tests {
             assert!(!crate::PRODUCTION_READY);
         }
         let session = std::env::var("E28_STAGE1_RUN").unwrap();
-        let guarded = session == "e28-gold-stage1-inline-guarded-v1";
+        let full = session == "e28-gold-stage1-full-guarded-v1";
+        let guarded = full || session == "e28-gold-stage1-inline-guarded-v1";
         assert!(guarded || session == "e28-gold-stage1-20261227");
         let rehearsal = std::env::var("E28_STAGE1_REHEARSAL").as_deref() == Ok("cpu-only");
         let fixture = std::env::var("E28_STAGE1_FIXTURE").unwrap();
         assert!(
             !rehearsal
-                || if guarded {
+                || if full {
+                    fixture == "s1-k1-all-pentary"
+                } else if guarded {
                     fixture == "g3-batched-ternary"
                 } else {
                     fixture == "e28-ternary-first"
@@ -626,7 +629,7 @@ mod tests {
         }
         .to_owned();
         policy.binding.fixture_id.clone_from(&fixture);
-        let (digest, expected) = stage1_expected(&fixture, guarded);
+        let (digest, expected) = stage1_expected(&fixture, guarded, full);
         policy.binding.output_sha256 = digest;
         policy.binding.launches = 1;
         let deadline = clock.0 + Duration::from_millis(policy.total_ms);
@@ -644,7 +647,7 @@ mod tests {
             collector.boot = Some(boot);
             collector.chain = Some(chain);
         }
-        let mut worker = stage1_worker(guarded, rehearsal, deadline);
+        let mut worker = stage1_worker(guarded, full, rehearsal, deadline);
         let report = supervise(&policy, &mut collector, &mut worker, &clock, true);
         let sensor = collector.into_source().into_thermal();
         let gap = sensor.max_gap().as_micros();
@@ -670,6 +673,7 @@ mod tests {
     #[cfg(target_os = "linux")]
     fn stage1_worker(
         guarded: bool,
+        full: bool,
         rehearsal: bool,
         deadline: Instant,
     ) -> crate::worker_ipc::IpcWorker {
@@ -687,14 +691,18 @@ mod tests {
             } else {
                 concat!(env!("CARGO_MANIFEST_DIR"), "/tools/stage1-managed-relay.py")
             },
-            if guarded {
+            if full {
+                "--full-relay"
+            } else if guarded {
                 "--guarded-relay"
             } else {
                 "--relay"
             },
         ])
         .env("CUDA_VISIBLE_DEVICES", "");
-        if guarded {
+        if full {
+            IpcWorker::new_managed_guarded_full(cmd, deadline)
+        } else if guarded {
             IpcWorker::new_managed_guarded_inline(cmd, deadline)
         } else {
             IpcWorker::new_managed_numerical_fixture(cmd, deadline)
@@ -792,7 +800,10 @@ MESSAGE=anchor
     }
 
     #[cfg(target_os = "linux")]
-    fn stage1_expected(fixture: &str, guarded: bool) -> ([u8; 32], &'static [i64]) {
+    fn stage1_expected(fixture: &str, guarded: bool, full: bool) -> ([u8; 32], &'static [i64]) {
+        if full {
+            return crate::worker_ipc::guarded_full_case(fixture).expect("full fixture refused");
+        }
         let allowed = guarded || matches!(fixture, "e28-ternary-first" | "e28-pentary-extreme");
         assert!(allowed, "stage1 fixture refused");
         crate::worker_ipc::guarded_inline_case(fixture).expect("stage1 fixture refused")

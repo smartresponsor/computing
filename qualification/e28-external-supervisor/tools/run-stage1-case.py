@@ -80,7 +80,8 @@ def check_ac():
 
 def qualify_stage1(rehearsal=False):
     session=os.environ.get("E28_STAGE1_RUN")
-    guarded=session=="e28-gold-stage1-inline-guarded-v1"
+    full=session=="e28-gold-stage1-full-guarded-v1"
+    guarded=full or session=="e28-gold-stage1-inline-guarded-v1"
     need(guarded or session=="e28-gold-stage1-20261227","OWNER_STAGE1_RUN_REQUIRED")
     need(os.getuid()==os.geteuid()==1000,"OWNER_REQUIRED")
     os.umask(0o077)
@@ -192,7 +193,23 @@ def qualify_stage1(rehearsal=False):
         receipt["rust_exit"]=test.wait(timeout=5)
         need(receipt["rust_exit"]==0,"RUST_POLICY_FAILED")
         p=root/"numeric-receipt.json";n=json.loads(p.read_bytes())
-        if rehearsal:
+        if full:
+            g=runpy.run_path(str(SELF.with_name("stage1-managed-relay.py")),run_name="full_receipt_validation")
+            fixture=os.environ["E28_STAGE1_FIXTURE"]
+            need(n["job"].split(" ")[2]==fixture,"FULL_RECEIPT_FIXTURE")
+            expected=g["guarded_scalar"]((n["job"]+"\n").encode("ascii"),True)
+            actual,raw=g["full_decode"](n["wire"].encode("ascii"))
+            need(n["full_output"] and actual==expected==n["actual_values"] and n["wire"].endswith("GUARDS 1\n")
+                 and raw==(root/"actual-output.i64le").read_bytes() and hashlib.sha256(raw).hexdigest()==n["output_bytes_sha256"]
+                 and n["go_forwarded"],"FULL_RECEIPT_INVALID")
+            if rehearsal:
+                need(n["status"]=="E28_CPU_NUMERICAL_RELAY_PASS" and n["worker_kind"]=="cpu_scalar_only"
+                     and not n["gpu_invoked"] and n["synthetic_guard"] and not (root/"gpu-grant.json").exists(),"FULL_CPU_REHEARSAL_INVALID")
+            else:
+                need(n["status"]=="E28_GPU_STAGE1_RELAY_PASS" and n["worker_kind"]=="cuda_packed_sm75"
+                     and n["gpu_invoked"] and n["guard_checks"]==1 and n["binary_sha256"]==g["FULL_ELF_HASH"]
+                     and n["worker_commit"]==g["FULL_WORKER_COMMIT"],"FULL_GPU_RECEIPT_INVALID")
+        elif rehearsal:
             expected=[-255,127,18,-13] if guarded else [157,40]
             need(n["status"]=="E28_CPU_NUMERICAL_RELAY_PASS" and n["worker_kind"]=="cpu_scalar_only" and not n["gpu_invoked"] and n["go_forwarded"] and n["actual_values"]==expected,"CPU_NUMERICAL_REHEARSAL_INVALID")
             if guarded:need(n["synthetic_guard"] and n["wire"].endswith("GUARDS 1\n") and not (root/"gpu-grant.json").exists(),"CPU_GUARD_REHEARSAL_INVALID")

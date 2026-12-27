@@ -18,10 +18,10 @@ import uuid
 SELF = Path(__file__).resolve()
 HARNESS = SELF.with_name("qualify-contained-ipc.py")
 HARNESS_HASH = "6ccf8a8f61dccdf7f08f5a9addd4404a5244db1e3bdeb69ed4c9042fcaa04979"
-def guarded_scalar(job):
+def guarded_scalar(job,full=False):
     # Pure fixture generator only. Never call a CUDA relay or load a driver.
     g=runpy.run_path(str(SELF.with_name("stage1-managed-relay.py")),run_name="cpu_only_scalar")
-    return g["guarded_scalar"](job)
+    return g["guarded_scalar"](job,full)
 
 def scalar(job):
     fields=job.decode("ascii").strip().split(" ")
@@ -37,17 +37,18 @@ def scalar(job):
     need(digest==fields[4],"EXPECTED_HASH_MISMATCH")
     return result
 
-def worker(address,guarded=False):
+def worker(address,guarded=False,full=False):
+    guarded=guarded or full
     need(os.getuid()==os.geteuid()==1000,"OWNER_REQUIRED")
     with socket.socket(socket.AF_UNIX,socket.SOCK_STREAM) as peer:
         peer.connect(address)
         f=peer.makefile("rb")
         job=f.readline(513)
-        values=guarded_scalar(job) if guarded else scalar(job)
+        values=guarded_scalar(job,full) if guarded else scalar(job)
         peer.sendall(b"READY\n")
         need(f.readline(16)==b"GO\n","GRANT_INVALID")
         # CPU-only independent scalar fixture; no CUDA import or executable.
-        raw=("VALUES "+" ".join(map(str,values))+"\n").encode("ascii")
+        raw=runpy.run_path(str(SELF.with_name("stage1-managed-relay.py")),run_name="cpu_full_frame")["full_frame"](values) if full else ("VALUES "+" ".join(map(str,values))+"\n").encode("ascii")
         peer.sendall(b"RESULT "+job[4:-1]+b" PASS 0 0\n"+raw+(b"GUARDS 1\n" if guarded else b""))
         f.close()
 
@@ -65,7 +66,9 @@ def emit(data):
     sys.stdout.buffer.write(data)
     sys.stdout.buffer.flush()
 
-def main(guarded=False):
+def main(guarded=False,full=False):
+    guarded=guarded or full
+    g=runpy.run_path(str(SELF.with_name("stage1-managed-relay.py")),run_name="cpu_full_transport") if full else None
     need(os.getuid() == os.geteuid() == 1000, "OWNER_REQUIRED")
     os.umask(0o077)
     need(hashlib.sha256(HARNESS.read_bytes()).hexdigest() == HARNESS_HASH,
@@ -77,8 +80,8 @@ def main(guarded=False):
     job = outer_frame()
     need(re.fullmatch(rb"JOB [A-Za-z0-9:._-]{1,80} [A-Za-z0-9:._-]{1,80} [A-Za-z0-9:._-]{1,80} [0-9a-f]{64} [1-9][0-9]{0,9}\n",job),
          "JOB_BINDING_INVALID")
-    values=guarded_scalar(job) if guarded else scalar(job)
-    expected=b"RESULT "+job[4:-1]+b" PASS 0 0\n"+("VALUES "+" ".join(map(str,values))+"\n").encode("ascii")
+    values=guarded_scalar(job,full) if guarded else scalar(job)
+    expected=b"RESULT "+job[4:-1]+b" PASS 0 0\n"+(g["full_frame"](values) if full else ("VALUES "+" ".join(map(str,values))+"\n").encode("ascii"))
     if guarded:expected+=b"GUARDS 1\n"
     receipt_path=Path(os.environ["E28_NUMERIC_RECEIPT"])
     need(receipt_path.is_absolute() and receipt_path.parent.is_dir() and not receipt_path.exists(),"NUMERIC_RECEIPT_CUSTODY")
@@ -103,7 +106,7 @@ def main(guarded=False):
                      "--property=TasksMax=8","--property=NoNewPrivileges=yes",
                      "--property=RemainAfterExit=yes","--property=StandardOutput=null",
                      "--property=StandardError=null","--",h["PYTHON"],"-I","-B",str(SELF),
-                     "--guarded-worker" if guarded else "--worker",address])
+                     "--full-worker" if full else "--guarded-worker" if guarded else "--worker",address])
                 initial=show(unit)
                 h["verify_context"](unit,initial)
                 inv=initial["InvocationID"]
@@ -137,7 +140,7 @@ def main(guarded=False):
                     need(extra is None,"PRE_GRANT_DATA_OR_EOF")
                     need(show(unit).get("InvocationID")==inv,"INVOCATION_CHANGED")
                     h["send"](peer,b"GO\n",deadline)
-                    data,eof=h["receive"](peer,deadline,eof=True)
+                    data,eof=g["receive_full"](peer,deadline,len(expected)) if full else h["receive"](peer,deadline,eof=True)
                     final=h["wait_terminal"](unit,inv,deadline)
                     valid=h["terminal_matches"](data,eof,expected,final,pid,inv)
                     need(show(unit).get("InvocationID")==inv,"STOP_INVOCATION_CHANGED")
@@ -145,10 +148,17 @@ def main(guarded=False):
                     cleanup=tree["observe_end"](group,inode,members,4)
                     need(valid and cleanup["all_exact_pids_gone"],"MANAGED_RESULT_OR_CLEANUP_REJECTED")
                     witness=f"CONTAINED {inv} {pid} {member['start_ticks']} {cleanup['cgroup_state']} ZERO\n".encode()
+                    if full:
+                        actual,raw=g["full_decode"](data)
+                        need(actual==values,"FULL_CPU_VALUES")
+                        with receipt_path.with_name("actual-output.i64le").open("xb") as f:f.write(raw)
+                    else:
+                        actual=[int(v) for v in data.decode("ascii").splitlines()[1].split(" ")[1:]]
+                        raw=b""
                     receipt=dict(status="E28_CPU_NUMERICAL_RELAY_PASS",worker_kind="cpu_scalar_only",
                         gpu_invoked=False,go_forwarded=True,job=job.decode("ascii").rstrip(),
                         synthetic_guard=guarded,
-                        actual_values=[int(v) for v in data.decode("ascii").splitlines()[1].split(" ")[1:]],
+                        actual_values=actual,full_output=full,output_bytes_sha256=hashlib.sha256(raw).hexdigest() if full else None,
                         wire=data.decode("ascii"),wire_sha256=hashlib.sha256(data).hexdigest(),
                         initial=initial,final=final,member=member,cleanup=cleanup,containment=witness.decode("ascii").rstrip())
                     with receipt_path.open("x") as f:json.dump(receipt,f,sort_keys=True,indent=2);f.write("\n")
@@ -171,9 +181,13 @@ if __name__=="__main__":
     modes.add_argument("--worker")
     modes.add_argument("--guarded-relay",action="store_true")
     modes.add_argument("--guarded-worker")
+    modes.add_argument("--full-relay",action="store_true")
+    modes.add_argument("--full-worker")
     args=parser.parse_args()
     try:
-        if args.relay or args.guarded_relay:main(args.guarded_relay)
+        if args.full_relay:main(full=True)
+        elif args.full_worker:worker(args.full_worker,full=True)
+        elif args.relay or args.guarded_relay:main(args.guarded_relay)
         elif args.guarded_worker:worker(args.guarded_worker,True)
         else:worker(args.worker)
     except Exception as exc:

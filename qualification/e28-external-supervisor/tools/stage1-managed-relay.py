@@ -25,6 +25,11 @@ INLINE_ELF=SELF.with_name("inline-stage1-worker")
 INLINE_ELF_HASH="21d4cf8ded6a3cbe0cdcd18cd784211ea7c6d47eac312b8a2ee1b90b9bf93c02"
 INLINE_ELF_BYTES=6828184
 INLINE_WORKER_COMMIT="e80022ad35b718a04b1f3b53b18ccb9dcbbb7005"
+FULL_ELF=SELF.with_name("full-stage1-worker")
+FULL_ELF_HASH="9e7f5562a48c1e0c72c9d1d75bd5e34fafd88af8b4f49904f908a6850d770aea"
+FULL_ELF_BYTES=6947368
+FULL_WORKER_COMMIT="aa19af8039d5e5ce40e281b05b7733e9b65d7e6e"
+FULL_LIMIT=22016
 WORKER_COMMIT="e4a396612a735787d2c145458c9e56334c998fc3"
 HARNESS_HASH = "6ccf8a8f61dccdf7f08f5a9addd4404a5244db1e3bdeb69ed4c9042fcaa04979"
 def scalar(job):
@@ -41,15 +46,15 @@ def scalar(job):
     need(digest==fields[4],"EXPECTED_HASH_MISMATCH")
     return result
 
-def guarded_scalar(job):
+def guarded_scalar(job,full=False):
     fields=job.decode("ascii").rstrip("\n").split(" ")
-    need(len(fields)==6 and fields[0]=="JOB" and fields[1]=="e28-gold-stage1-inline-guarded-v1"
+    need(len(fields)==6 and fields[0]=="JOB" and fields[1]==("e28-gold-stage1-full-guarded-v1" if full else "e28-gold-stage1-inline-guarded-v1")
          and fields[3]=="00000000:01:00.0" and fields[5]=="1","GUARDED_BINDING")
     manifest=SELF.parent.parent/"fixtures/e28-matrix-v1.json"
     generator=SELF.with_name("stage2-matrix.py")
     need(hashlib.sha256(manifest.read_bytes()).hexdigest()=="c206639742e9312dc8063e70b2d12d680a35f98723caa17acb3a86104461ab08","MATRIX_HASH")
     need(hashlib.sha256(generator.read_bytes()).hexdigest()=="4965b06894ac58c7a58ab0398360ae6f5855b1d493ee4a9526eb20008f29a804","GENERATOR_HASH")
-    registry={c["id"]:c for c in json.loads(manifest.read_text())["cases"] if c["stage"]==1 and c["transport"]=="inline-values"}
+    registry={c["id"]:c for c in json.loads(manifest.read_text())["cases"] if c["stage"]==1 and c["transport"]==("full-output-receipt-required" if full else "inline-values")}
     need(fields[2] in registry,"GUARDED_FIXTURE")
     pin=registry[fields[2]]
     g=runpy.run_path(str(generator),run_name="inline_offline_oracle")
@@ -57,8 +62,39 @@ def guarded_scalar(job):
     need(g["entry"](c)==pin and fields[4]==pin["y_sha256"],"GUARDED_FIXTURE_HASH")
     return list(g["oracle"](c))
 
-def checked_elf(guarded=False):
-    path,sha,size=(INLINE_ELF,INLINE_ELF_HASH,INLINE_ELF_BYTES) if guarded else (ELF,ELF_HASH,ELF_BYTES)
+def full_frame(values):
+    need(17<=len(values)<=1280,"FULL_COUNT")
+    return f"DATA i64le {len(values)} ".encode()+binary.pack("<"+"q"*len(values),*values).hex().encode()+b"\n"
+
+def full_decode(data):
+    line=data.splitlines()[1]
+    fields=line.split(b" ")
+    need(len(fields)==4 and fields[:2]==[b"DATA",b"i64le"],"FULL_FORMAT")
+    count=int(fields[2])
+    need(17<=count<=1280 and str(count).encode()==fields[2] and len(fields[3])==count*16 and
+         re.fullmatch(rb"[0-9a-f]+",fields[3]),"FULL_COUNT_OR_HEX")
+    raw=bytes.fromhex(fields[3].decode("ascii"))
+    return list(binary.unpack("<"+"q"*count,raw)),raw
+
+def receive_full(sock,deadline,expected_len):
+    need(0<expected_len<=FULL_LIMIT-96,"FULL_LIMIT")
+    data=bytearray()
+    while True:
+        remain=deadline-time.monotonic()
+        need(remain>0,"FULL_IPC_DEADLINE")
+        sock.settimeout(remain)
+        chunk=sock.recv(min(4096,expected_len+1-len(data)))
+        if not chunk:return bytes(data),True
+        data.extend(chunk)
+        need(len(data)<=expected_len,"FULL_IPC_OVERSIZE")
+
+def elf_pin(guarded,full):
+    if full:return FULL_ELF,FULL_ELF_HASH,FULL_ELF_BYTES,FULL_WORKER_COMMIT,"--e28-stage1-full-guarded-candidate"
+    if guarded:return INLINE_ELF,INLINE_ELF_HASH,INLINE_ELF_BYTES,INLINE_WORKER_COMMIT,"--e28-stage1-inline-guarded-candidate"
+    return ELF,ELF_HASH,ELF_BYTES,WORKER_COMMIT,"--e28-stage1-owner-candidate"
+
+def checked_elf(guarded=False,full=False):
+    path,sha,size,_,_=elf_pin(guarded,full)
     fd=os.open(path,os.O_RDONLY|os.O_NOFOLLOW|os.O_CLOEXEC)
     try:
         before=os.fstat(fd)
@@ -85,9 +121,9 @@ def checked_elf(guarded=False):
         os.close(fd)
         raise
 
-def launch(address,stderr_path,guarded=False):
+def launch(address,stderr_path,guarded=False,full=False):
     need(os.getuid()==os.geteuid()==1000,"OWNER_REQUIRED")
-    fd=checked_elf(guarded)
+    fd=checked_elf(guarded,full)
     with socket.socket(socket.AF_UNIX,socket.SOCK_STREAM) as peer:
         peer.settimeout(5)
         peer.connect(address)
@@ -109,7 +145,8 @@ def launch(address,stderr_path,guarded=False):
         peer.close()
         need(os.execve in os.supports_fd,"FD_EXEC_UNAVAILABLE")
         # No path lookup between verification and exec; exact held ELF only.
-        os.execve(fd,[str(INLINE_ELF if guarded else ELF),"--e28-stage1-inline-guarded-candidate" if guarded else "--e28-stage1-owner-candidate"],{"PATH":"/usr/bin:/bin","LC_ALL":"C"})
+        path,_,_,_,arg=elf_pin(guarded,full)
+        os.execve(fd,[str(path),arg],{"PATH":"/usr/bin:/bin","LC_ALL":"C"})
 
 def need(ok, why):
     if not ok:
@@ -124,7 +161,8 @@ def emit(data):
     sys.stdout.buffer.write(data)
     sys.stdout.buffer.flush()
 
-def main(guarded=False):
+def main(guarded=False,full=False):
+    guarded=guarded or full
     need(os.getuid() == os.geteuid() == 1000, "OWNER_REQUIRED")
     os.umask(0o077)
     need(hashlib.sha256(HARNESS.read_bytes()).hexdigest() == HARNESS_HASH,
@@ -136,14 +174,14 @@ def main(guarded=False):
     job = outer_frame()
     need(re.fullmatch(rb"JOB [A-Za-z0-9:._-]{1,80} [A-Za-z0-9:._-]{1,80} [A-Za-z0-9:._-]{1,80} [0-9a-f]{64} [1-9][0-9]{0,9}\n",job),
          "JOB_BINDING_INVALID")
-    values=guarded_scalar(job) if guarded else scalar(job)
-    expected=b"RESULT "+job[4:-1]+b" PASS 0 0\n"+("VALUES "+" ".join(map(str,values))+"\n").encode("ascii")
+    values=guarded_scalar(job,full) if guarded else scalar(job)
+    expected=b"RESULT "+job[4:-1]+b" PASS 0 0\n"+(full_frame(values) if full else ("VALUES "+" ".join(map(str,values))+"\n").encode("ascii"))
     if guarded:expected+=b"GUARDS 1\n"
-    need(len(expected)+96<=512,"GUARDED_WIRE_LIMIT")
-    selected_hash,selected_commit=(INLINE_ELF_HASH,INLINE_WORKER_COMMIT) if guarded else (ELF_HASH,WORKER_COMMIT)
+    need(len(expected)+96<=(FULL_LIMIT if full else 512),"GUARDED_WIRE_LIMIT")
+    _,selected_hash,_,selected_commit,_=elf_pin(guarded,full)
     receipt_path=Path(os.environ["E28_NUMERIC_RECEIPT"])
     need(receipt_path.is_absolute() and receipt_path.parent.is_dir() and not receipt_path.exists(),"NUMERIC_RECEIPT_CUSTODY")
-    initial_fd=checked_elf(guarded)
+    initial_fd=checked_elf(guarded,full)
     os.close(initial_fd)
     unit="e28-stage1-"+uuid.uuid4().hex+".service"
     admission=receipt_path.with_name("gpu-admission.json")
@@ -170,7 +208,7 @@ def main(guarded=False):
                      "--property=TasksMax=8","--property=NoNewPrivileges=yes",
                      "--property=RemainAfterExit=yes","--property=StandardOutput=null",
                      "--property=StandardError=null","--",h["PYTHON"],"-I","-B",str(SELF),
-                     "--launch-inline" if guarded else "--launch",address,stderr_path])
+                     "--launch-full" if full else "--launch-inline" if guarded else "--launch",address,stderr_path])
                 initial=show(unit)
                 h["verify_context"](unit,initial)
                 inv=initial["InvocationID"]
@@ -210,7 +248,7 @@ def main(guarded=False):
                     with grant.open("x") as f:
                         json.dump(dict(unit=unit,invocation=inv,job=job.decode("ascii").rstrip(),grant_attempted=True),f)
                     h["send"](peer,b"GO\n",deadline)
-                    data,eof=h["receive"](peer,deadline,eof=True)
+                    data,eof=receive_full(peer,deadline,len(expected)) if full else h["receive"](peer,deadline,eof=True)
                     final=h["wait_terminal"](unit,inv,deadline)
                     valid=h["terminal_matches"](data,eof,expected,final,pid,inv)
                     need(show(unit).get("InvocationID")==inv,"STOP_INVOCATION_CHANGED")
@@ -220,9 +258,16 @@ def main(guarded=False):
                     err=Path(stderr_path)
                     need(err.is_file() and not err.is_symlink() and err.stat().st_size==0,"WORKER_STDERR_NONEMPTY")
                     witness=f"CONTAINED {inv} {pid} {member['start_ticks']} {cleanup['cgroup_state']} ZERO\n".encode()
+                    if full:
+                        actual,raw=full_decode(data)
+                        need(actual==values,"FULL_VALUES")
+                        with receipt_path.with_name("actual-output.i64le").open("xb") as f:f.write(raw)
+                    else:
+                        actual=[int(v) for v in data.decode("ascii").splitlines()[1].split(" ")[1:]]
+                        raw=b""
                     receipt=dict(status="E28_GPU_STAGE1_RELAY_PASS",worker_kind="cuda_packed_sm75",
                         gpu_invoked=True,binary_sha256=selected_hash,worker_commit=selected_commit,go_forwarded=True,job=job.decode("ascii").rstrip(),
-                        actual_values=[int(v) for v in data.decode("ascii").splitlines()[1].split(" ")[1:]],
+                        actual_values=actual,full_output=full,output_bytes_sha256=hashlib.sha256(raw).hexdigest() if full else None,
                         guard_checks=1 if guarded else None,
                         wire=data.decode("ascii"),wire_sha256=hashlib.sha256(data).hexdigest(),
                         initial=initial,final=final,member=member,cleanup=cleanup,containment=witness.decode("ascii").rstrip())
@@ -246,14 +291,18 @@ if __name__=="__main__":
     modes.add_argument("--launch",nargs=2)
     modes.add_argument("--guarded-relay",action="store_true")
     modes.add_argument("--launch-inline",nargs=2)
+    modes.add_argument("--full-relay",action="store_true")
+    modes.add_argument("--launch-full",nargs=2)
     args=parser.parse_args()
     try:
-        if args.relay or args.guarded_relay:main(args.guarded_relay)
+        if args.full_relay:main(full=True)
+        elif args.launch_full:launch(*args.launch_full,full=True)
+        elif args.relay or args.guarded_relay:main(args.guarded_relay)
         elif args.launch_inline:launch(*args.launch_inline,guarded=True)
         else:launch(*args.launch)
     except Exception as exc:
         reason=f"MANAGED_GPU_STAGE1_REFUSED:{exc}"
-        if args.relay or args.guarded_relay:
+        if args.relay or args.guarded_relay or args.full_relay:
             # Rust deliberately discards relay stderr; preserve the reason in
             # the same isolated owner evidence directory, never stdout.
             try:

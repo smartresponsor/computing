@@ -623,3 +623,15 @@ four tuple K=2/3 cases). Their actual vectors require independently
 qualified bounded full-output transport; no digest-only success.
 Stage 2 0/122 GPU; Stage 3 not started. E28 remains open and E29/E30 HOLD.
 No performance claim, new runtime, or live/production activation.
+
+### Full-output Stage 1 receiving adapter (offline)
+A separate bound full-output session accepts only the eight immutable
+exhaustive cases. Before GO the cap remains 512 bytes. After GO only the
+full-result phase allows 22,016 bytes inclusive of containment and guard.
+The exact canonical little-endian i64 hex frame is compared byte-for-byte
+to independently pinned expected bytes, decoded back to actual i64 values,
+and accepted only with exact count, GUARDS 1, EOF, containment and zero
+exit. Oversize, changed/truncated bytes, noncanonical case/size, old
+session, digest, missing guard and nonzero exit are rejected. The actual
+native relay binding and independently retained raw output are subsequent
+qualification requirements; no GPU run authorized by this change.

@@ -358,6 +358,7 @@ Session protocol: start with selected ID and latest receipt; verify exact source
 - Authorization: HOLD_OWNER_GO
 
 ## E28 — Local CUDA correctness qualification (M3.G, RUST-24)
+- Progress (2026-12-27 UTC): first two bounded supervised ternary/pentary CUDA cases passed; full matrix pending. [Evidence](../qualification/e28-external-supervisor/README.md#first-two-supervised-cuda-cases--pass-2026-12-27-utc).
 - Dependencies: E01
 - Scope: Bounded opt-in local GTX 1650 CUDA experiment using admitted existing interfaces; exact ternary/pentary GEMV/GEMM vs independent i64 oracle; no new dependencies or production runtime.
 - Deliverable: Raw correctness and host-safety receipt

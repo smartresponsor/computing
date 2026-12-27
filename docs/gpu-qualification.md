@@ -1,8 +1,8 @@
 # M3.G — Local GPU qualification and adaptive execution
 
-Status: proposed research scope, not implemented. RUST-24 / Vikunja #539.
+Status: research in progress; first two supervised CUDA cases passed, full E28 pending. RUST-24 / Vikunja #539.
 Baseline: master 05bcf26bec91ad1b48b7f7b51c4c6b33c1d24961 (P18 merged in PR #29).
-E28 has an external supervisor policy qualified with offline mocks only. `LIVE_SUPERVISION_ENABLED` is false, so the live host commands stay closed. E29 and E30 remain not started. Existing bounded owner GO exceptions and the global HOLD default are unchanged. No new crates.io dependencies or production changes.
+E28 Stage 1 passed two owner-authorized packed CUDA GEMV fixtures on GTX 1650 Max-Q (ternary [157,40] and pentary [506]); see the [verified receipt](../qualification/e28-external-supervisor/README.md#first-two-supervised-cuda-cases--pass-2026-12-27-utc). `LIVE_SUPERVISION_ENABLED` and production readiness remain false; the one-time experiment is consumed. E29 and E30 remain not started. Existing bounded owner GO exceptions and the global HOLD default are unchanged. No new crates.io dependencies or production changes.
 
 ## Available evidence (owner SSH, 2026-12-25)
 

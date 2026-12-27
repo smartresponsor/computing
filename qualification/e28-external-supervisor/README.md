@@ -406,3 +406,49 @@ The relay also records bounded failure reasons in isolated evidence when
 stderr is unavailable. No GO was sent by these reproductions, no CUDA
 work, no weakened protection. Retain the failed live receipt; require a
 new owner-specific window and the corrected sealed artifact.
+
+### First two supervised CUDA cases — PASS (2026-12-27 UTC)
+
+The owner-authorized single-use Stage 1 session on Ubuntu Gold ran two
+packed SM75 CUDA GEMV fixtures, not the CPU rehearsal. Exact source pins:
+supervisor `a3cb712979c73faac8f54edeb588459dcfa48cab`, worker
+`e4a396612a735787d2c145458c9e56334c998fc3`; supervisor test ELF SHA-256
+`54c3adfafd5a474326170d728c62c8439145e86af3b8bf6b46dcc0affafc9957`,
+worker ELF `02d7446f53f296b03814e6e5921a3ddf5da429ff638c35860e2cc745a6e1c5e5`,
+prepared manifest `b8aa3b6b28249b3b58f4343d345f50d6cc2e4cd02bc761e330f5ee63a13ee993`.
+The corrected launcher passed the delayed STOP/no-GO regression and
+50 offline Rust tests, six ignored; strict Clippy and formatting passed.
+
+Host: GTX 1650 Max-Q, SM 7.5, 4096 MiB, driver 620.73.04,
+Ubuntu 24.04.5 LTS kernel 6.8.0-155; AC connected.
+
+| Case | Actual = independent i64 oracle | Policy samples / frames | Max accepted gap | Peak observed C / W / MiB | Exit / cleanup |
+| --- | --- | --- | --- | --- | --- |
+| Ternary 2x4, signed i8 | [157, 40] | 30 / 31 | 105.846 ms | 61.19 / 18.53 / 65 | 0 / PASS |
+| Pentary 1x4, signed extrema | [506] | 28 / 29 | 106.853 ms | 62.22 / 18.44 / 67 | 0 / PASS |
+
+Independent scalar dot products and little-endian i64 output hashes match
+both job bindings. Each case has an actual CUDA grant, exact executable
+pin, matching admission and manager invocation, zero worker and supervisor
+exit, empty worker stderr, and independently verified absent exact PIDs
+and removed worker/sensor cgroups. 97 + 91 raw file hashes verified,
+including numerical and wire hashes; 48 + 46 raw sensor samples, no
+observed active fault flags. Before/after checks on the same boot had no
+issues or flagged kernel records, idle VRAM returned to 6 MiB and CUDA
+processes were absent after each case. These transient sampled peaks do
+not establish sustained thermal behavior or performance.
+
+| Case | Outer receipt SHA-256 | Numerical receipt SHA-256 |
+| --- | --- | --- |
+| Ternary | `eb765cbbd5b7da5edc84f7a3d20239d341191be1d934179b32931fc244b53fd1` | `bba925812815303f8ba07d6f6ec5f12f3aa13fa5b834e555020683d447ad2013` |
+| Pentary | `02dd8a94161e399c96909d431975aecc333e1bd213e9826658cf114b99864334` | `3c87d6412f7f27290c021ef48248b2dad207ba6a2343684fa791cfa7387d114e` |
+
+Raw receipts remain in the owner-controlled qualification directory;
+this is a verified digest receipt, not a public raw-log archive.
+Status: `E28_FIRST_TWO_GPU_CASES_PASS_NOT_FULL_QUALIFICATION`.
+No performance claim (1.984 s / 1.883 s supervisor intervals are not
+kernel timings). E28 remains in progress: next extend the bounded matrix
+with GEMM/batches, packed tails, zero/invalid shape/codes and bounds,
+repeatability and exact CPU oracle checks, separating offline negative
+fixtures from actual GPU work. E29 paired timings and E30 selection remain
+HOLD; no production readiness, runtime activation, or new GPU grant.

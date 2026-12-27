@@ -12,6 +12,11 @@ const PCI: &str = "00000000:01:00.0";
 const FRAME_MAX: u64 = 512;
 const FULL_SESSION: &str = "e28-gold-stage1-full-guarded-v1";
 const FULL_MAX_VALUES: usize = 1280;
+const STAGE2_INLINE_SESSION: &str = "e28-gold-stage2-inline-held-v1";
+const STAGE2_FULL_SESSION: &str = "e28-gold-stage2-full-held-v1";
+const STAGE2_NATIVE_ENTRY_ENABLED: bool = cfg!(feature = "e28-owner-stage2");
+#[path = "e28_worker_stage2/mod.rs"]
+mod stage2;
 
 #[derive(Clone, Copy)]
 struct Fixture {
@@ -730,8 +735,16 @@ impl Job {
         {
             return Err("INVALID_JOB_BINDING");
         }
-        let full = fields[0] == FULL_SESSION;
-        let fixture = Fixture::parse(fields[1], full).ok_or("UNKNOWN_FIXTURE")?;
+        let full = matches!(fields[0], FULL_SESSION | STAGE2_FULL_SESSION);
+        let fixture = if matches!(fields[0], STAGE2_INLINE_SESSION | STAGE2_FULL_SESSION) {
+            stage2::FIXTURES
+                .iter()
+                .copied()
+                .find(|fixture| fixture.id == fields[1] && (fixture.y.len() > 16) == full)
+        } else {
+            Fixture::parse(fields[1], full)
+        }
+        .ok_or("UNKNOWN_FIXTURE")?;
         if fields[3] != fixture.y_hash {
             return Err("EXPECTED_OUTPUT_HASH_MISMATCH");
         }
@@ -842,10 +855,12 @@ fn run_cuda(fixture: Fixture) -> Result<Completed, &'static str> {
         return Err("CPU_ORACLE_MISMATCH");
     }
     // No CUDA context or library access before the external GO.
-    #[cfg(not(feature = "e28-owner-stage1"))]
+    #[cfg(not(any(feature = "e28-owner-stage1", feature = "e28-owner-stage2")))]
     let loader = PtxLoader::open_e28_gold().map_err(|_| "GPU_OPEN_FAILED")?;
-    #[cfg(feature = "e28-owner-stage1")]
+    #[cfg(all(feature = "e28-owner-stage1", not(feature = "e28-owner-stage2")))]
     let loader = PtxLoader::open_e28_owner_stage1().map_err(|_| "GPU_OPEN_FAILED")?;
+    #[cfg(feature = "e28-owner-stage2")]
+    let loader = PtxLoader::open_e28_native_stage2().map_err(|_| "GPU_OPEN_FAILED")?;
     let result = execute(
         ExecuteRequest {
             backend: BackendId::PtxPackedSm75V1,
@@ -879,7 +894,7 @@ fn run_cuda(fixture: Fixture) -> Result<Completed, &'static str> {
     })
 }
 
-#[cfg(feature = "e28-owner-stage1")]
+#[cfg(any(feature = "e28-owner-stage1", feature = "e28-owner-stage2"))]
 fn serve_owner_session(
     input: &mut impl BufRead,
     output: &mut impl Write,
@@ -897,7 +912,10 @@ fn serve_owner_session(
     serve(&mut replay, output, true, run)
 }
 
-#[cfg(feature = "e28-owner-stage1")]
+#[cfg(all(
+    feature = "e28-owner-stage1",
+    any(test, not(feature = "e28-owner-stage2"))
+))]
 fn serve_owner_stage1(
     input: &mut impl BufRead,
     output: &mut impl Write,
@@ -913,26 +931,54 @@ fn main() {
     }
     let mut input = io::stdin().lock();
     let mut output = io::stdout().lock();
-    #[cfg(not(feature = "e28-owner-stage1"))]
-    let result = serve(
-        &mut input,
-        &mut output,
-        LIVE_QUALIFICATION_ENABLED,
-        run_cuda,
-    );
-    #[cfg(feature = "e28-owner-stage1")]
-    let result = if std::env::args()
-        .skip(1)
-        .eq(["--e28-stage1-inline-guarded-candidate"])
-    {
-        serve_owner_stage1(&mut input, &mut output, run_cuda)
+    #[cfg(feature = "e28-owner-stage2")]
+    let result = if !STAGE2_NATIVE_ENTRY_ENABLED || !PtxLoader::e28_native_stage2_role_context() {
+        Err("STAGE2_NATIVE_ROLE_REQUIRED")
     } else if std::env::args()
         .skip(1)
-        .eq(["--e28-stage1-full-guarded-candidate"])
+        .eq(["--e28-stage2-inline-candidate"])
     {
-        serve_owner_session(&mut input, &mut output, run_cuda, FULL_SESSION)
+        serve_owner_session(&mut input, &mut output, run_cuda, STAGE2_INLINE_SESSION)
+    } else if std::env::args().skip(1).eq(["--e28-stage2-full-candidate"]) {
+        serve_owner_session(&mut input, &mut output, run_cuda, STAGE2_FULL_SESSION)
     } else {
-        Err("LIVE_QUALIFICATION_DISABLED")
+        Err("STAGE2_EXACT_ENTRY_REQUIRED")
+    };
+    #[cfg(not(feature = "e28-owner-stage2"))]
+    let result = if std::env::args()
+        .skip(1)
+        .any(|arg| arg.starts_with("--e28-stage2-"))
+    {
+        const {
+            assert!(!STAGE2_NATIVE_ENTRY_ENABLED);
+        }
+        Err("STAGE2_NATIVE_ENTRY_DISABLED")
+    } else {
+        #[cfg(not(feature = "e28-owner-stage1"))]
+        {
+            serve(
+                &mut input,
+                &mut output,
+                LIVE_QUALIFICATION_ENABLED,
+                run_cuda,
+            )
+        }
+        #[cfg(feature = "e28-owner-stage1")]
+        {
+            if std::env::args()
+                .skip(1)
+                .eq(["--e28-stage1-inline-guarded-candidate"])
+            {
+                serve_owner_stage1(&mut input, &mut output, run_cuda)
+            } else if std::env::args()
+                .skip(1)
+                .eq(["--e28-stage1-full-guarded-candidate"])
+            {
+                serve_owner_session(&mut input, &mut output, run_cuda, FULL_SESSION)
+            } else {
+                Err("LIVE_QUALIFICATION_DISABLED")
+            }
+        }
     };
     if let Err(reason) = result {
         eprintln!("{reason}");
@@ -1159,6 +1205,90 @@ mod tests {
             assert_eq!(bytes_hex(&sha256(&actual)), fixture.y_hash);
             assert!(text.ends_with("GUARDS 1\n"));
             assert!(text.len() <= 22_016);
+        }
+    }
+
+    #[test]
+    fn stage2_registry_exact_cpu_and_held_wire() {
+        for fixture in stage2::FIXTURES {
+            let prepared = fixture.prepare().unwrap();
+            assert!(fixture.exact_input(&prepared), "{}", fixture.id);
+            let cpu = execute(
+                ExecuteRequest {
+                    backend: BackendId::CpuOracle,
+                    cpu_fallback: false,
+                    activations: fixture.activations(),
+                    batch: fixture.batch,
+                    prepared: &prepared,
+                },
+                None,
+            )
+            .unwrap();
+            assert_eq!(cpu.y, fixture.expected());
+            assert!(!cpu.gpu_output_attached);
+            let full = cpu.y.len() > 16;
+            let session = if full {
+                STAGE2_FULL_SESSION
+            } else {
+                STAGE2_INLINE_SESSION
+            };
+            let wrong = if full {
+                STAGE2_INLINE_SESSION
+            } else {
+                STAGE2_FULL_SESSION
+            };
+            let j = job(fixture.id, fixture).replace("session-1", session);
+            let mut out = Vec::new();
+            serve(&mut Cursor::new(format!("{j}GO\n")), &mut out, true, |f| {
+                Ok(synthetic(f))
+            })
+            .unwrap();
+            let expected_payload = if full {
+                full_frame(&cpu.y).unwrap()
+            } else {
+                format!(
+                    "VALUES {}",
+                    cpu.y
+                        .iter()
+                        .map(ToString::to_string)
+                        .collect::<Vec<_>>()
+                        .join(" ")
+                )
+            };
+            assert_eq!(
+                String::from_utf8(out).unwrap(),
+                format!(
+                    "READY\nRESULT {} PASS 0 0\n{expected_payload}\nGUARDS 1\n",
+                    &j[4..j.len() - 1]
+                )
+            );
+            for bad in [
+                j.replace(session, wrong),
+                j.replace(session, FULL_SESSION),
+                j.replace(session, "e28-gold-stage1-inline-guarded-v1"),
+                j.replace(fixture.y_hash, &"0".repeat(64)),
+            ] {
+                let mut wire = Vec::new();
+                assert!(serve(
+                    &mut Cursor::new(format!("{bad}GO\n")),
+                    &mut wire,
+                    true,
+                    |_| panic!("invalid Stage2 backend call")
+                )
+                .is_err());
+                assert_eq!(wire, [] as [u8; 0]);
+            }
+            let mut wire = Vec::new();
+            assert_eq!(
+                serve(
+                    &mut Cursor::new(format!("{j}GO\n")),
+                    &mut wire,
+                    false,
+                    |_| panic!("held Stage2 backend call")
+                ),
+                Err("LIVE_QUALIFICATION_DISABLED")
+            );
+            assert_eq!(wire, [] as [u8; 0]);
         }
     }
 

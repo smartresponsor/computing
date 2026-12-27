@@ -10,6 +10,7 @@ description = "Optional CUDA Driver API loader for packed sm_75 PTX. Not product
 [features]
 default = []
 e28-owner-stage1 = []
+e28-owner-stage2 = []
 
 [dependencies]
 computing-oracle = { path = "../.." }

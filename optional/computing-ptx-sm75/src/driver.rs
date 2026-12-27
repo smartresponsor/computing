@@ -821,9 +821,63 @@ impl PtxLoader {
         Self::open_inner(true, true)
     }
 
+    /// The separately installed Stage2 worker role is required before any driver access.
+    #[cfg(feature = "e28-owner-stage2")]
+    #[must_use]
+    pub fn e28_native_stage2_role_context() -> bool {
+        let Ok(status) = std::fs::read_to_string("/proc/self/status") else {
+            return false;
+        };
+        let Some(uid) = status.lines().find_map(|line| line.strip_prefix("Uid:")) else {
+            return false;
+        };
+        // Ubuntu Gold dedicated worker service identity, verified during the
+        // three-role native CPU proof. Never accept caller UID 1000.
+        if uid.split_whitespace().collect::<Vec<_>>() != ["987"; 4] {
+            return false;
+        }
+        let Ok(group) = std::fs::read_to_string("/proc/self/cgroup") else {
+            return false;
+        };
+        let Some(path) = group
+            .strip_prefix("0::/system.slice/")
+            .and_then(|v| v.strip_suffix('\n'))
+        else {
+            return false;
+        };
+        let Some(unit) = path.rsplit('/').next() else {
+            return false;
+        };
+        if !unit.starts_with("aeqh-e28-gpu-worker@") || !unit.ends_with(".service") {
+            return false;
+        }
+        std::env::var("INVOCATION_ID").is_ok_and(|v| {
+            v.len() == 32
+                && v != "00000000000000000000000000000000"
+                && v.bytes()
+                    .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+        })
+    }
+
+    /// Stage2 qualification candidate, restricted to the native worker role.
+    /// # Errors
+    /// Refuses any other execution identity before loading a CUDA library.
+    #[cfg(feature = "e28-owner-stage2")]
+    pub fn open_e28_native_stage2() -> Result<Self, Error> {
+        if !Self::e28_native_stage2_role_context() {
+            return Err(fault("Stage2 native worker role required"));
+        }
+        Self::open_inner(true, true)
+    }
+
     fn open_inner(require_gold: bool, owner_stage1: bool) -> Result<Self, Error> {
         if !(crate::LIVE_QUALIFICATION_ENABLED
-            || (owner_stage1 && require_gold && cfg!(feature = "e28-owner-stage1")))
+            || (owner_stage1
+                && require_gold
+                && cfg!(any(
+                    feature = "e28-owner-stage1",
+                    feature = "e28-owner-stage2"
+                ))))
         {
             return Err(fault("live qualification supervisor not verified"));
         }

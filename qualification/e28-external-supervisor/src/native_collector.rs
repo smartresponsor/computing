@@ -671,6 +671,138 @@ mod tests {
     }
 
     #[cfg(target_os = "linux")]
+    #[test]
+    #[ignore = "held Stage2 coordinator-only native policy; no GPU authorization"]
+    fn owner_native_stage2_capsule() {
+        use super::NativeCollector;
+        use crate::thermal_stream::{PersistentSource, ThermalStream};
+        use crate::{supervise, MonoClock, Policy, Status, Worker};
+        use std::fs;
+        use std::os::unix::net::UnixStream;
+        use std::path::PathBuf;
+
+        const STAGE2_NATIVE_ENTRY_ENABLED: bool = cfg!(feature = "e28-native-stage2");
+        const {
+            assert!(!crate::LIVE_SUPERVISION_ENABLED);
+            assert!(!crate::PRODUCTION_READY);
+        }
+        // A separately reviewed native coordinator must enable this gate.
+        // In the current candidate no journal, sensor or worker is opened.
+        if !STAGE2_NATIVE_ENTRY_ENABLED {
+            println!("E28_STAGE2_NATIVE_ENTRY_HELD_NO_GPU");
+            return;
+        }
+        if !native_stage2_coordinator_role() {
+            println!("E28_STAGE2_COORDINATOR_ROLE_REQUIRED_NO_GPU");
+            return;
+        }
+        let session = std::env::var("E28_STAGE2_RUN").unwrap();
+        let full = session == "e28-gold-stage2-full-held-v1";
+        assert!(full || session == "e28-gold-stage2-inline-held-v1");
+        let guarded = true;
+        let fixture = std::env::var("E28_STAGE2_FIXTURE").unwrap();
+        let (digest, expected) = crate::worker_ipc::stage2_case(&fixture, full).unwrap();
+        let address = PathBuf::from(std::env::var_os("E28_PERSISTENT_SENSOR_SOCKET").unwrap());
+        let output = PathBuf::from(std::env::var_os("E28_PERSISTENT_JOURNAL_DIR").unwrap());
+        let receipt = PathBuf::from(std::env::var_os("E28_NUMERIC_RECEIPT").unwrap());
+        assert!(address.is_absolute() && output.is_absolute() && receipt.is_absolute());
+        assert_eq!(fs::read_dir(&output).unwrap().count(), 0);
+        assert!(!receipt.exists());
+        let mut journal = OwnerJournalSource { output, count: 0 };
+        let initial = if guarded {
+            Some(
+                preanchor(&mut journal, Instant::now() + Duration::from_millis(180))
+                    .expect("pre-warmup journal anchor"),
+            )
+        } else {
+            None
+        };
+        let mut sensor = ThermalStream::new_pull(UnixStream::connect(address).unwrap()).unwrap();
+        sensor
+            .warmup(Instant::now() + Duration::from_secs(5))
+            .unwrap();
+        let clock = OwnerClock(Instant::now());
+        let mut policy = Policy::e28_host();
+        policy.total_ms = 8_000;
+        policy.binding.session_id.clone_from(&session);
+        policy.binding.fixture_id.clone_from(&fixture);
+        policy.binding.output_sha256 = digest;
+        policy.binding.launches = 1;
+        let deadline = clock.0 + Duration::from_millis(policy.total_ms);
+        let source = if guarded {
+            PersistentSource::with_initial_sample(journal, sensor)
+        } else {
+            PersistentSource::new(journal, sensor)
+        };
+        let mut collector = NativeCollector::new(source, deadline, 180).unwrap();
+        if let Some((boot, chain, captured)) = initial {
+            assert!(
+                captured.elapsed() <= Duration::from_secs(5),
+                "pre-warmup anchor expired"
+            );
+            collector.boot = Some(boot);
+            collector.chain = Some(chain);
+        }
+        let mut command = std::process::Command::new("/usr/bin/python3");
+        command
+            .args([
+                "-I",
+                "-B",
+                "/opt/aeqh-native/e28-gpu-capsule/stage2-private-worker-relay.py",
+                if full {
+                    "--full-relay"
+                } else {
+                    "--guarded-relay"
+                },
+            ])
+            .env("CUDA_VISIBLE_DEVICES", "");
+        let mut worker = crate::worker_ipc::IpcWorker::new_stage2_fixture(command, deadline, full);
+        let report = supervise(&policy, &mut collector, &mut worker, &clock, true);
+        let sensor = collector.into_source().into_thermal();
+        let gap = sensor.max_gap().as_micros();
+        println!("E28_GPU_STAGE2 status={:?} samples={} stream_frames={} gap_us={} journal={} started={} grant={} reaped={:?} values={:?} exit={:?} elapsed_ms={}",
+            report.status,report.thermal_samples_c.len(),sensor.observations(),gap,report.journal_witness,report.worker_started,report.launch_permission_issued,
+            report.worker_reaped,worker.verified_values(),worker.reaped_exit_code(),clock.now_ms());
+        assert_eq!(report.status, Status::CandidateNumericalPassNotQualified);
+        assert!(report.journal_witness && report.worker_started && report.launch_permission_issued);
+        assert_eq!(worker.verified_values(), Some(expected));
+        assert_eq!(worker.reaped_exit_code(), Some(0));
+        assert_eq!(report.worker_reaped, Some(true));
+        assert!(
+            !report.requires_owner_recovery
+                && !report.automatic_retry_allowed
+                && !report.production_ready
+        );
+        assert!((1..=200_000).contains(&gap));
+        assert!(receipt.is_file());
+        drop(sensor);
+        println!("E28_GPU_STAGE2_CASE_SUPERVISOR_PASS");
+    }
+
+    #[cfg(target_os = "linux")]
+    fn native_stage2_coordinator_role() -> bool {
+        std::fs::read_to_string("/proc/self/status").is_ok_and(|status| {
+            status
+                .lines()
+                .find_map(|line| line.strip_prefix("Uid:"))
+                .is_some_and(|uids| uids.split_whitespace().collect::<Vec<_>>() == ["989"; 4])
+        }) && std::fs::read_to_string("/proc/self/cgroup").is_ok_and(|group| {
+            group
+                .strip_prefix("0::/system.slice/")
+                .and_then(|v| v.strip_suffix('\n'))
+                .and_then(|v| v.rsplit('/').next())
+                .is_some_and(|unit| {
+                    unit.starts_with("aeqh-e28-gpu-coordinator@") && unit.ends_with(".service")
+                })
+        }) && std::env::var("INVOCATION_ID").is_ok_and(|v| {
+            v.len() == 32
+                && v != "00000000000000000000000000000000"
+                && v.bytes()
+                    .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+        })
+    }
+
+    #[cfg(target_os = "linux")]
     fn stage1_worker(
         guarded: bool,
         full: bool,

@@ -19,6 +19,10 @@ const LIMIT: usize = 512;
 const FULL_LIMIT: usize = 22_016;
 const FULL_MAX_VALUES: usize = 1280;
 const FULL_SESSION: &str = "e28-gold-stage1-full-guarded-v1";
+const STAGE2_INLINE_SESSION: &str = "e28-gold-stage2-inline-held-v1";
+const STAGE2_FULL_SESSION: &str = "e28-gold-stage2-full-held-v1";
+#[path = "stage2_expected.rs"]
+mod stage2;
 
 #[derive(PartialEq, Eq)]
 enum Phase {
@@ -36,6 +40,8 @@ enum Mode {
     ManagedNumerical,
     ManagedGuardedInline,
     ManagedGuardedFull,
+    Stage2Inline,
+    Stage2Full,
 }
 
 /// One-shot direct worker with a bounded Unix-stream wire protocol.
@@ -115,6 +121,32 @@ impl IpcWorker {
         worker
     }
 
+    /// Offline Stage2 fixture relay mode. Does not grant GPU authorization.
+    #[must_use]
+    pub fn new_stage2_fixture(command: Command, start_deadline: Instant, full: bool) -> Self {
+        let mut worker = Self::new_managed_fixture(command, start_deadline);
+        worker.mode = if full {
+            Mode::Stage2Full
+        } else {
+            Mode::Stage2Inline
+        };
+        worker
+    }
+
+    fn full_output(&self) -> bool {
+        matches!(self.mode, Mode::ManagedGuardedFull | Mode::Stage2Full)
+    }
+
+    fn guarded(&self) -> bool {
+        matches!(
+            self.mode,
+            Mode::ManagedGuardedInline
+                | Mode::ManagedGuardedFull
+                | Mode::Stage2Inline
+                | Mode::Stage2Full
+        )
+    }
+
     fn expected_values(&self, binding: &JobBinding) -> Option<Vec<i64>> {
         match self.mode {
             Mode::ManagedNumerical => numerical_values(binding),
@@ -138,6 +170,22 @@ impl IpcWorker {
                 let (digest, values) = guarded_full_case(&binding.fixture_id)?;
                 (binding.output_sha256 == digest).then(|| values.to_vec())
             }
+            Mode::Stage2Inline | Mode::Stage2Full => {
+                let full = self.full_output();
+                let session = if full {
+                    STAGE2_FULL_SESSION
+                } else {
+                    STAGE2_INLINE_SESSION
+                };
+                if binding.session_id != session
+                    || binding.pci != "00000000:01:00.0"
+                    || binding.launches != 1
+                {
+                    return None;
+                }
+                let (digest, values) = stage2_case(&binding.fixture_id, full)?;
+                (binding.output_sha256 == digest).then(|| values.to_vec())
+            }
             _ => None,
         }
     }
@@ -145,7 +193,11 @@ impl IpcWorker {
     fn numerical(&self) -> bool {
         matches!(
             self.mode,
-            Mode::ManagedNumerical | Mode::ManagedGuardedInline | Mode::ManagedGuardedFull
+            Mode::ManagedNumerical
+                | Mode::ManagedGuardedInline
+                | Mode::ManagedGuardedFull
+                | Mode::Stage2Inline
+                | Mode::Stage2Full
         )
     }
 
@@ -168,7 +220,7 @@ impl IpcWorker {
     }
 
     fn read_available(&mut self) -> Result<(), WorkerFault> {
-        let cap = if self.mode == Mode::ManagedGuardedFull && self.phase == Phase::Result {
+        let cap = if self.full_output() && self.phase == Phase::Result {
             FULL_LIMIT
         } else {
             LIMIT
@@ -209,7 +261,7 @@ impl IpcWorker {
             else {
                 return Some(self.invalid());
             };
-            if self.mode == Mode::ManagedGuardedFull {
+            if self.full_output() {
                 let Some(frame) = full_frame(&values) else {
                     return Some(self.invalid());
                 };
@@ -219,10 +271,7 @@ impl IpcWorker {
             }
         }
         let values_end = expected.len();
-        if matches!(
-            self.mode,
-            Mode::ManagedGuardedInline | Mode::ManagedGuardedFull
-        ) {
+        if self.guarded() {
             expected.push_str("GUARDS 1\n");
         }
         let expected = expected.as_bytes();
@@ -251,7 +300,7 @@ impl IpcWorker {
         }
         if self.numerical() {
             let frame = &self.input[result_len..values_end];
-            let actual = if self.mode == Mode::ManagedGuardedFull {
+            let actual = if self.full_output() {
                 decode_full(frame)
             } else {
                 std::str::from_utf8(frame)
@@ -745,6 +794,15 @@ pub fn guarded_full_case(id: &str) -> Option<([u8; 32], &'static [i64])> {
         .find_map(|&(name, digest, values)| (name == id).then_some((digest, values)))
 }
 
+/// Exact registered Stage2 oracle output; no arbitrary input or GPU access.
+#[must_use]
+pub fn stage2_case(id: &str, full: bool) -> Option<([u8; 32], &'static [i64])> {
+    stage2::CASES
+        .iter()
+        .find(|(name, _, values)| *name == id && (values.len() > 16) == full)
+        .map(|(_, digest, values)| (*digest, *values))
+}
+
 fn full_frame(values: &[i64]) -> Option<String> {
     if !(17..=FULL_MAX_VALUES).contains(&values.len()) {
         return None;
@@ -935,5 +993,38 @@ impl Worker for IpcWorker {
                 .unwrap_or(now);
             let _ = child.wait_until(end);
         }
+    }
+}
+
+#[cfg(test)]
+mod stage2_registration_tests {
+    use super::*;
+    #[test]
+    fn all_stage2_bindings_are_exact_and_session_scoped() {
+        let mut count = 0;
+        for (id, digest, values) in &stage2::CASES {
+            let full = values.len() > 16;
+            let session = if full {
+                STAGE2_FULL_SESSION
+            } else {
+                STAGE2_INLINE_SESSION
+            };
+            let mut binding = crate::Policy::e28_host().binding;
+            binding.fixture_id = (*id).to_string();
+            binding.session_id = session.to_string();
+            binding.output_sha256 = *digest;
+            binding.launches = 1;
+            let worker =
+                IpcWorker::new_stage2_fixture(Command::new("/bin/false"), Instant::now(), full);
+            assert_eq!(worker.expected_values(&binding).as_deref(), Some(*values));
+            binding.output_sha256 = [0; 32];
+            assert!(worker.expected_values(&binding).is_none());
+            binding.output_sha256 = *digest;
+            binding.session_id = FULL_SESSION.to_string();
+            assert!(worker.expected_values(&binding).is_none());
+            assert!(stage2_case(id, !full).is_none());
+            count += 1;
+        }
+        assert_eq!(count, 122);
     }
 }

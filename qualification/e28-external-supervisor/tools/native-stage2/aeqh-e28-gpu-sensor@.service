@@ -1,0 +1,36 @@
+[Unit]
+Description=E28 GPU qualification sensor %I (held candidate)
+[Service]
+Type=exec
+User=aeqh-e28-sensor
+Group=aeqh-e28-sensor
+WorkingDirectory=/
+ExecStart=/usr/bin/python3 -I -B /opt/aeqh-native/e28-gpu-capsule/stage2-sensor-role.py --serve
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=tmpfs
+PrivateTmp=yes
+PrivateDevices=yes
+DevicePolicy=closed
+ProtectControlGroups=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_UNIX
+InaccessiblePaths=-/run/user -/run/docker.sock -/run/podman
+CapabilityBoundingSet=
+AmbientCapabilities=
+UMask=0077
+KillMode=control-group
+SendSIGKILL=yes
+TasksMax=8
+RuntimeMaxSec=20s
+TimeoutStopSec=1s
+Restart=no
+BindPaths=/dev/nvidia0 /dev/nvidiactl /dev/nvidia-uvm
+DeviceAllow=/dev/nvidia0 rw
+DeviceAllow=/dev/nvidiactl rw
+DeviceAllow=/dev/nvidia-uvm rw

@@ -1,0 +1,10 @@
+[Unit]
+Description=E28 GPU qualification coordinator socket (held candidate)
+[Socket]
+ListenStream=/run/aeqh-e28-gpu-coordinator.sock
+SocketUser=root
+SocketGroup=alex
+SocketMode=0660
+Accept=yes
+MaxConnections=1
+RemoveOnStop=yes

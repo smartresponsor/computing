@@ -464,3 +464,95 @@ fn full_output_requires_every_byte_and_bounded_transport() {
     assert!(guarded_full_case("g8-zero-b").is_none());
     assert!(guarded_full_case("unknown").is_none());
 }
+
+#[test]
+fn stage2_managed_wire_pilots_and_wrong_output_fail_closed() {
+    use computing_gpu_supervisor::worker_ipc::stage2_case;
+    for (id, full) in [("s2-ternary-b1", false), ("s2-pentary-b33", true)] {
+        let (digest, values) = stage2_case(id, full).unwrap();
+        for mode in ["pass", "wrong", "guard_missing", "nonzero"] {
+            let mut command = Command::new("/usr/bin/python3");
+            command.args([
+                "-I",
+                "-B",
+                concat!(
+                    env!("CARGO_MANIFEST_DIR"),
+                    "/tests/fixtures/numerical_bridge.py"
+                ),
+                mode,
+            ]);
+            let clock = Clock(Instant::now());
+            let mut p = Policy::e28_host();
+            p.total_ms = 3000;
+            p.case_ms = 2000;
+            p.sample_ms = 5000;
+            p.binding.session_id = if full {
+                "e28-gold-stage2-full-held-v1"
+            } else {
+                "e28-gold-stage2-inline-held-v1"
+            }
+            .to_owned();
+            p.binding.fixture_id = id.to_owned();
+            p.binding.output_sha256 = digest;
+            p.binding.launches = 1;
+            let mut worker =
+                IpcWorker::new_stage2_fixture(command, clock.0 + Duration::from_secs(3), full);
+            let report = supervise(&p, &mut SyntheticProbe, &mut worker, &clock, true);
+            if mode == "pass" {
+                assert_eq!(report.status, Status::CandidateNumericalPassNotQualified);
+                assert_eq!(worker.verified_values(), Some(values));
+            } else {
+                assert_ne!(report.status, Status::CandidateNumericalPassNotQualified);
+                assert!(worker.verified_values().is_none());
+            }
+            assert!(!report.production_ready && !report.automatic_retry_allowed);
+        }
+    }
+}
+
+#[test]
+#[ignore = "Installed CPU-only capsule; synthetic telemetry; not GPU qualification"]
+fn stage2_native_cpu_capsule_pilots() {
+    use computing_gpu_supervisor::worker_ipc::stage2_case;
+    for (id, full) in [("s2-ternary-b1", false), ("s2-pentary-b33", true)] {
+        let (digest, values) = stage2_case(id, full).unwrap();
+        let mut command = Command::new("/usr/bin/python3");
+        command
+            .args([
+                "-I",
+                "-B",
+                concat!(
+                    env!("CARGO_MANIFEST_DIR"),
+                    "/tests/fixtures/e28-native-cpu/native-relay.py"
+                ),
+                if full {
+                    "--full-relay"
+                } else {
+                    "--guarded-relay"
+                },
+            ])
+            .env("E28_STAGE1_REHEARSAL", "cpu-only");
+        let clock = Clock(Instant::now());
+        let mut p = Policy::e28_host();
+        p.total_ms = 10_000;
+        p.case_ms = 8_000;
+        p.sample_ms = 20_000;
+        p.binding.session_id = if full {
+            "e28-gold-stage2-full-held-v1"
+        } else {
+            "e28-gold-stage2-inline-held-v1"
+        }
+        .to_owned();
+        p.binding.fixture_id = id.to_owned();
+        p.binding.output_sha256 = digest;
+        p.binding.launches = 1;
+        let mut worker =
+            IpcWorker::new_stage2_fixture(command, clock.0 + Duration::from_secs(10), full);
+        let report = supervise(&p, &mut SyntheticProbe, &mut worker, &clock, true);
+        assert_eq!(report.status, Status::CandidateNumericalPassNotQualified);
+        assert_eq!(report.worker_reaped, Some(true));
+        assert_eq!(worker.verified_values(), Some(values));
+        assert!(!report.production_ready && !report.automatic_retry_allowed);
+    }
+    println!("E28_STAGE2_RUST_NATIVE_CPU_PILOTS_PASS_NO_GPU");
+}

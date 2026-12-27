@@ -8,8 +8,8 @@ binding=job[4:-1]
 print("READY",flush=True)
 assert sys.stdin.buffer.readline(16)==b"GO\n"
 values=b"VALUES 157 40\n" if b" e28-ternary-first " in binding else b"VALUES 506\n"
-full=binding.split(b" ")[0]==b"e28-gold-stage1-full-guarded-v1"
-guarded=full or b" e28-gold-stage1-inline-guarded-v1 " in b" "+binding+b" "
+full=binding.split(b" ")[0] in (b"e28-gold-stage1-full-guarded-v1",b"e28-gold-stage2-full-held-v1")
+guarded=full or binding.split(b" ")[0] in (b"e28-gold-stage1-inline-guarded-v1",b"e28-gold-stage2-inline-held-v1")
 if guarded:
     fixture=binding.split(b" ")[1].decode("ascii")
     registry=json.loads((Path(__file__).resolve().parents[2]/"fixtures/e28-matrix-v1.json").read_text())

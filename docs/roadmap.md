@@ -9,7 +9,7 @@ Session protocol: start with selected ID and latest receipt; verify exact source
 
 ## Progress checkpoint — 2026-12-27 UTC
 
-**Current critical path:** M3.G / E28 first two supervised CUDA GEMV cases passed. Full E28 correctness matrix remains open; E29 and E30 have not started. The CPU-first research path and conditional build/reuse decision remain in scope.
+**Current critical path:** M3.G / E28 five distinct guarded CUDA cases passed (two GEMV, batched G3, signed extremum G5 and irregular tail G6; 5/13 inline and 5/21 compute Stage 1). Full E28 correctness matrix remains open; E29 and E30 have not started. The CPU-first research path and conditional build/reuse decision remain in scope.
 
 Counts are *coverage*, not estimated effort or percentage of product completion:
 - Planning: 19/22 packages drafted (86%); P19, P20, P21 outstanding; formal review not complete.
@@ -22,7 +22,7 @@ Counts are *coverage*, not estimated effort or percentage of product completion:
 | M1 Oracle/baselines | Exact scalar i64 reference; Quintrit AVX2 and BitNet corrected AVX2 paths demonstrated | Review reproducible registered benchmarks; qualify physical CPU baseline |
 | M2 Representation | Ternary/pentary packing and immutable prepared weights in prototypes | Canonical versioned format, tails, scale/quantization and sparse layouts |
 | M3 CPU execution | Existing CPU kernels, finite groups and projection screen; custom SIMD not justified yet | Decide which native kernels and physical-host tests are needed |
-| M3.G GPU | E28 Stage 0 health, supervisor and exact two CUDA GEMV cases PASS; full E28 pending | Stage 2 full bounded correctness matrix, E29 paired timing, E30 crossover design |
+| M3.G GPU | E28 Stage 0 health, supervisor and five guarded CUDA cases PASS; 145/145 CPU matrix entries PASS; full E28 pending | Finish Stage 1 (8 inline + 8 full-output), then Stage 2, E29 timing, E30 selection |
 | M4 Adaptive | Design drafted; experimental selector only | Measured dense/sparse and CPU/GPU decision policy |
 | M5 Product/model | Synthetic model-shaped projections and interface/quality specs | Real model operator, quality metrics and validated consumer |
 | M6 Hardware/economics | Local GTX 1650 verified on short tests, server plan drafted | Native R730xd/R740xd measurement, equivalent-quality value proof |
@@ -30,12 +30,12 @@ Counts are *coverage*, not estimated effort or percentage of product completion:
 
 Immediate sequence:
 1. Reconcile and review the two draft GPU PRs against current master (`8fa5b455f13fb40852f86e505afbcced3726e6cc`; PR #31 archival evidence merged). PR #32 loader and PR #33 supervisor remain open; retain the exact executed SHAs and receipts.
-2. E28 remaining matrix: exact ternary/pentary GEMV/GEMM, batched cases, irregular tails, signed extrema, overflow/bounds and explicit unsupported/invalid/zero handling. Perform offline negative tests first; only bounded separately authorized live cases; retain exact CPU oracle, telemetry and cleanup evidence.
+2. E28: 5/13 inline GPU cases and 5/21 Stage 1 GPU compute cases passed; two no-launch cases verified offline. Finish remaining 8 inline and 8 full-output Stage 1 cases, then Stage 2 (0/122 GPU) and Stage 3. Exact ternary/pentary GEMV/GEMM, signed extrema, overflow/bounds and explicit unsupported/invalid/zero handling. Perform offline negative tests first; only bounded separately authorized live cases; retain exact CPU oracle, telemetry and cleanup evidence.
 3. E29: paired identical fixtures and cold/warm prepared weights, transfers and end-to-end timings; no speed claim from kernel-only timing.
 4. E30: derive device crossover and fail-closed fallback from E29, then final E04 reuse decision; do not implement needless kernels.
 5. When physical lab servers are available, qualify CPU baselines in parallel; proceed to real model quality, economics and release decision.
 
-No new live authorization, master mutation or production activation follows from this progress checkpoint. [Exact Stage 1 receipt](../qualification/e28-external-supervisor/README.md#first-two-supervised-cuda-cases--pass-2026-12-27-utc).
+No new live authorization, master mutation or production activation follows from this progress checkpoint. [Exact Stage 1 receipt](../qualification/e28-external-supervisor/README.md#guarded-batch-a--five-distinct-cases-pass-2026-12-27-utc).
 
 ## P00 — Freeze planning snapshot (M0, RUST-1)
 - Dependencies: none
@@ -388,12 +388,12 @@ No new live authorization, master mutation or production activation follows from
 - Authorization: HOLD_OWNER_GO
 
 ## E28 — Local CUDA correctness qualification (M3.G, RUST-24)
-- Progress (2026-12-27 UTC): first two bounded supervised ternary/pentary CUDA cases passed; full matrix pending. [Evidence](../qualification/e28-external-supervisor/README.md#first-two-supervised-cuda-cases--pass-2026-12-27-utc).
+- Progress (2026-12-27 UTC): five guarded ternary/pentary CUDA cases passed; 145/145 CPU fixtures match; full Stage 1/2/3 matrix pending. [Evidence](../qualification/e28-external-supervisor/README.md#guarded-batch-a--five-distinct-cases-pass-2026-12-27-utc).
 - Dependencies: E01
 - Scope: Bounded opt-in local GTX 1650 CUDA experiment using admitted existing interfaces; exact ternary/pentary GEMV/GEMM vs independent i64 oracle; no new dependencies or production runtime.
 - Deliverable: Raw correctness and host-safety receipt
 - Acceptance: Exact results, checked bounds and tails; declared resource caps and no host error or thermal stop; unavailable capabilities reported honestly.
-- Evidence: qualification/e28-experimental archives historical unpacked and packed sm_75 PTX, inert Python source (DO NOT RUN), and sanitized manifests on baseline cdd7fb5a8223c2ede949ac7325eb6554998e8b5d. CPU oracle sources match 28b1fd9e7b74579038af2fa2d5025217b63feaae. The packed backend is not production-ready. The historical JIT size ABI defect requires host-safety requalification. The corrected Python candidate is offline review only. The Rust Driver API loader is in PR #32; the exact owner-built worker passed the two Stage 1 cases, not the full matrix.
+- Evidence: qualification/e28-experimental archives historical unpacked and packed sm_75 PTX, inert Python source (DO NOT RUN), and sanitized manifests on baseline cdd7fb5a8223c2ede949ac7325eb6554998e8b5d. CPU oracle sources match 28b1fd9e7b74579038af2fa2d5025217b63feaae. The packed backend is not production-ready. The historical JIT size ABI defect requires host-safety requalification. The corrected Python candidate is offline review only. The Rust Driver API loader is in PR #32; the exact guarded owner-built worker passed five Stage 1 cases across two supervised windows, not the full matrix.
 - Authorization: OWNER_GO_E28_CONFIRMED_2026-12-26_EXPERIMENTAL_ONLY (OD-2026-12-26-E28); Stage 1 window consumed, further live run requires a new owner-named window.
 
 ## E29 — Paired CPU/GPU projection and weight reuse screen (M3.G, RUST-24)

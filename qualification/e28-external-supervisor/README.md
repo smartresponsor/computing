@@ -486,22 +486,17 @@ tracked bytes in the exact loader archive at
 `2fcf52a61b3977bbc9c9f1f4bae4a2ae1ac1e9ff` verified independently. Rust
 log SHA-256 `39efef8615436f03800e2875e188bd065b99b1c6d71152e3c99ac3995cd4bb2e`,
 Python log `72d027fa67c023916a84534a00fc59e0e923c8ed8281e3e98c62cd0f7ef0e27d`.
-No GPU run; only the two earlier actual CUDA witnesses remain qualified.
+No GPU run during that offline matrix check. The separate guarded live status below is the current evidence.
 
-Next candidate engineering (not qualified yet): preserve the exact Stage 1
-worker; add a separately pinned Stage 2 candidate, source/fixture input
-binding and bounded case allowlist. Of these cases 85 have manageable
-inline outputs, 58 require a bounded sealed full-output receipt (actual
-bytes verified against the independent oracle, not hash-only), two require
-no provider invocation. A further missing safety witness is GPU output
-canary preservation on tail shapes: the current loader allocates exactly
-Y without guard regions, so implement guarded prefix/suffix, charge them
-to the device cap, independently read both guards back, fail on damage
-before issuing any successful result, and qualify with CPU/mock tests.
-Keep existing exact thermal/journal/deadline and reaping controls, default
-hold, no fallback on faults, one case per contained worker. Use bounded
-owner-approved windows; no stage escalation when a mandatory receipt is
-missing. Full E28 remains in progress; E29 and E30 are not started.
+Candidate engineering: 85 cases have manageable inline outputs, 58
+require bounded full-output receipt transport, and two require no provider
+invocation. Output canaries are now implemented in PR #32, with both
+guard regions included in the allocation cap and verified prior to result;
+the 13-case guarded inline worker and managed supervisor are in PRs #32
+and #33. Full-output transport remains unimplemented. Keep exact
+thermal/journal/deadline and reaping controls, default hold, no fallback on
+faults, one case per contained worker. No stage escalation when a mandatory
+receipt is missing. E29 and E30 remain not started.
 
 ### Guarded inline Stage 1 IPC (offline candidate; not authorized)
 The guarded IPC mode admits only the 13 inline cases of matrix v1 and the new
@@ -541,3 +536,51 @@ thermal and resource limits remain unchanged. A guarded CPU-only G3
 rehearsal uses the same policy, sensor and wire validation but a separate
 CPU-only relay and explicitly synthetic guard. It provides no GPU result
 or CUDA guard evidence. Run it before any new compute window.
+
+
+### Guarded batch A — five distinct cases pass (2026-12-27 UTC)
+
+Worker signed commit `e80022ad35b718a04b1f3b53b18ccb9dcbbb7005`,
+ELF SHA256 `21d4cf8ded6a3cbe0cdcd18cd784211ea7c6d47eac312b8a2ee1b90b9bf93c02`.
+The first two cases ran under supervisor `16775e746e753e6cc8a77b47e5b633e0e85420af`;
+the three additional cases ran under the preanchor-corrected supervisor
+`9ebf186414c20cf9346316a37778f9d4000952d0` (test ELF
+`af275ad75812145b2b7566b75253cf6857b54f0421da748b0de2952c5ad3881a`).
+The preanchor revision passed a separate native-sensor G3 CPU-only rehearsal
+(36 frames, max gap 105.731ms, 113 raw hashes, no GPU grant; receipt
+`fc3701045e559d26bd4369d4f024b97e6261942e3b21016012f7b9291ee10a5b`).
+All five real executions match the independently pinned i64 oracle,
+report exactly GUARDS 1, one launch, zero live bytes/exit, no errors,
+verified sensor and worker cleanup, and idle return at 6 MiB/0% GPU util.
+No GPU result is claimed for pre-GO failures or the CPU rehearsal.
+
+| Case | Actual signed i64 output | Max observation gap | Receipt SHA256 |
+| --- | --- | --- | --- |
+| e28-ternary-first | [157,40] | 104.945ms | `edae63d1f04a0b3db1c0c3fea35caaba2ed333c8a88632da9d912a5dc6afa7f3` |
+| e28-pentary-extreme | [506] | 98.940ms | `a9961ac008dde0f49cf7140481c445703b5c28dfd91ca26390ea0a37204e4f78` |
+| g3-batched-ternary | [-255,127,18,-13] | 98.977ms | `622237d18230fd4b1eaf6008eaf31686ada65a2e18af0c4ed74823468a202cbc` |
+| g5-ternary-negative | [81920] | 107.491ms | `efb5d032487c6de58f4379ae42a5754762ef839725cd66d30cfd62b43683760d` |
+| g6-ternary-tail | [-40,-98,-47,-69,69,-23,-81,-64,-52,52,-6,-64,-81,-35,35] | 150.045ms | `6ca616fbc32859992607473709429c8c9758ac4584dcef94bf7a5d5ca3547cce` |
+
+All 248 recorded raw hashes for the first two guarded passes and 318
+for the latter three were independently verified. In the latter three,
+maximum temperature was 64.0 C, peak VRAM 65 MiB and peak power 18.62 W.
+Exact original compile-tree manifest SHA256
+`3309f023f411e0dd2f5eca8fdff4c61dd544dc00334cb8477b704a527671e4ef`
+was verified before execution and after receipt collection.
+Numerical receipt hashes, respectively for G3/G5/G6:
+`0921821adc7d78042b97144abe335e788c06d95beb24f569055e9ee22704ce8b`,
+`c75071e56f73243db6da591623fea1a0536c8f881cd951807f918ba60dc98ee8`,
+`0e8b4c159403b45582c3ae7240748296250e1babf19c0c2b05d4f4fbfaae92f9`.
+
+**Coverage, not completion:** 5/13 inline Stage 1 compute cases (38%);
+5/21 total Stage 1 compute cases (24%), plus 2 no-launch CPU contract
+cases verified offline. Eight remaining inline and eight full-output
+Stage 1 compute cases pending; Stage 2 0/122 GPU; Stage 3 not started.
+All 145 CPU matrix entries passed. Immutable original fixture manifest
+status labels are planning/historical and are not rewritten, because the
+exact manifest digest is a live binding. The two owner windows are
+consumed; no automatic retry or production activation. Next: remaining
+eight inline cases in small fresh owner-authorized batches; then bounded
+full-output protocol, then Stage 2, then E29 paired timing and E30
+selection. No throughput claim follows from these correctness results.

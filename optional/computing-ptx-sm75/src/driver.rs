@@ -719,7 +719,7 @@ impl PtxLoader {
     ///
     /// [`PackedGpu::execute`]: computing_oracle::backend::PackedGpu::execute
     pub fn open() -> Result<Self, Error> {
-        Self::open_inner(false)
+        Self::open_inner(false, false)
     }
 
     /// E28 Ubuntu Gold only: independently identify the selected CUDA device
@@ -729,11 +729,22 @@ impl PtxLoader {
     /// Returns an error for a closed live gate, unavailable device, identity
     /// mismatch, or any loader failure. No fallback to another ordinal.
     pub fn open_e28_gold() -> Result<Self, Error> {
-        Self::open_inner(true)
+        Self::open_inner(true, false)
     }
 
-    fn open_inner(require_gold: bool) -> Result<Self, Error> {
-        if !crate::LIVE_QUALIFICATION_ENABLED {
+    /// Opt-in experiment-only entry for the separately pinned owner Stage 1 worker.
+    /// Default and production entry points remain held. Not a public released API.
+    /// # Errors
+    /// Refuses absent or mismatched device identity and any driver/loader fault.
+    #[cfg(feature = "e28-owner-stage1")]
+    pub fn open_e28_owner_stage1() -> Result<Self, Error> {
+        Self::open_inner(true, true)
+    }
+
+    fn open_inner(require_gold: bool, owner_stage1: bool) -> Result<Self, Error> {
+        if !(crate::LIVE_QUALIFICATION_ENABLED
+            || (owner_stage1 && require_gold && cfg!(feature = "e28-owner-stage1")))
+        {
             return Err(fault("live qualification supervisor not verified"));
         }
         let started = Instant::now();

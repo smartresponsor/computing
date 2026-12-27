@@ -35,3 +35,17 @@ preflight, telemetry continuity/cadence and a bounded run window; no
 live qualification or production claim is made here.
 
 The terminal result now includes a separate canonical `VALUES <i64> ...\n` line containing the actual output vector, emitted only after numerical equality and cleanup checks. The expected job digest is not itself result evidence. Managed numerical consumers must validate the exact values and expected little-endian digest independently, reject missing/extra/malformed output, and require EOF plus exact native manager termination/containment. The live holds are unchanged.
+
+## Isolated owner Stage 1 candidate (feature off by default)
+
+`e28-owner-stage1` is an experiment-only, separately built worker variant.
+The default executable and standard loader entry points remain held; no
+production status changes. The candidate requires the exact command
+argument `--e28-stage1-owner-candidate`, exact session binding
+`e28-gold-stage1-20261227`, one of the two original fixtures, fixed PCI,
+exact expected digest, and supervisor GO before calling the separate
+Gold-only CUDA entry. This is a trusted owner experiment, not a security
+boundary against the owner running their own binary. Only the separately
+pinned build, after a fresh preflight and run-specific owner approval, may
+be admitted by the independent managed relay. Feature tests use mocks;
+no live GPU launch in a build qualification.

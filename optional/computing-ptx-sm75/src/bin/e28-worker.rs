@@ -181,7 +181,10 @@ fn run_cuda(fixture: Fixture) -> Result<Completed, &'static str> {
         return Err("CPU_ORACLE_MISMATCH");
     }
     // No CUDA context or library access before the external GO.
+    #[cfg(not(feature = "e28-owner-stage1"))]
     let loader = PtxLoader::open_e28_gold().map_err(|_| "GPU_OPEN_FAILED")?;
+    #[cfg(feature = "e28-owner-stage1")]
+    let loader = PtxLoader::open_e28_owner_stage1().map_err(|_| "GPU_OPEN_FAILED")?;
     let result = execute(
         ExecuteRequest {
             backend: BackendId::PtxPackedSm75V1,
@@ -213,17 +216,47 @@ fn run_cuda(fixture: Fixture) -> Result<Completed, &'static str> {
     })
 }
 
+#[cfg(feature = "e28-owner-stage1")]
+fn serve_owner_stage1(
+    input: &mut impl BufRead,
+    output: &mut impl Write,
+    run: impl FnOnce(Fixture) -> Result<Completed, &'static str>,
+) -> Result<(), &'static str> {
+    let frame = read_frame(input)?;
+    let job = Job::parse(&frame)?;
+    if !job.binding.starts_with("e28-gold-stage1-20261227 ") {
+        return Err("OWNER_STAGE1_SESSION_MISMATCH");
+    }
+    // Replay only this validated first frame; READY/GO and actual values are
+    // handled by the existing protocol. No driver access until exact GO.
+    let mut replay = io::Cursor::new(frame).chain(input);
+    serve(&mut replay, output, true, run)
+}
+
 fn main() {
     const {
         assert!(!LIVE_QUALIFICATION_ENABLED);
         assert!(!PRODUCTION_READY);
     }
-    if let Err(reason) = serve(
-        &mut io::stdin().lock(),
-        &mut io::stdout().lock(),
+    let mut input = io::stdin().lock();
+    let mut output = io::stdout().lock();
+    #[cfg(not(feature = "e28-owner-stage1"))]
+    let result = serve(
+        &mut input,
+        &mut output,
         LIVE_QUALIFICATION_ENABLED,
         run_cuda,
-    ) {
+    );
+    #[cfg(feature = "e28-owner-stage1")]
+    let result = if std::env::args()
+        .skip(1)
+        .eq(["--e28-stage1-owner-candidate"])
+    {
+        serve_owner_stage1(&mut input, &mut output, run_cuda)
+    } else {
+        Err("LIVE_QUALIFICATION_DISABLED")
+    };
+    if let Err(reason) = result {
         eprintln!("{reason}");
         std::process::exit(1);
     }
@@ -248,6 +281,36 @@ mod tests {
             launches: 1,
             live_bytes: 0,
         }
+    }
+
+    #[cfg(feature = "e28-owner-stage1")]
+    #[test]
+    fn owner_stage1_requires_fixed_session_and_go() {
+        let wrong = job("e28-ternary-first", Fixture::Ternary);
+        let mut out = Vec::new();
+        assert_eq!(
+            serve_owner_stage1(
+                &mut Cursor::new(format!("{wrong}GO\n")),
+                &mut out,
+                |_| panic!("backend called")
+            ),
+            Err("OWNER_STAGE1_SESSION_MISMATCH")
+        );
+        assert_eq!(out, [] as [u8; 0]);
+        let right = wrong.replace("session-1", "e28-gold-stage1-20261227");
+        assert!(
+            serve_owner_stage1(&mut Cursor::new(right.clone()), &mut out, |_| panic!(
+                "backend called"
+            ))
+            .is_err()
+        );
+        assert_eq!(out, b"READY\n");
+        out.clear();
+        serve_owner_stage1(&mut Cursor::new(format!("{right}GO\n")), &mut out, |f| {
+            Ok(synthetic(f))
+        })
+        .unwrap();
+        assert!(out.ends_with(b"VALUES 157 40\n"));
     }
 
     #[test]

@@ -220,6 +220,23 @@ SHA256 177f8c5443b583753a6c37c66f3b32ae8057a33d2a3ad659822e915f6c89f5ca;
 [pentary raw client receipt](../qualification/e28-external-supervisor/fixtures/e29-pilot-case-1.json).
 Further GPU work requires a new bounded owner grant.
 
+## Remaining matrix campaign prepared
+
+Registered target: 16 model-shaped fixtures × 3 independent cold/warm pairs = 48 pairs
+(96 real GPU launches). The two pilot pairs count once each. The remaining 46 pairs
+are preregistered in ascending operation count within repeat rounds; both alphabets
+and both batch sizes retained. [Exact case list](../qualification/e28-external-supervisor/fixtures/e29-matrix46-cases.json),
+SHA256 6358383c10ffa6495dd7c2d43b754a7706cef907bddd289d6c17fe7b815eb428.
+The existing worker, supervisor and all sensor/safety artifacts remain byte-identical.
+A single exact owner grant renewal verifies the two prior protected receipts and raw
+outputs, requires idle sockets, and changes only the grant to an E29 batch with
+the fixed 46-case scope, at most 30 minutes. Client runs cases sequentially with
+the same two-sample <=67 C cooldown, independently verifies both actual vectors
+and timing/wire receipt, and stops on first fault or expiry; no automatic retry
+or grant extension. [Owner renewal](../qualification/e28-external-supervisor/tools/e29-owner-renew-matrix.py);
+[client](../qualification/e28-external-supervisor/tools/e29-run-batch-case.py).
+Prepared, not activated. No additional GPU evidence credited.
+
 ## Proposed paired device contract
 
 1. Use the identical E28 Stage 3 manifest and independent exact oracle, with separate

@@ -1,0 +1,41 @@
+{
+  "modes": {
+    "group1": {
+      "groups": 1658880,
+      "pack_receipt_sha256": "a193cefeb803daf06e7f90a06e117423cdbad0d785a37125009bee99d62e7c7d",
+      "pentary_groups": 104966,
+      "status": "BYTE_PARITY_PASS",
+      "unchanged_int4_groups": 1553914
+    },
+    "group10": {
+      "groups": 1658880,
+      "pack_receipt_sha256": "d1dbd8c79830303314296cf1574ea6a42d2d5648ca97dab4452746cc4ca5bb84",
+      "pentary_groups": 903286,
+      "status": "BYTE_PARITY_PASS",
+      "unchanged_int4_groups": 755594
+    },
+    "group2p5": {
+      "groups": 1658880,
+      "pack_receipt_sha256": "162a28ba306026e9ceb7ccd277fac4ac32272dca2209b9677eec7213e4306992",
+      "pentary_groups": 238020,
+      "status": "BYTE_PARITY_PASS",
+      "unchanged_int4_groups": 1420860
+    },
+    "group5": {
+      "groups": 1658880,
+      "pack_receipt_sha256": "d26d1d27d06012a1e4ec48b4b9bb7cb526d1c4d5360c3adb9b12d3cebeb3943c",
+      "pentary_groups": 459775,
+      "status": "BYTE_PARITY_PASS",
+      "unchanged_int4_groups": 1199105
+    },
+    "random5": {
+      "groups": 1658880,
+      "pack_receipt_sha256": "a83175233ae10ddbe0727e197e083e9e94447a126241d0bc6ade1503e8f500e9",
+      "pentary_groups": 459775,
+      "status": "BYTE_PARITY_PASS",
+      "unchanged_int4_groups": 1199105
+    }
+  },
+  "selection_sha256": "6c57a9f588a16f9dd603d20cec2e5733ee5f62b331fbdc6afbb6841918b0a872",
+  "status": "GROUP_BYTE_PARITY_PASS"
+}

@@ -1,6 +1,6 @@
 # E29 paired CPU/GPU projection and weight reuse screen
 
-Status: CPU reference and Quintrit AVX2 comparator measured; pure GPU timing receipt contract validated offline. Opt-in driver phase instrumentation, paired execution core and cross-language wire codec pass offline. Distinct worker entry, Rust paired supervisor and held native coordinator/relay draft now pass offline. Owner switch and exact two-pair live pilot PASS; 2/16 distinct GPU timing fixtures, one cold/warm pair per fixture. Additional repeat measurement and protected bulk audit pending.
+Status: CPU reference and Quintrit AVX2 comparator measured; pure GPU timing receipt contract validated offline. Opt-in driver phase instrumentation, paired execution core and cross-language wire codec pass offline. Distinct worker entry, Rust paired supervisor and held native coordinator/relay draft now pass offline. E29 registered timing matrix PASS: 16/16 distinct GPU timing fixtures, 48/48 cold/warm pairs, 96 actual GPU launches. Protected bulk raw audit and final E30 decision pending.
 Baseline: E28 final supervisor 28553ac1dac9b0e366fe6e4b503326a86c41b688;
 oracle/loader 3086137c232594fdd7e164d9f9d15441d38cfa78.
 No production configuration changes.
@@ -235,7 +235,64 @@ the same two-sample <=67 C cooldown, independently verifies both actual vectors
 and timing/wire receipt, and stops on first fault or expiry; no automatic retry
 or grant extension. [Owner renewal](../qualification/e28-external-supervisor/tools/e29-owner-renew-matrix.py);
 [client](../qualification/e28-external-supervisor/tools/e29-run-batch-case.py).
-Prepared, not activated. No additional GPU evidence credited.
+Owner activated this exact campaign; all 46 remaining pairs passed with the unchanged pinned profile and consumed grant.
+
+## Full registered timing matrix — 48/48 PASS
+
+All 16 cases have three exact cold/warm pairs. 96 actual GPU launches, 6,266,880
+bytes of actual independently verified numerical output, 2,800 raw sensor samples,
+144 role cleanup observations; the second grant consumed with 46 accepted and zero
+connected sockets for each role. No admitted failed attempts or retries. Stable idle
+and existing hard telemetry gates retained; passive cooldown increased as temperature
+approached 67 C, without changing the limit. Independent consolidated root raw audit
+remains pending (native per-case evidence and Bootstrap exact output/timing verification passed).
+
+Median ms, three GPU pairs per shape, packed CPU reference and optimized Quintrit
+have the prior recorded sample counts. Cold GPU API excludes context and host preparation.
+Warm GPU and Quintrit are retained-weight API paths, not equal whole-process costs.
+
+| Shape / alphabet / batch | GPU cold API | GPU warm API | GPU pair total | CPU packed warm | Quintrit AVX2 warm |
+|---|---:|---:|---:|---:|---:|
+| s3-ternary-1024x1024-b1 | 2.314 | 0.289 | 705.429 | 11.937 | 0.122 |
+| s3-ternary-1024x1024-b4 | 0.979 | 0.367 | 711.614 | 16.066 | 0.468 |
+| s3-pentary-1024x1024-b1 | 4.490 | 0.302 | 685.413 | 13.716 | unsupported |
+| s3-pentary-1024x1024-b4 | 3.968 | 0.374 | 750.489 | 19.052 | unsupported |
+| s3-ternary-2560x2560-b1 | 2.340 | 0.629 | 757.181 | 25.121 | 0.604 |
+| s3-ternary-2560x2560-b4 | 3.391 | 2.568 | 814.268 | 47.992 | 2.551 |
+| s3-pentary-2560x2560-b1 | 8.048 | 2.321 | 931.824 | 37.881 | unsupported |
+| s3-pentary-2560x2560-b4 | 8.729 | 2.391 | 880.175 | 55.351 | unsupported |
+| s3-ternary-6912x2560-b1 | 8.465 | 3.958 | 1140.756 | 83.474 | 1.510 |
+| s3-ternary-6912x2560-b4 | 9.281 | 9.685 | 1182.655 | 132.670 | 6.652 |
+| s3-pentary-6912x2560-b1 | 3.717 | 1.880 | 1165.842 | 104.113 | unsupported |
+| s3-pentary-6912x2560-b4 | 11.093 | 5.410 | 1189.469 | 147.933 | unsupported |
+| s3-ternary-2560x6912-b1 | 4.075 | 2.349 | 1129.904 | 83.505 | 1.717 |
+| s3-ternary-2560x6912-b4 | 6.774 | 5.206 | 1075.905 | 134.078 | 6.254 |
+| s3-pentary-2560x6912-b1 | 4.222 | 2.161 | 1187.950 | 107.779 | unsupported |
+| s3-pentary-2560x6912-b4 | 9.715 | 7.534 | 1188.242 | 159.130 | unsupported |
+
+**Interpretation.** GPU warm is faster than the unoptimized packed CPU reference for
+all 16 shapes. Against the exact optimized ternary AVX2 comparator, GPU has the lower
+observed median in only two of eight: 1024×1024 B4 (1.27×) and 2560×6912 B4 (1.20×).
+CPU has the lower median in the remaining six (two are near ties). Pentary has no
+equivalently optimized CPU comparator; do not claim architectural GPU superiority.
+
+Across shape medians, logical preparation is 62.8–651.7 ms, cold context/module init
+301.4–524.1 ms, close 140.4–164.4 ms. Measured whole-pair wall 685.4–1189.5 ms.
+The component sum to first result (preparation + init + API) is 547.8–1039.4 ms;
+it is not a separately timed full process wall. These costs dominate small workloads.
+Three exploratory repeats are insufficient for a robust tail latency or production
+threshold. E30 should retain optimized CPU first, consider GPU only for explicitly
+measured amortized reuse and supported shapes, and test longer retained-context
+execution under separately reviewed bounded resource and thermal gates.
+
+[Consolidated timing receipt](../qualification/e28-external-supervisor/fixtures/e29-matrix-timing-receipt.json)
+SHA256 fcc305c56618b02781604fb0405fbc1617feab3988119c3dbf03b24e32fd8fba.
+[All 48 exact original client receipts (gzip JSONL)](../qualification/e28-external-supervisor/fixtures/e29-matrix-client-receipts.jsonl.gz)
+SHA256 f3ee8098cd903eeec3f28e0a22d34bcf3982b853b4e2960746a4020cd5f201f0.
+The archive contains both actual output buffers and every timing/guard/custody witness,
+with original per-receipt SHA in the consolidated index. Revalidation script
+[e29-consolidate-matrix.py](../qualification/e28-external-supervisor/tools/e29-consolidate-matrix.py).
+No additional GPU grant or production activation is implied.
 
 ## Proposed paired device contract
 

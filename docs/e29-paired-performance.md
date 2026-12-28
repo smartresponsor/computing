@@ -1,6 +1,6 @@
 # E29 paired CPU/GPU projection and weight reuse screen
 
-Status: CPU baseline measured; GPU timing contract proposed, not implemented or authorized.
+Status: CPU reference and Quintrit AVX2 comparator measured; pure GPU timing receipt contract validated offline. GPU measurement producer, native integration and live runs not yet implemented or authorized.
 Baseline: E28 final supervisor 28553ac1dac9b0e366fe6e4b503326a86c41b688;
 oracle/loader 3086137c232594fdd7e164d9f9d15441d38cfa78.
 No production configuration changes.
@@ -34,6 +34,47 @@ Receipt SHA256 627dd78fc005e5b5fbba2e6b9311623f7475388ff943bcb28d3ea477f56990ba;
 Rust source SHA256 20599ba25a37df4ff071f5ae30c4e96e72277e327617f95b04b2e8516dca6b2a.
 Release binary 89596f81bf0ea746a5569714a3ece362e33e8baedde814711eb1672b38b1966b.
 Build and Clippy -D warnings pass on pinned Rust 1.101.0.
+
+## Optimized ternary CPU comparator (Gold)
+
+Existing Quintrit wide AVX2, exact upstream revision 7069d80c91de34178204a7baf1ee915bff62ef1c,
+locked Cargo dependency fetch followed by offline release build and Clippy -D warnings.
+Five paired repetitions per ternary shape (8/8 cases, 80/80 exact calls), Rayon threads=1,
+same Gold CPU and fixture hashes. Explicit Quintrit backend only, no fallback. Cold includes
+logical-weight validation and tiling/packing (not the same packed-import scope as the CPU
+reference); warm retains transformed weights without re-decoding or re-packing. The
+eight pentary fixtures are unsupported by this backend, not credited as comparator passes.
+
+| Shape | B1 cold/warm ms | B4 cold/warm ms |
+|---|---:|---:|
+| 1024×1024 | 11.603/0.122 | 10.934/0.468 |
+| 2560×2560 | 62.312/0.604 | 66.175/2.551 |
+| 6912×2560 | 168.444/1.510 | 167.200/6.652 |
+| 2560×6912 | 176.456/1.717 | 179.234/6.254 |
+
+The optimized CPU warm path is already much faster than the packed reference;
+using the reference alone to claim GPU speedup would be misleading. Five samples
+are descriptive medians, not reliable p95. Further BitNet comparison remains open.
+[Raw comparator receipt](../qualification/e28-external-supervisor/fixtures/e29-cpu-quintrit-receipt.json)
+SHA256 9c7b8a991faf66038a97c96ebb72a6f708f0a462a65ed6aac4adb57ce82a0d4f.
+
+## Offline receipt validator
+
+The pure [contract](../qualification/e28-external-supervisor/tools/e29-timing-contract.py)
+validates one bounded cold/warm pair against independently supplied exact identity and
+two complete output byte buffers. The 5-second cap is shared across both launches,
+not increased. The cold execution allocates three device buffers and uploads packed
+weights, activations and initialized guarded output; the warm execution allocates two,
+reuses the exact device weight copy and transfers only activations and initialized
+guarded output. Both download the full guarded result. Two guards, two synchronized
+launches, one weight upload, zero final live bytes. Timing phases are nonoverlapping host
+API intervals; unspecified overhead remains separately attributable. This validator
+cannot authenticate native custody or authorize a launch by itself.
+
+Offline tests pass for all 16 registered fixture shapes and 32 negative mutations
+(25 schema/identity/count/time/transfer failures and seven framing/order/output failures).
+Actual CUDA timing producer, socket/role integration and sealed native audit are pending.
+No live flag, device access or active profile changed.
 
 ## Proposed paired device contract
 

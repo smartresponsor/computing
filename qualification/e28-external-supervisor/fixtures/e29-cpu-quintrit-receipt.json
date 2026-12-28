@@ -1,0 +1,913 @@
+{
+  "binary_sha256": "6031fe6b3da3fc54d2f992230a759f07f7fe86b621a7be80246789dc93b7ac92",
+  "cases": [
+    {
+      "cold_median_ns": 11603277,
+      "id": "s3-ternary-1024x1024-b1",
+      "input": {
+        "alphabet": "ternary",
+        "e04_identical_ternary": true,
+        "expected_device_bytes_with_canaries": 219200,
+        "expected_values": null,
+        "id": "s3-ternary-1024x1024-b1",
+        "min_repeats": 3,
+        "output_elements": 1024,
+        "packed_sha256": "b4917210d5c5b7f697aebdd2c900b7df7b43c17f98cdf419d974382553f8f51d",
+        "shape": [
+          1,
+          1024,
+          1024
+        ],
+        "stage": 3,
+        "status": "pending",
+        "transport": "stage3-full-output",
+        "w_sha256": "3c7bde73e6d31d2cfb7868f91abee0a8140756e9c033c8d6ecc19203d9592c2c",
+        "x_sha256": "7eaab7c2edd7a76ab9dedb9c9c2382b6d944c8a8b2fc43ad44ba576d21b69740",
+        "y_sha256": "8043ff434c89f5fa411ba3210765c46743ed46a0acecb69d54d968a921aff16b"
+      },
+      "process_wall_ns": 69624512,
+      "samples": [
+        {
+          "execute_ns": 209411,
+          "host_prepare_ns": 15325312,
+          "mode": "cold",
+          "repeat": 0,
+          "retained_bytes": 210944,
+          "total_ns": 15534723
+        },
+        {
+          "execute_ns": 232544,
+          "host_prepare_ns": 15325312,
+          "mode": "warm",
+          "repeat": 0,
+          "retained_bytes": 210944,
+          "total_ns": 232544
+        },
+        {
+          "execute_ns": 126811,
+          "host_prepare_ns": 11416678,
+          "mode": "cold",
+          "repeat": 1,
+          "retained_bytes": 210944,
+          "total_ns": 11543489
+        },
+        {
+          "execute_ns": 118506,
+          "host_prepare_ns": 11416678,
+          "mode": "warm",
+          "repeat": 1,
+          "retained_bytes": 210944,
+          "total_ns": 118506
+        },
+        {
+          "execute_ns": 194911,
+          "host_prepare_ns": 11408366,
+          "mode": "cold",
+          "repeat": 2,
+          "retained_bytes": 210944,
+          "total_ns": 11603277
+        },
+        {
+          "execute_ns": 114302,
+          "host_prepare_ns": 11408366,
+          "mode": "warm",
+          "repeat": 2,
+          "retained_bytes": 210944,
+          "total_ns": 114302
+        },
+        {
+          "execute_ns": 133404,
+          "host_prepare_ns": 11665056,
+          "mode": "cold",
+          "repeat": 3,
+          "retained_bytes": 210944,
+          "total_ns": 11798460
+        },
+        {
+          "execute_ns": 121956,
+          "host_prepare_ns": 11665056,
+          "mode": "warm",
+          "repeat": 3,
+          "retained_bytes": 210944,
+          "total_ns": 121956
+        },
+        {
+          "execute_ns": 146525,
+          "host_prepare_ns": 11122728,
+          "mode": "cold",
+          "repeat": 4,
+          "retained_bytes": 210944,
+          "total_ns": 11269253
+        },
+        {
+          "execute_ns": 134106,
+          "host_prepare_ns": 11122728,
+          "mode": "warm",
+          "repeat": 4,
+          "retained_bytes": 210944,
+          "total_ns": 134106
+        }
+      ],
+      "warm_median_ns": 121956
+    },
+    {
+      "cold_median_ns": 10933858,
+      "id": "s3-ternary-1024x1024-b4",
+      "input": {
+        "alphabet": "ternary",
+        "e04_identical_ternary": true,
+        "expected_device_bytes_with_canaries": 246848,
+        "expected_values": null,
+        "id": "s3-ternary-1024x1024-b4",
+        "min_repeats": 3,
+        "output_elements": 4096,
+        "packed_sha256": "b4917210d5c5b7f697aebdd2c900b7df7b43c17f98cdf419d974382553f8f51d",
+        "shape": [
+          4,
+          1024,
+          1024
+        ],
+        "stage": 3,
+        "status": "pending",
+        "transport": "stage3-full-output",
+        "w_sha256": "3c7bde73e6d31d2cfb7868f91abee0a8140756e9c033c8d6ecc19203d9592c2c",
+        "x_sha256": "5fcfda874a24ff480b68b9c9cfd12722e340192cc4db60118b3ebb1112392441",
+        "y_sha256": "e1ffbd7090f1bec49d4bb012e75b804bc0bbef516128784046aa3a0b809836a1"
+      },
+      "process_wall_ns": 69590923,
+      "samples": [
+        {
+          "execute_ns": 520924,
+          "host_prepare_ns": 16908262,
+          "mode": "cold",
+          "repeat": 0,
+          "retained_bytes": 210944,
+          "total_ns": 17429186
+        },
+        {
+          "execute_ns": 517711,
+          "host_prepare_ns": 16908262,
+          "mode": "warm",
+          "repeat": 0,
+          "retained_bytes": 210944,
+          "total_ns": 517711
+        },
+        {
+          "execute_ns": 494647,
+          "host_prepare_ns": 10886195,
+          "mode": "cold",
+          "repeat": 1,
+          "retained_bytes": 210944,
+          "total_ns": 11380842
+        },
+        {
+          "execute_ns": 468066,
+          "host_prepare_ns": 10886195,
+          "mode": "warm",
+          "repeat": 1,
+          "retained_bytes": 210944,
+          "total_ns": 468066
+        },
+        {
+          "execute_ns": 444968,
+          "host_prepare_ns": 10488890,
+          "mode": "cold",
+          "repeat": 2,
+          "retained_bytes": 210944,
+          "total_ns": 10933858
+        },
+        {
+          "execute_ns": 461654,
+          "host_prepare_ns": 10488890,
+          "mode": "warm",
+          "repeat": 2,
+          "retained_bytes": 210944,
+          "total_ns": 461654
+        },
+        {
+          "execute_ns": 483619,
+          "host_prepare_ns": 10152492,
+          "mode": "cold",
+          "repeat": 3,
+          "retained_bytes": 210944,
+          "total_ns": 10636111
+        },
+        {
+          "execute_ns": 483317,
+          "host_prepare_ns": 10152492,
+          "mode": "warm",
+          "repeat": 3,
+          "retained_bytes": 210944,
+          "total_ns": 483317
+        },
+        {
+          "execute_ns": 492591,
+          "host_prepare_ns": 9706403,
+          "mode": "cold",
+          "repeat": 4,
+          "retained_bytes": 210944,
+          "total_ns": 10198994
+        },
+        {
+          "execute_ns": 468242,
+          "host_prepare_ns": 9706403,
+          "mode": "warm",
+          "repeat": 4,
+          "retained_bytes": 210944,
+          "total_ns": 468242
+        }
+      ],
+      "warm_median_ns": 468242
+    },
+    {
+      "cold_median_ns": 62312236,
+      "id": "s3-ternary-2560x2560-b1",
+      "input": {
+        "alphabet": "ternary",
+        "e04_identical_ternary": true,
+        "expected_device_bytes_with_canaries": 1333824,
+        "expected_values": null,
+        "id": "s3-ternary-2560x2560-b1",
+        "min_repeats": 3,
+        "output_elements": 2560,
+        "packed_sha256": "08a6e6ededaf02dbff9a6622db6126a2be027ed3eb256fd6539a3ffe27ed765f",
+        "shape": [
+          1,
+          2560,
+          2560
+        ],
+        "stage": 3,
+        "status": "pending",
+        "transport": "stage3-full-output",
+        "w_sha256": "c1859e8eae8e0a6f91268b423695d486516ebf61829d49523930ec72987d8bf5",
+        "x_sha256": "04fd3ade468f8756414cf5639ba7bd9637bd3a61cd062c150121794320200172",
+        "y_sha256": "0dbf1707910c007df3791299b7b7be2dadb1e4c39132567b1d5a3319922851ea"
+      },
+      "process_wall_ns": 347790791,
+      "samples": [
+        {
+          "execute_ns": 612157,
+          "host_prepare_ns": 81323164,
+          "mode": "cold",
+          "repeat": 0,
+          "retained_bytes": 1310720,
+          "total_ns": 81935321
+        },
+        {
+          "execute_ns": 629884,
+          "host_prepare_ns": 81323164,
+          "mode": "warm",
+          "repeat": 0,
+          "retained_bytes": 1310720,
+          "total_ns": 629884
+        },
+        {
+          "execute_ns": 668876,
+          "host_prepare_ns": 68640415,
+          "mode": "cold",
+          "repeat": 1,
+          "retained_bytes": 1310720,
+          "total_ns": 69309291
+        },
+        {
+          "execute_ns": 604394,
+          "host_prepare_ns": 68640415,
+          "mode": "warm",
+          "repeat": 1,
+          "retained_bytes": 1310720,
+          "total_ns": 604394
+        },
+        {
+          "execute_ns": 600917,
+          "host_prepare_ns": 61711319,
+          "mode": "cold",
+          "repeat": 2,
+          "retained_bytes": 1310720,
+          "total_ns": 62312236
+        },
+        {
+          "execute_ns": 572510,
+          "host_prepare_ns": 61711319,
+          "mode": "warm",
+          "repeat": 2,
+          "retained_bytes": 1310720,
+          "total_ns": 572510
+        },
+        {
+          "execute_ns": 725654,
+          "host_prepare_ns": 56603546,
+          "mode": "cold",
+          "repeat": 3,
+          "retained_bytes": 1310720,
+          "total_ns": 57329200
+        },
+        {
+          "execute_ns": 843673,
+          "host_prepare_ns": 56603546,
+          "mode": "warm",
+          "repeat": 3,
+          "retained_bytes": 1310720,
+          "total_ns": 843673
+        },
+        {
+          "execute_ns": 589734,
+          "host_prepare_ns": 56685278,
+          "mode": "cold",
+          "repeat": 4,
+          "retained_bytes": 1310720,
+          "total_ns": 57275012
+        },
+        {
+          "execute_ns": 581035,
+          "host_prepare_ns": 56685278,
+          "mode": "warm",
+          "repeat": 4,
+          "retained_bytes": 1310720,
+          "total_ns": 581035
+        }
+      ],
+      "warm_median_ns": 604394
+    },
+    {
+      "cold_median_ns": 66174666,
+      "id": "s3-ternary-2560x2560-b4",
+      "input": {
+        "alphabet": "ternary",
+        "e04_identical_ternary": true,
+        "expected_device_bytes_with_canaries": 1402944,
+        "expected_values": null,
+        "id": "s3-ternary-2560x2560-b4",
+        "min_repeats": 3,
+        "output_elements": 10240,
+        "packed_sha256": "08a6e6ededaf02dbff9a6622db6126a2be027ed3eb256fd6539a3ffe27ed765f",
+        "shape": [
+          4,
+          2560,
+          2560
+        ],
+        "stage": 3,
+        "status": "pending",
+        "transport": "stage3-full-output",
+        "w_sha256": "c1859e8eae8e0a6f91268b423695d486516ebf61829d49523930ec72987d8bf5",
+        "x_sha256": "44c645a9fe45537a9fb5da3fe94a08a05555f36bfd583c4bf9fbcde8039ac3dd",
+        "y_sha256": "ffddc200bc73cfb3e193648e89803f589befa8264c4651e39952b87472840ac3"
+      },
+      "process_wall_ns": 381701189,
+      "samples": [
+        {
+          "execute_ns": 4673930,
+          "host_prepare_ns": 76618468,
+          "mode": "cold",
+          "repeat": 0,
+          "retained_bytes": 1310720,
+          "total_ns": 81292398
+        },
+        {
+          "execute_ns": 4734023,
+          "host_prepare_ns": 76618468,
+          "mode": "warm",
+          "repeat": 0,
+          "retained_bytes": 1310720,
+          "total_ns": 4734023
+        },
+        {
+          "execute_ns": 2495605,
+          "host_prepare_ns": 71998660,
+          "mode": "cold",
+          "repeat": 1,
+          "retained_bytes": 1310720,
+          "total_ns": 74494265
+        },
+        {
+          "execute_ns": 2550980,
+          "host_prepare_ns": 71998660,
+          "mode": "warm",
+          "repeat": 1,
+          "retained_bytes": 1310720,
+          "total_ns": 2550980
+        },
+        {
+          "execute_ns": 2525360,
+          "host_prepare_ns": 60774621,
+          "mode": "cold",
+          "repeat": 2,
+          "retained_bytes": 1310720,
+          "total_ns": 63299981
+        },
+        {
+          "execute_ns": 2532694,
+          "host_prepare_ns": 60774621,
+          "mode": "warm",
+          "repeat": 2,
+          "retained_bytes": 1310720,
+          "total_ns": 2532694
+        },
+        {
+          "execute_ns": 2508287,
+          "host_prepare_ns": 59981586,
+          "mode": "cold",
+          "repeat": 3,
+          "retained_bytes": 1310720,
+          "total_ns": 62489873
+        },
+        {
+          "execute_ns": 2502679,
+          "host_prepare_ns": 59981586,
+          "mode": "warm",
+          "repeat": 3,
+          "retained_bytes": 1310720,
+          "total_ns": 2502679
+        },
+        {
+          "execute_ns": 2510669,
+          "host_prepare_ns": 63663997,
+          "mode": "cold",
+          "repeat": 4,
+          "retained_bytes": 1310720,
+          "total_ns": 66174666
+        },
+        {
+          "execute_ns": 2558556,
+          "host_prepare_ns": 63663997,
+          "mode": "warm",
+          "repeat": 4,
+          "retained_bytes": 1310720,
+          "total_ns": 2558556
+        }
+      ],
+      "warm_median_ns": 2550980
+    },
+    {
+      "cold_median_ns": 168443717,
+      "id": "s3-ternary-6912x2560-b1",
+      "input": {
+        "alphabet": "ternary",
+        "e04_identical_ternary": true,
+        "expected_device_bytes_with_canaries": 3596864,
+        "expected_values": null,
+        "id": "s3-ternary-6912x2560-b1",
+        "min_repeats": 3,
+        "output_elements": 6912,
+        "packed_sha256": "fd353b6a81424d3030abc4b2962685e87b9c4095b79009a17a550edc97c85b5d",
+        "shape": [
+          1,
+          6912,
+          2560
+        ],
+        "stage": 3,
+        "status": "pending",
+        "transport": "stage3-full-output",
+        "w_sha256": "b8eabac9e8428b8eeaf90a7683be9164b8fcb207c116cd8c00106395f5d51bfc",
+        "x_sha256": "b204a907077b20bcc3d4d52028cf2f78df09331de953f69add0f08d48da9bc5a",
+        "y_sha256": "7bb1d640cf0060a63acdd35af4ac804ee8b2997d59ca780acaf15c1633057001"
+      },
+      "process_wall_ns": 931316701,
+      "samples": [
+        {
+          "execute_ns": 1960440,
+          "host_prepare_ns": 207562940,
+          "mode": "cold",
+          "repeat": 0,
+          "retained_bytes": 3538944,
+          "total_ns": 209523380
+        },
+        {
+          "execute_ns": 1689379,
+          "host_prepare_ns": 207562940,
+          "mode": "warm",
+          "repeat": 0,
+          "retained_bytes": 3538944,
+          "total_ns": 1689379
+        },
+        {
+          "execute_ns": 1381790,
+          "host_prepare_ns": 180142266,
+          "mode": "cold",
+          "repeat": 1,
+          "retained_bytes": 3538944,
+          "total_ns": 181524056
+        },
+        {
+          "execute_ns": 1365853,
+          "host_prepare_ns": 180142266,
+          "mode": "warm",
+          "repeat": 1,
+          "retained_bytes": 3538944,
+          "total_ns": 1365853
+        },
+        {
+          "execute_ns": 1386963,
+          "host_prepare_ns": 165153231,
+          "mode": "cold",
+          "repeat": 2,
+          "retained_bytes": 3538944,
+          "total_ns": 166540194
+        },
+        {
+          "execute_ns": 1510025,
+          "host_prepare_ns": 165153231,
+          "mode": "warm",
+          "repeat": 2,
+          "retained_bytes": 3538944,
+          "total_ns": 1510025
+        },
+        {
+          "execute_ns": 1440292,
+          "host_prepare_ns": 154806984,
+          "mode": "cold",
+          "repeat": 3,
+          "retained_bytes": 3538944,
+          "total_ns": 156247276
+        },
+        {
+          "execute_ns": 1389209,
+          "host_prepare_ns": 154806984,
+          "mode": "warm",
+          "repeat": 3,
+          "retained_bytes": 3538944,
+          "total_ns": 1389209
+        },
+        {
+          "execute_ns": 1462594,
+          "host_prepare_ns": 166981123,
+          "mode": "cold",
+          "repeat": 4,
+          "retained_bytes": 3538944,
+          "total_ns": 168443717
+        },
+        {
+          "execute_ns": 2207077,
+          "host_prepare_ns": 166981123,
+          "mode": "warm",
+          "repeat": 4,
+          "retained_bytes": 3538944,
+          "total_ns": 2207077
+        }
+      ],
+      "warm_median_ns": 1510025
+    },
+    {
+      "cold_median_ns": 167200098,
+      "id": "s3-ternary-6912x2560-b4",
+      "input": {
+        "alphabet": "ternary",
+        "e04_identical_ternary": true,
+        "expected_device_bytes_with_canaries": 3770432,
+        "expected_values": null,
+        "id": "s3-ternary-6912x2560-b4",
+        "min_repeats": 3,
+        "output_elements": 27648,
+        "packed_sha256": "fd353b6a81424d3030abc4b2962685e87b9c4095b79009a17a550edc97c85b5d",
+        "shape": [
+          4,
+          6912,
+          2560
+        ],
+        "stage": 3,
+        "status": "pending",
+        "transport": "stage3-full-output",
+        "w_sha256": "b8eabac9e8428b8eeaf90a7683be9164b8fcb207c116cd8c00106395f5d51bfc",
+        "x_sha256": "af4a31ebd7cd21e97fd7903ca2a7f18aa733f54379b928b2888d6aeccaeb61cb",
+        "y_sha256": "7923859413b73d8e36aaad1914234ca15c0c6e713c92930607623b94059a8fb4"
+      },
+      "process_wall_ns": 947699714,
+      "samples": [
+        {
+          "execute_ns": 6383042,
+          "host_prepare_ns": 194357853,
+          "mode": "cold",
+          "repeat": 0,
+          "retained_bytes": 3538944,
+          "total_ns": 200740895
+        },
+        {
+          "execute_ns": 6672432,
+          "host_prepare_ns": 194357853,
+          "mode": "warm",
+          "repeat": 0,
+          "retained_bytes": 3538944,
+          "total_ns": 6672432
+        },
+        {
+          "execute_ns": 6734518,
+          "host_prepare_ns": 180872373,
+          "mode": "cold",
+          "repeat": 1,
+          "retained_bytes": 3538944,
+          "total_ns": 187606891
+        },
+        {
+          "execute_ns": 6685762,
+          "host_prepare_ns": 180872373,
+          "mode": "warm",
+          "repeat": 1,
+          "retained_bytes": 3538944,
+          "total_ns": 6685762
+        },
+        {
+          "execute_ns": 6600830,
+          "host_prepare_ns": 160599268,
+          "mode": "cold",
+          "repeat": 2,
+          "retained_bytes": 3538944,
+          "total_ns": 167200098
+        },
+        {
+          "execute_ns": 5706155,
+          "host_prepare_ns": 160599268,
+          "mode": "warm",
+          "repeat": 2,
+          "retained_bytes": 3538944,
+          "total_ns": 5706155
+        },
+        {
+          "execute_ns": 6445001,
+          "host_prepare_ns": 155644169,
+          "mode": "cold",
+          "repeat": 3,
+          "retained_bytes": 3538944,
+          "total_ns": 162089170
+        },
+        {
+          "execute_ns": 5662416,
+          "host_prepare_ns": 155644169,
+          "mode": "warm",
+          "repeat": 3,
+          "retained_bytes": 3538944,
+          "total_ns": 5662416
+        },
+        {
+          "execute_ns": 6754302,
+          "host_prepare_ns": 151515141,
+          "mode": "cold",
+          "repeat": 4,
+          "retained_bytes": 3538944,
+          "total_ns": 158269443
+        },
+        {
+          "execute_ns": 6652071,
+          "host_prepare_ns": 151515141,
+          "mode": "warm",
+          "repeat": 4,
+          "retained_bytes": 3538944,
+          "total_ns": 6652071
+        }
+      ],
+      "warm_median_ns": 6652071
+    },
+    {
+      "cold_median_ns": 176456336,
+      "id": "s3-ternary-2560x6912-b1",
+      "input": {
+        "alphabet": "ternary",
+        "e04_identical_ternary": true,
+        "expected_device_bytes_with_canaries": 3567936,
+        "expected_values": null,
+        "id": "s3-ternary-2560x6912-b1",
+        "min_repeats": 3,
+        "output_elements": 2560,
+        "packed_sha256": "ecd9947da0c5a2cec9de0ed689ab8ece833db4e66f55d6d99c8f5815f31db15a",
+        "shape": [
+          1,
+          2560,
+          6912
+        ],
+        "stage": 3,
+        "status": "pending",
+        "transport": "stage3-full-output",
+        "w_sha256": "b8eabac9e8428b8eeaf90a7683be9164b8fcb207c116cd8c00106395f5d51bfc",
+        "x_sha256": "3c6838ca2a4ac9677ce2a47477b5b2ca7775693e270ccd1bed646f7f338bb4e6",
+        "y_sha256": "438993ef6942144901a563b92557ae2ace1fd1e43449de0b01b60581a6aa2f17"
+      },
+      "process_wall_ns": 958066062,
+      "samples": [
+        {
+          "execute_ns": 1763284,
+          "host_prepare_ns": 211894754,
+          "mode": "cold",
+          "repeat": 0,
+          "retained_bytes": 3543040,
+          "total_ns": 213658038
+        },
+        {
+          "execute_ns": 3376265,
+          "host_prepare_ns": 211894754,
+          "mode": "warm",
+          "repeat": 0,
+          "retained_bytes": 3543040,
+          "total_ns": 3376265
+        },
+        {
+          "execute_ns": 1673433,
+          "host_prepare_ns": 188599616,
+          "mode": "cold",
+          "repeat": 1,
+          "retained_bytes": 3543040,
+          "total_ns": 190273049
+        },
+        {
+          "execute_ns": 1553231,
+          "host_prepare_ns": 188599616,
+          "mode": "warm",
+          "repeat": 1,
+          "retained_bytes": 3543040,
+          "total_ns": 1553231
+        },
+        {
+          "execute_ns": 2014851,
+          "host_prepare_ns": 174441485,
+          "mode": "cold",
+          "repeat": 2,
+          "retained_bytes": 3543040,
+          "total_ns": 176456336
+        },
+        {
+          "execute_ns": 1784689,
+          "host_prepare_ns": 174441485,
+          "mode": "warm",
+          "repeat": 2,
+          "retained_bytes": 3543040,
+          "total_ns": 1784689
+        },
+        {
+          "execute_ns": 1561260,
+          "host_prepare_ns": 161919732,
+          "mode": "cold",
+          "repeat": 3,
+          "retained_bytes": 3543040,
+          "total_ns": 163480992
+        },
+        {
+          "execute_ns": 1546366,
+          "host_prepare_ns": 161919732,
+          "mode": "warm",
+          "repeat": 3,
+          "retained_bytes": 3543040,
+          "total_ns": 1546366
+        },
+        {
+          "execute_ns": 1804742,
+          "host_prepare_ns": 164312831,
+          "mode": "cold",
+          "repeat": 4,
+          "retained_bytes": 3543040,
+          "total_ns": 166117573
+        },
+        {
+          "execute_ns": 1717303,
+          "host_prepare_ns": 164312831,
+          "mode": "warm",
+          "repeat": 4,
+          "retained_bytes": 3543040,
+          "total_ns": 1717303
+        }
+      ],
+      "warm_median_ns": 1717303
+    },
+    {
+      "cold_median_ns": 179233714,
+      "id": "s3-ternary-2560x6912-b4",
+      "input": {
+        "alphabet": "ternary",
+        "e04_identical_ternary": true,
+        "expected_device_bytes_with_canaries": 3650112,
+        "expected_values": null,
+        "id": "s3-ternary-2560x6912-b4",
+        "min_repeats": 3,
+        "output_elements": 10240,
+        "packed_sha256": "ecd9947da0c5a2cec9de0ed689ab8ece833db4e66f55d6d99c8f5815f31db15a",
+        "shape": [
+          4,
+          2560,
+          6912
+        ],
+        "stage": 3,
+        "status": "pending",
+        "transport": "stage3-full-output",
+        "w_sha256": "b8eabac9e8428b8eeaf90a7683be9164b8fcb207c116cd8c00106395f5d51bfc",
+        "x_sha256": "5ed2370226c506d233113272a9ad3f4cc2b74182105ba99367c46d1788e788d4",
+        "y_sha256": "0283137bae74814e200fe06dc437ef66bd6229cd11a2c1ad0d1f093c049ee824"
+      },
+      "process_wall_ns": 966159231,
+      "samples": [
+        {
+          "execute_ns": 6532164,
+          "host_prepare_ns": 201950439,
+          "mode": "cold",
+          "repeat": 0,
+          "retained_bytes": 3543040,
+          "total_ns": 208482603
+        },
+        {
+          "execute_ns": 8099856,
+          "host_prepare_ns": 201950439,
+          "mode": "warm",
+          "repeat": 0,
+          "retained_bytes": 3543040,
+          "total_ns": 8099856
+        },
+        {
+          "execute_ns": 6456923,
+          "host_prepare_ns": 174858710,
+          "mode": "cold",
+          "repeat": 1,
+          "retained_bytes": 3543040,
+          "total_ns": 181315633
+        },
+        {
+          "execute_ns": 5871789,
+          "host_prepare_ns": 174858710,
+          "mode": "warm",
+          "repeat": 1,
+          "retained_bytes": 3543040,
+          "total_ns": 5871789
+        },
+        {
+          "execute_ns": 6416622,
+          "host_prepare_ns": 156688684,
+          "mode": "cold",
+          "repeat": 2,
+          "retained_bytes": 3543040,
+          "total_ns": 163105306
+        },
+        {
+          "execute_ns": 6253725,
+          "host_prepare_ns": 156688684,
+          "mode": "warm",
+          "repeat": 2,
+          "retained_bytes": 3543040,
+          "total_ns": 6253725
+        },
+        {
+          "execute_ns": 6759623,
+          "host_prepare_ns": 172474091,
+          "mode": "cold",
+          "repeat": 3,
+          "retained_bytes": 3543040,
+          "total_ns": 179233714
+        },
+        {
+          "execute_ns": 6368312,
+          "host_prepare_ns": 172474091,
+          "mode": "warm",
+          "repeat": 3,
+          "retained_bytes": 3543040,
+          "total_ns": 6368312
+        },
+        {
+          "execute_ns": 8499938,
+          "host_prepare_ns": 152787105,
+          "mode": "cold",
+          "repeat": 4,
+          "retained_bytes": 3543040,
+          "total_ns": 161287043
+        },
+        {
+          "execute_ns": 6040162,
+          "host_prepare_ns": 152787105,
+          "mode": "warm",
+          "repeat": 4,
+          "retained_bytes": 3543040,
+          "total_ns": 6040162
+        }
+      ],
+      "warm_median_ns": 6253725
+    }
+  ],
+  "cpu_affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+  ],
+  "cpu_model": "Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz",
+  "live_authorized": false,
+  "loader_commit": "3086137c232594fdd7e164d9f9d15441d38cfa78",
+  "manifest_sha256": "e0de07f36eb16543e3f4f43b9ca34ff8610c764e99778f376c0e5b269573433a",
+  "production_ready": false,
+  "quintrit_rev": "7069d80c91de34178204a7baf1ee915bff62ef1c",
+  "rayon_threads": 1,
+  "rust_source_sha256": "0a48e7233b6dd94274a580f2249a9ccbc9f8ff01f11567371eec259a1aefe72a",
+  "schema": 1,
+  "source_sha256": "edb8585603ebf31179c4b23de979defb7fb28aa0de1b1f10329c644fb934a1cb",
+  "status": "E29_CPU_QUINTRIT_AVX2_PASS_NO_GPU",
+  "timing_scope": "release build; cold=logical validation and transformed weight preparation plus first exact API execute; warm=retained transformed weights API execute; excludes fixture I/O and expected vector comparison; not equivalent to packed-import cold scope",
+  "unsupported": [
+    "s3-pentary-1024x1024-b1",
+    "s3-pentary-1024x1024-b4",
+    "s3-pentary-2560x2560-b1",
+    "s3-pentary-2560x2560-b4",
+    "s3-pentary-6912x2560-b1",
+    "s3-pentary-6912x2560-b4",
+    "s3-pentary-2560x6912-b1",
+    "s3-pentary-2560x6912-b4"
+  ]
+}

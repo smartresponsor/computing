@@ -1,0 +1,34 @@
+import hashlib,json,pathlib,sys,shutil
+d=pathlib.Path(sys.argv[1]);p=d/'profile';o=pathlib.Path('/home/alex/smartresponse/e29-pilot-activation.pZ90as');active=pathlib.Path('/opt/aeqh-native/e28-gpu-capsule')
+sha=lambda q:hashlib.sha256(q.read_bytes()).hexdigest()
+repo=pathlib.Path('/home/alex/smartresponse/.worktrees/computing-e28-supervisor-20261226/qualification/e28-external-supervisor/fixtures/e29-pilot-prepared.json')
+pins=json.loads(repo.read_bytes())['candidate_file_sha256'];pins['stage2-sensor-role.py']='9de1f9ddb3bcb56c1cbfbc8812a13fd9202bc6e66214357a2ffb482d9f4b06ce'
+names=['admission.py','worker-contract.py','stage2-worker-role.py','stage2-coordinator.py','e29-private-worker-relay.py','e29-pair-wire.py','e29-timing-contract.py','roles.py','sensor-contract.py','stage0-preflight.py','stage2-sensor-role.py']
+manifest=sha(p/'e28-matrix-v1.json');ws=sha(p/'stage2-worker');ss=sha(p/'stage2-supervisor')
+for n in names:
+    assert sha(active/n)==pins[n],n;shutil.copyfile(active/n,p/n)
+def rep(s,a,b):
+    assert s.count(a)==1,a;return s.replace(a,b)
+a=p/'admission.py';s=a.read_text();s=rep(s,'MATRIX="e0de07f36eb16543e3f4f43b9ca34ff8610c764e99778f376c0e5b269573433a"',f'MATRIX="{manifest}"')
+s=rep(s,'m["scope"] in ("e29-pair-pilot","e29-pair-batch")','m["scope"]=="m5-real-pair-pilot"')
+s=rep(s,'rows=m["cases"];limit=MAX_PILOT if m["scope"]=="e29-pair-pilot" else MAX_BATCH','rows=m["cases"];limit=3')
+s=rep(s,'1<=len(rows)<=limit','len(rows)==limit')
+s=rep(s,'seen.add((id,rep))','seen.add((id,rep))\n    need(rows==[dict(fixture="m5-bitnet-ffn-up0-b1",repeat=i,output_sha256=registry["m5-bitnet-ffn-up0-b1"]["y_sha256"]) for i in (1,2,3)],"M5_EXACT_SCOPE")');a.write_text(s)
+a=p/'worker-contract.py';s=a.read_text();s=rep(s,'WORKER_SHA="9f6b3a856815a5ae3f1b4230cdbd3112831ac32e9c58c9f6e0d038e7e7974b1d"',f'WORKER_SHA="{ws}"');s=rep(s,'WORKER_BYTES=1652960',f'WORKER_BYTES={(p/"stage2-worker").stat().st_size}');s=rep(s,'m["scope"] in ("e29-pair-pilot","e29-pair-batch")','m["scope"]=="m5-real-pair-pilot"');a.write_text(s)
+a=p/'stage2-worker-role.py';s=a.read_text();s=rep(s,'SUPERVISOR_SHA="03720353f865586474788f2fb65470db44b9221212e929bf8be3a779773b77d3"',f'SUPERVISOR_SHA="{ss}"');a.write_text(s)
+a=p/'stage2-coordinator.py';s=a.read_text();s=rep(s,'SUPERVISOR_BYTES=2628384',f'SUPERVISOR_BYTES={(p/"stage2-supervisor").stat().st_size}');a.write_text(s)
+s=(o/'run-e29-pilot-case.py').read_text();assert sha(o/'run-e29-pilot-case.py')==pins['run-e29-pilot-case.py']
+s=rep(s,'CASES_SHA="810724cd81d79d7ed2adb2849906539b13bb687ffc9d97f1dbb6db7fa4cb7820"',f'CASES_SHA="{sha(p/"cases.json")}"')
+for name in names+['e28-matrix-v1.json']:
+    old=pins[name];new=sha(p/name)
+    if old!=new:s=rep(s,f'"{name}":"{old}"',f'"{name}":"{new}"')
+s=rep(s,'sys.argv[1:] in (["0"],["1"])','sys.argv[1:] in (["0"],["1"],["2"])')
+s=rep(s,'m["scope"]=="e29-pair-pilot"','m["scope"]=="m5-real-pair-pilot"')
+s=rep(s,'status="E29_PILOT_PAIR_PASS"','status="M5_REAL_GPU_PAIR_PASS"')
+(p/'run-m5-real-case.py').write_text(s)
+for f in p.iterdir(): f.chmod(0o500 if f.name in ('stage2-worker','stage2-supervisor') else 0o400)
+p.chmod(0o700)
+pins={f.name:sha(f) for f in p.iterdir() if f.is_file()}
+(d/'profile-pins.json').write_text(json.dumps(pins,sort_keys=True,indent=2)+'\n')
+print(json.dumps(pins,sort_keys=True));print('ELF_BYTES', (p/'stage2-worker').stat().st_size,(p/'stage2-supervisor').stat().st_size)
+

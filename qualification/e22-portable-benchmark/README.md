@@ -3,6 +3,8 @@
 Status: DRAFT / HOLD_OWNER_GO. No live runner, host enrollment, runtime activation, or permission is created by this package. Read the decision plan in [docs/m5-campaign-closeout-r730-decision-plan.md](../../docs/m5-campaign-closeout-r730-decision-plan.md) first. The previous Gold B=1 actual operator was exact but slower than upstream; custom full-model candidate is not admitted. Do not spend on integration merely to fill a comparison cell.
 
 ## What transfers
+- `p11-r730-readiness.md` and `collect_host.py`: reviewed P11 / Muse historical owner record and prepared bounded read-only inventory (no host claim).
+- `cpu-agent-capacity-plan.md`: prospective reference-only alternative for physical-core and multi-session scaling; mutually exclusive with original comparator campaign and same overall time/run budget.
 - `protocol.json`: immutable proposed model/source pins, context capacities, prompts, planned limits and decision criteria. Gold SHA pins identify historical bytes; a server rebuild must be separately identified (source, compiler, options, binaries and libraries). Verify the GGUF model hash before use.
 - `matrix.py`: offline plan enumeration only; outputs HOLD rows, not execution commands. Baseline-only is the default, one socket and one sequence. B=4 means **four concurrent independent sequences**, not CLI token batch or microbatch. The currently pinned CLI source does not implement a demonstrated concurrent sequence interface; B=4 and candidate comparisons remain unsupported until separately qualified. Do not label `-b 4` as four requests.
 - `test_matrix.py`: unit tests; no GPU, model load, subprocess, network or stress.

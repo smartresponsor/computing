@@ -1,0 +1,94 @@
+{
+  "status": "F2_AVX2_EXACT_PASS_NO_GPU",
+  "preregistration": "9e7c701a6b0bc067f8ed3cd486be720880f0ee67",
+  "f1_measured_commit": "bcdcee67163488bb2c17313c8e801bb0d0e09d41",
+  "input_pins": {
+    "group22": "e88ecb4c0cbbea8744404e59c48825fac3fdb77f7987c1223dc0981e94f77536",
+    "group19": "045b06ef27a6dcf1ae9a149c3d04211b73ba3e4df2a595cd25d8f31286946cee",
+    "fp16": "0e0c9155cf8950222aad52afc6934761168b50b41911c8c93ea15eb31fb6ad98"
+  },
+  "compiler": "GCC 13.3.0 -O3 -mavx2 -fno-tree-vectorize -std=c11 -Wall -Wextra -Werror -pedantic",
+  "host": "Gold i7-9750H",
+  "affinity": "logical CPU 0; not exclusive",
+  "dot_fixtures": 5376,
+  "full_groups": 1658880,
+  "full_digits": 106168320,
+  "operator_timed_rounds": 28,
+  "operator_verified_vectors": 160,
+  "operator_columns": [
+    "materialized22",
+    "materialized19",
+    "predecoded",
+    "local22",
+    "local19",
+    "prep22",
+    "prep19"
+  ],
+  "median_ns": {
+    "576x1536x1": [
+      517114,
+      545359,
+      75213,
+      517101,
+      709852,
+      430021,
+      462488
+    ],
+    "576x1536x4": [
+      653102,
+      709502,
+      242713,
+      703735,
+      867835,
+      403998,
+      465236
+    ],
+    "1536x576x1": [
+      482070,
+      562764,
+      109523,
+      527423,
+      714090,
+      398365,
+      464427
+    ],
+    "1536x576x4": [
+      658470,
+      721040,
+      257678,
+      716099,
+      877028,
+      403717,
+      463981
+    ]
+  },
+  "gate": "STOP: no registered promising full-operator result for group-local dense19 SIMD",
+  "gate_ratios": {
+    "576x1536x1": {
+      "local19_vs_local22": 1.3727530985242729,
+      "local19_vs_materialized19": 1.3016233343540677,
+      "materialized19_vs_materialized22": 1.0546204511964479
+    },
+    "576x1536x4": {
+      "local19_vs_local22": 1.2331843662742368,
+      "local19_vs_materialized19": 1.223160752189564,
+      "materialized19_vs_materialized22": 1.0863571080780643
+    },
+    "1536x576x1": {
+      "local19_vs_local22": 1.3539227527051343,
+      "local19_vs_materialized19": 1.268897797300467,
+      "materialized19_vs_materialized22": 1.1673906279171076
+    },
+    "1536x576x4": {
+      "local19_vs_local22": 1.2247301001677142,
+      "local19_vs_materialized19": 1.2163375124819704,
+      "materialized19_vs_materialized22": 1.0950233116163226
+    }
+  },
+  "raw_log_sha256": "22b0a88947710d1f9135f1d2a9043da7475ef9df44f638d0ec19c678b78ba40a",
+  "f1_include_sha256": "7afa434db91877b513f269e66612e4fc1b642739b79d7c681de58f9146032512",
+  "source_sha256": "bd88b5a25ce0356011bfe06a7694beea3ec32382def678910e2c340b84cc70d5",
+  "binary_sha256": "a9726298228e31987758e1f59b6eed11535ebf9e881b5638cfe4f990eb63c281",
+  "raw_evidence_location": "/home/alex/smartresponse/computing-fused-f2.DgKZrd",
+  "live_authorized": false
+}

@@ -97,7 +97,10 @@ static int matrix(const uint8_t *old,const uint8_t *dense,const uint8_t *sc,cons
     }
     free(s);free(want);free(got);free(x);return 1;
 }
-int main(int argc,char **argv){
+#ifndef FUSED_F1_ENTRY
+#define FUSED_F1_ENTRY main
+#endif
+int FUSED_F1_ENTRY(int argc,char **argv){
     const size_t n=1658880;tables();
     if(argc!=4||!fixtures()||!fixture_fast())return 1;
     uint8_t *old=load(argv[1],n*22),*dense=load(argv[2],n*19),*sc=load(argv[3],n*2),*ref=malloc(n*64),*out=malloc(n*64);

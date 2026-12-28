@@ -1,0 +1,42 @@
+{
+  "repo": "HuggingFaceTB/SmolLM2-135M",
+  "revision": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+  "license": "apache-2.0",
+  "files": {
+    "README.md": {
+      "rfilename": "README.md",
+      "blobId": "4049f762cb41ec6f526936c9af80ae216048bc74",
+      "size": 6340
+    },
+    "config.json": {
+      "rfilename": "config.json",
+      "blobId": "ccf3dac2f33905d152adbdf3886b5e38a4eb7579",
+      "size": 704
+    },
+    "model.safetensors": {
+      "rfilename": "model.safetensors",
+      "blobId": "ed736e4e5f39dd99c5d435bf84c0d8c222839b1b",
+      "size": 269060552,
+      "lfs": {
+        "sha256": "80521b40281d6ce74e35c9282c22539e75aa0ac8578892b2a59955ef78d55da1",
+        "size": 269060552,
+        "pointerSize": 134
+      }
+    },
+    "special_tokens_map.json": {
+      "rfilename": "special_tokens_map.json",
+      "blobId": "f6652f246cb895ca1edfb16d10b57917b266e335",
+      "size": 831
+    },
+    "tokenizer.json": {
+      "rfilename": "tokenizer.json",
+      "blobId": "f922b1797f0c88e71addc8393787831f2477a4bd",
+      "size": 2104556
+    },
+    "tokenizer_config.json": {
+      "rfilename": "tokenizer_config.json",
+      "blobId": "d45192775d58298087a1fedf5967fe5b63b091ab",
+      "size": 3658
+    }
+  }
+}

@@ -1,0 +1,406 @@
+{
+  "actual_launches": 96,
+  "actual_output_bytes": 6266880,
+  "archive_sha256": "f3ee8098cd903eeec3f28e0a22d34bcf3982b853b4e2960746a4020cd5f201f0",
+  "idle_note": "independent journal export unavailable: Command '['/usr/bin/journalctl', '--boot=f6043cc4c37a412095105726b556900d', '--unit=aeqh-e28-gpu-sensor@*.service', '--since=2026-12-28 01:29:04 UTC', '--until=2026-12-28 01:55:42 UTC', '--grep=E28_IDLE_OBSERVATION', '--output=cat', '--no-pager']' timed out after 25 seconds",
+  "independent_idle_streaks_both": 0,
+  "issues": [],
+  "limits": "Relative temperature/power/baseline not independently derivable absent captured baseline. Per-case coordinator verified gates and idle return; no production qualification.",
+  "matrix_sha256": "fcc305c56618b02781604fb0405fbc1617feab3988119c3dbf03b24e32fd8fba",
+  "maxima": {
+    "gap_ms": 181.0,
+    "power_w": 22.32,
+    "temperature_c": 70.12,
+    "vram_mib": 73.0
+  },
+  "pairs_verified": 48,
+  "production_ready": false,
+  "sensor_samples": 2800,
+  "status": "E29_PROTECTED_RAW_AUDIT_PASS",
+  "verified": [
+    {
+      "campaign": "80879f3de6564b5695e5531686f0aee6",
+      "fixture": "s3-ternary-1024x1024-b1",
+      "index": 0,
+      "native_receipt_sha256": "0c4818420a23a484ba9e5041c4398ffb3ee91eb804333c42975239ff74210ba2",
+      "nonce": "87ee87588c984bdf8dac57a28ea10e80",
+      "repeat": 1
+    },
+    {
+      "campaign": "80879f3de6564b5695e5531686f0aee6",
+      "fixture": "s3-pentary-1024x1024-b1",
+      "index": 1,
+      "native_receipt_sha256": "42983c909c56367ae9cfc541dd4e3f57cc6e9c18e6abf76f45cfe88e0ddb8b91",
+      "nonce": "973aaae1b13f458ea41ff5e5d32a5b18",
+      "repeat": 1
+    },
+    {
+      "campaign": "432a2c7bc28541edbfec1f16cd72b729",
+      "fixture": "s3-pentary-1024x1024-b4",
+      "index": 0,
+      "native_receipt_sha256": "17712a5dbd6fd2aac1f89479e87b4adbbe16cb3f9bea1a206fc0dd52caf9161a",
+      "nonce": "3b6c98cc443544d6be7feb0b0a5cbfdf",
+      "repeat": 1
+    },
+    {
+      "campaign": "432a2c7bc28541edbfec1f16cd72b729",
+      "fixture": "s3-ternary-1024x1024-b4",
+      "index": 1,
+      "native_receipt_sha256": "2d3d00b6629c2ac04f4e64136c2398fa68308812e17f3205a94de8757a9a5c32",
+      "nonce": "39472b236a9e4036b46ffcb458876a1d",
+      "repeat": 1
+    },
+    {
+      "campaign": "432a2c7bc28541edbfec1f16cd72b729",
+      "fixture": "s3-pentary-2560x2560-b1",
+      "index": 2,
+      "native_receipt_sha256": "25071a4dd0986f835e155b076819a6d9b290f4ddf34b6a5e2cb59040b5c52061",
+      "nonce": "2d0142a77c5d4a49a5d6db72655462f7",
+      "repeat": 1
+    },
+    {
+      "campaign": "432a2c7bc28541edbfec1f16cd72b729",
+      "fixture": "s3-ternary-2560x2560-b1",
+      "index": 3,
+      "native_receipt_sha256": "bf4591ed0606266f8da8507094d8d687754e005afe397dc3d7e0aafb304f31f9",
+      "nonce": "c58b18c5b4d6494ea61672a59002ad7f",
+      "repeat": 1
+    },
+    {
+      "campaign": "432a2c7bc28541edbfec1f16cd72b729",
+      "fixture": "s3-pentary-2560x6912-b1",
+      "index": 4,
+      "native_receipt_sha256": "425572f85b21ee593d79c9934e1d46662b4d057849e012332f4bd0dcc7543060",
+      "nonce": "a8ceba255c584bd6b98592ba979b9c3c",
+      "repeat": 1
+    },
+    {
+      "campaign": "432a2c7bc28541edbfec1f16cd72b729",
+      "fixture": "s3-ternary-2560x6912-b1",
+      "index": 5,
+      "native_receipt_sha256": "33a584fbef4d870890e6216c74e4f606eeafb3e2c7552e9fbc791859264b5bca",
+      "nonce": "4d0722c5d1ce4d66a7aaad556eaf4dd6",
+      "repeat": 1
+    },
+    {
+      "campaign": "432a2c7bc28541edbfec1f16cd72b729",
+      "fixture": "s3-pentary-6912x2560-b1",
+      "index": 6,
+      "native_receipt_sha256": "79b41a6170330021f9225583672ab0fff1183d2481e86fcc3edc1558e7493f99",
+      "nonce": "3cc8128adcd1417a83bd66a9ebe3f590",
+      "repeat": 1
+    },
+    {
+      "campaign": "432a2c7bc28541edbfec1f16cd72b729",
+      "fixture": "s3-ternary-6912x2560-b1",
+      "index": 7,
+      "native_receipt_sha256": "5e4d4fb565a9a36dd9434bf2aa318e7e5cefbfe729d7d2419192e4f87d48c6af",
+      "nonce": "81aa275f7ba34627bf9c2aa9a515e701",
+      "repeat": 1
+    },
+    {
+      "campaign": "432a2c7bc28541edbfec1f16cd72b729",
+      "fixture": "s3-pentary-2560x2560-b4",
+      "index": 8,
+      "native_receipt_sha256": "c31d27f2b5be39c290ec0b93b77e8018936a381e02d979f4c860f324b880f791",
+      "nonce": "f2de2e7fa5f2464c8e308c7f90c266d2",
+      "repeat": 1
+    },
+    {
+      "campaign": "432a2c7bc28541edbfec1f16cd72b729",
+      "fixture": "s3-ternary-2560x2560-b4",
+      "index": 9,
+      "native_receipt_sha256": "2297dae948b40c78ea2ddb25175c6308db24732a3558511e50873272bae07f00",
+      "nonce": "f059dd41806e489aaa31a40219ac8e94",
+      "repeat": 1
+    },
+    {
+      "campaign": "432a2c7bc28541edbfec1f16cd72b729",
+      "fixture": "s3-pentary-2560x6912-b4",
+      "index": 10,
+      "native_receipt_sha256": "0f3288070d2419b2e4d55f8d0f0a51ead1cd274fc6e52c877382ad104d4508fb",
+      "nonce": "3ba7c6672d3940c9a8cf708195bc653d",
+      "repeat": 1
+    },
+    {
+      "campaign": "432a2c7bc28541edbfec1f16cd72b729",
+      "fixture": "s3-ternary-2560x6912-b4",
+      "index": 11,
+      "native_receipt_sha256": "3b260e316359c43dc75ac8cfc3fd5594204441b4f69cb3154b4c02f0a72a2ec4",
+      "nonce": "a6597e65ec5c41f0a0026162c769acc7",
+      "repeat": 1
+    },
+    {
+      "campaign": "432a2c7bc28541edbfec1f16cd72b729",
+      "fixture": "s3-pentary-6912x2560-b4",
+      "index": 12,
+      "native_receipt_sha256": "88687ef3905a483e893d2dd14e2715eb035f91b73614958f492da742c3fcb99b",
+      "nonce": "6962660644624acf9f24606ea253dc64",
+      "repeat": 1
+    },
+    {
+      "campaign": "432a2c7bc28541edbfec1f16cd72b729",
+      "fixture": "s3-ternary-6912x2560-b4",
+      "index": 13,
+      "native_receipt_sha256": "ccefe8f332030144b87640cfffdfdb5ed321f5ed150aae2e4cc5e557785367ce",
+      "nonce": "a38b4a5a678f4381aec724ea15d86503",
+      "repeat": 1
+    },
+    {
+      "campaign": "432a2c7bc28541edbfec1f16cd72b729",
+      "fixture": "s3-pentary-1024x1024-b1",
+      "index": 14,
+      "native_receipt_sha256": "59abb5a8fadbb4445a257ee683070bb5bd45e2e21b655d6a12534a0f9276ec63",
+      "nonce": "95c00fbd4bb44c6fa6e3569f06511598",
+      "repeat": 2
+    },
+    {
+      "campaign": "432a2c7bc28541edbfec1f16cd72b729",
+      "fixture": "s3-ternary-1024x1024-b1",
+      "index": 15,
+      "native_receipt_sha256": "cb6ff9c417119a27ef9f1a2efdfbdb9d0c9afcbb57e28c5d55872f844ac7d4ac",
+      "nonce": "c09a5ebb2ea442a68b448d648204da70",
+      "repeat": 2
+    },
+    {
+      "campaign": "432a2c7bc28541edbfec1f16cd72b729",
+      "fixture": "s3-pentary-1024x1024-b4",
+      "index": 16,
+      "native_receipt_sha256": "8a539bef71ce60dbdf9be66ddef86c4033829f20bdd7063dba530e3f8afbcb34",
+      "nonce": "4bcb37305a574dac997b17352861062d",
+      "repeat": 2
+    },
+    {
+      "campaign": "432a2c7bc28541edbfec1f16cd72b729",
+      "fixture": "s3-ternary-1024x1024-b4",
+      "index": 17,
+      "native_receipt_sha256": "1259a4689bbe7c86862e4b36d921ce690b564fab2d4465c78836b4dbdf181e88",
+      "nonce": "c24a0d0aa1c341ba93dd48ce0fba1da1",
+      "repeat": 2
+    },
+    {
+      "campaign": "432a2c7bc28541edbfec1f16cd72b729",
+      "fixture": "s3-pentary-2560x2560-b1",
+      "index": 18,
+      "native_receipt_sha256": "feecdfc813e95d765f2431cf8f3795f4d4f035a8ce00b5239ecd8ff33c8417b9",
+      "nonce": "388623a05436412d98a888a70eaa0c64",
+      "repeat": 2
+    },
+    {
+      "campaign": "432a2c7bc28541edbfec1f16cd72b729",
+      "fixture": "s3-ternary-2560x2560-b1",
+      "index": 19,
+      "native_receipt_sha256": "be9b7d862b117f51f73a1d2325925bd8f294154ff53c4d40d01341cb85583776",
+      "nonce": "a16acc3e1cda477e94301367c082515e",
+      "repeat": 2
+    },
+    {
+      "campaign": "432a2c7bc28541edbfec1f16cd72b729",
+      "fixture": "s3-pentary-2560x6912-b1",
+      "index": 20,
+      "native_receipt_sha256": "c0c3028597d362ae68715f530be6b41d3681e3ecb1936490d732118f4684e1a3",
+      "nonce": "819b31e6af7c449b9072eb8908a29fa8",
+      "repeat": 2
+    },
+    {
+      "campaign": "432a2c7bc28541edbfec1f16cd72b729",
+      "fixture": "s3-ternary-2560x6912-b1",
+      "index": 21,
+      "native_receipt_sha256": "d44e211ebe8dbef439746b5ded9d680238cb05c8bf1a180cd53678b0e95944ee",
+      "nonce": "5da5fd80d5f740e99d9231711dd87a7e",
+      "repeat": 2
+    },
+    {
+      "campaign": "432a2c7bc28541edbfec1f16cd72b729",
+      "fixture": "s3-pentary-6912x2560-b1",
+      "index": 22,
+      "native_receipt_sha256": "5ad8bee582a4f8a6545921b6fbb46f9f94d7d84156997fa898e0cef22b26dee3",
+      "nonce": "5c2567debdbf4bf69d48e78f87d64ce4",
+      "repeat": 2
+    },
+    {
+      "campaign": "432a2c7bc28541edbfec1f16cd72b729",
+      "fixture": "s3-ternary-6912x2560-b1",
+      "index": 23,
+      "native_receipt_sha256": "9afee47b76cf470e77d12a7e7323978263811100aec58a65ed5f727181b1bda7",
+      "nonce": "249670edec7747648b2cc90a39ed2f30",
+      "repeat": 2
+    },
+    {
+      "campaign": "432a2c7bc28541edbfec1f16cd72b729",
+      "fixture": "s3-pentary-2560x2560-b4",
+      "index": 24,
+      "native_receipt_sha256": "238d48400143ea733412e446c302389ed94540284643c49dff470fbcdf377d39",
+      "nonce": "f1b2366e0f6940c2b533db2d2395f26d",
+      "repeat": 2
+    },
+    {
+      "campaign": "432a2c7bc28541edbfec1f16cd72b729",
+      "fixture": "s3-ternary-2560x2560-b4",
+      "index": 25,
+      "native_receipt_sha256": "d15d38a40d83d640477ce2a102807c63703756f974ec9d0c5732d1e820cf26fa",
+      "nonce": "4442be957e3c4957ad4056862e54d185",
+      "repeat": 2
+    },
+    {
+      "campaign": "432a2c7bc28541edbfec1f16cd72b729",
+      "fixture": "s3-pentary-2560x6912-b4",
+      "index": 26,
+      "native_receipt_sha256": "6cec16a505e6538d543c854b8496b28ebf1fc846b0172f44e4752867689637cf",
+      "nonce": "90388b30b37a400a8a1d42475da75c2a",
+      "repeat": 2
+    },
+    {
+      "campaign": "432a2c7bc28541edbfec1f16cd72b729",
+      "fixture": "s3-ternary-2560x6912-b4",
+      "index": 27,
+      "native_receipt_sha256": "f84cceabc3ae2f32ff38517b10a8d2683c7d8b7e495e9a2c8cd6ce0c866266d6",
+      "nonce": "bf0fbdd0837d4cc99a4a4a63794b0246",
+      "repeat": 2
+    },
+    {
+      "campaign": "432a2c7bc28541edbfec1f16cd72b729",
+      "fixture": "s3-pentary-6912x2560-b4",
+      "index": 28,
+      "native_receipt_sha256": "96c68a10799c27217ed946914ef09b3d3525f3bbc71623ebb398879546cef827",
+      "nonce": "89defaf8054d4c8bb268b3038ff354c4",
+      "repeat": 2
+    },
+    {
+      "campaign": "432a2c7bc28541edbfec1f16cd72b729",
+      "fixture": "s3-ternary-6912x2560-b4",
+      "index": 29,
+      "native_receipt_sha256": "d2831ee67f53a19182ff0471acec24630582d197252b2c0fc9732cded7663e79",
+      "nonce": "1abc1522242c40588fb408146f53e54e",
+      "repeat": 2
+    },
+    {
+      "campaign": "432a2c7bc28541edbfec1f16cd72b729",
+      "fixture": "s3-pentary-1024x1024-b1",
+      "index": 30,
+      "native_receipt_sha256": "1080611dbd0e693048e7fe6da4c86e58edac865ae5a5aee686b26fc9a505354e",
+      "nonce": "8d4ce4e2bf1e4140a962c10431d80ad1",
+      "repeat": 3
+    },
+    {
+      "campaign": "432a2c7bc28541edbfec1f16cd72b729",
+      "fixture": "s3-ternary-1024x1024-b1",
+      "index": 31,
+      "native_receipt_sha256": "039f436c09d7a8c0dc6c813af1e5213bfc34f8ba83fd8e840420b4565df5fc91",
+      "nonce": "8e0d37335af342a4882ceb47ccae9429",
+      "repeat": 3
+    },
+    {
+      "campaign": "432a2c7bc28541edbfec1f16cd72b729",
+      "fixture": "s3-pentary-1024x1024-b4",
+      "index": 32,
+      "native_receipt_sha256": "7cd6de4751c386989695c8c60a5f3f756e3d532d2dc34490bbd0c1c455cef9b3",
+      "nonce": "5f509a2ef3a0439db6b3dd3d0f27bcbd",
+      "repeat": 3
+    },
+    {
+      "campaign": "432a2c7bc28541edbfec1f16cd72b729",
+      "fixture": "s3-ternary-1024x1024-b4",
+      "index": 33,
+      "native_receipt_sha256": "d80a221a18170251bd0cbb061bd3160936250848341ee0fa4f5eab6909d4fff3",
+      "nonce": "27190815e34c46389afa7b422a13271c",
+      "repeat": 3
+    },
+    {
+      "campaign": "432a2c7bc28541edbfec1f16cd72b729",
+      "fixture": "s3-pentary-2560x2560-b1",
+      "index": 34,
+      "native_receipt_sha256": "f05c0fb41d753475a73a4c2ea86ceef8fcb5c445c7768a8bb6fed244efde33e3",
+      "nonce": "cd11d4bee1ec47afa44db9ee00c40ebf",
+      "repeat": 3
+    },
+    {
+      "campaign": "432a2c7bc28541edbfec1f16cd72b729",
+      "fixture": "s3-ternary-2560x2560-b1",
+      "index": 35,
+      "native_receipt_sha256": "d80333762e00232428aaa30e5aebf760e09d2c0963e0dccb252132ee0ad2caf0",
+      "nonce": "61d3aee963ce484499b3eb0b22c57b5d",
+      "repeat": 3
+    },
+    {
+      "campaign": "432a2c7bc28541edbfec1f16cd72b729",
+      "fixture": "s3-pentary-2560x6912-b1",
+      "index": 36,
+      "native_receipt_sha256": "59c654efa75d81e9646d73a155288dd7b67575e12a89c85d327d5a70185277ff",
+      "nonce": "e9f2a9b1033a42e993a7c11612130ee7",
+      "repeat": 3
+    },
+    {
+      "campaign": "432a2c7bc28541edbfec1f16cd72b729",
+      "fixture": "s3-ternary-2560x6912-b1",
+      "index": 37,
+      "native_receipt_sha256": "2c4ae2254645262537b549f4b46399acf40572afbe78088bbcab777035db2551",
+      "nonce": "df59c4b89ba14e0499def8debafdbfc9",
+      "repeat": 3
+    },
+    {
+      "campaign": "432a2c7bc28541edbfec1f16cd72b729",
+      "fixture": "s3-pentary-6912x2560-b1",
+      "index": 38,
+      "native_receipt_sha256": "2fae1bb8a15dd85df7b50aa1b8d68fbba8d344e29f1c47078b831b586d645c3a",
+      "nonce": "c1d5ede91691417892221a7e8d896fdb",
+      "repeat": 3
+    },
+    {
+      "campaign": "432a2c7bc28541edbfec1f16cd72b729",
+      "fixture": "s3-ternary-6912x2560-b1",
+      "index": 39,
+      "native_receipt_sha256": "5c1ad9ec3d4f6163b7cc551b6d9d48cff9db31dcc04ba55b76bab63a19d2c495",
+      "nonce": "c6e871f394f84cd386d2540649b06e43",
+      "repeat": 3
+    },
+    {
+      "campaign": "432a2c7bc28541edbfec1f16cd72b729",
+      "fixture": "s3-pentary-2560x2560-b4",
+      "index": 40,
+      "native_receipt_sha256": "79dda9b8faa3d4a308a511c2af215fae9ce994fbbc4fe376be4a4e18acefd170",
+      "nonce": "91bc4e2718a34a438e5890c82b27f243",
+      "repeat": 3
+    },
+    {
+      "campaign": "432a2c7bc28541edbfec1f16cd72b729",
+      "fixture": "s3-ternary-2560x2560-b4",
+      "index": 41,
+      "native_receipt_sha256": "8b6869aac54f1ab5b7a1ad95aebfefe119b7deab4d789da9f2116153652e8986",
+      "nonce": "9bc0ba8872e54120a7d4d532c8e79488",
+      "repeat": 3
+    },
+    {
+      "campaign": "432a2c7bc28541edbfec1f16cd72b729",
+      "fixture": "s3-pentary-2560x6912-b4",
+      "index": 42,
+      "native_receipt_sha256": "45c583fd93d0af29f48fda64431493af26c1f81ddb5c3961417185096eae16b4",
+      "nonce": "5b1479b5d18c4135b3fdebbe7059d5ec",
+      "repeat": 3
+    },
+    {
+      "campaign": "432a2c7bc28541edbfec1f16cd72b729",
+      "fixture": "s3-ternary-2560x6912-b4",
+      "index": 43,
+      "native_receipt_sha256": "00b8f9d96e10ef709bc54b4602f8a224c92bda8dca30db61498d4bca57b1d99a",
+      "nonce": "d43411fd28cd47fabeadd1aeea0b2c49",
+      "repeat": 3
+    },
+    {
+      "campaign": "432a2c7bc28541edbfec1f16cd72b729",
+      "fixture": "s3-pentary-6912x2560-b4",
+      "index": 44,
+      "native_receipt_sha256": "1ab742335bed5ea33848f3fd2379945446ba871797b4f9ce13e010e3fcde179f",
+      "nonce": "af21082f69a64b28bee532af8038303f",
+      "repeat": 3
+    },
+    {
+      "campaign": "432a2c7bc28541edbfec1f16cd72b729",
+      "fixture": "s3-ternary-6912x2560-b4",
+      "index": 45,
+      "native_receipt_sha256": "8bf7a20bf873418173f80f321303d26e2075f3822dfe15a9ca3e08ab797d8d58",
+      "nonce": "4f65ea726771458d9273b73e3abb8100",
+      "repeat": 3
+    }
+  ]
+}

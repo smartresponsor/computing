@@ -1,6 +1,6 @@
 # E29 paired CPU/GPU projection and weight reuse screen
 
-Status: CPU reference and Quintrit AVX2 comparator measured; pure GPU timing receipt contract validated offline. Opt-in driver phase instrumentation, paired execution core and cross-language wire codec pass offline. Distinct worker entry, Rust paired supervisor and held native coordinator/relay draft now pass offline. E29 registered timing matrix PASS: 16/16 distinct GPU timing fixtures, 48/48 cold/warm pairs, 96 actual GPU launches. Protected bulk raw audit and final E30 decision pending.
+Status: CPU reference and Quintrit AVX2 comparator measured; pure GPU timing receipt contract validated offline. Opt-in driver phase instrumentation, paired execution core and cross-language wire codec pass offline. Distinct worker entry, Rust paired supervisor and held native coordinator/relay draft now pass offline. E29 registered timing matrix PASS: 16/16 distinct GPU timing fixtures, 48/48 cold/warm pairs, 96 actual GPU launches. Protected bulk raw audit PASS; E30 design proposal recorded.
 Baseline: E28 final supervisor 28553ac1dac9b0e366fe6e4b503326a86c41b688;
 oracle/loader 3086137c232594fdd7e164d9f9d15441d38cfa78.
 No production configuration changes.
@@ -73,7 +73,7 @@ cannot authenticate native custody or authorize a launch by itself.
 
 Offline tests pass for all 16 registered fixture shapes and 32 negative mutations
 (25 schema/identity/count/time/transfer failures and seven framing/order/output failures).
-Driver phase instrumentation is now available as an offline-qualified patch. Paired execution core, wire codec, distinct worker entry and held native data-plane draft pass offline. Sealed native live audit remains pending.
+Driver phase instrumentation is now available as an offline-qualified patch. Paired execution core, wire codec, distinct worker entry and held native data-plane draft pass offline. At this offline checkpoint, sealed native live audit was pending; now see final audit below.
 No live flag, device access or active profile changed.
 
 ## CUDA driver instrumentation (offline only)
@@ -203,7 +203,7 @@ One device weight upload per pair, two synchronized launches/two output
 guard checks; zero final live allocation. 32,768 exact numerical bytes,
 102 sensor samples and six role cleanup observations. Both outputs from
 each pair were independently verified by the client with input, wire,
-timing and artifact identities. The protected bulk raw audit is pending.
+timing and artifact identities. The protected bulk raw audit was pending at this pilot checkpoint; final audit below passed.
 
 The first ternary warm GPU API latency of 0.289 ms is slower than the
 existing exact optimized Quintrit AVX2 CPU warm median of 0.122 ms for this
@@ -244,8 +244,7 @@ bytes of actual independently verified numerical output, 2,800 raw sensor sample
 144 role cleanup observations; the second grant consumed with 46 accepted and zero
 connected sockets for each role. No admitted failed attempts or retries. Stable idle
 and existing hard telemetry gates retained; passive cooldown increased as temperature
-approached 67 C, without changing the limit. Independent consolidated root raw audit
-remains pending (native per-case evidence and Bootstrap exact output/timing verification passed).
+approached 67 C, without changing the limit. Independent consolidated root raw audit PASS (all native protected receipts and Bootstrap exact output/timing verification passed).
 
 Median ms, three GPU pairs per shape, packed CPU reference and optimized Quintrit
 have the prior recorded sample counts. Cold GPU API excludes context and host preparation.
@@ -328,5 +327,25 @@ No additional GPU grant or production activation is implied.
    allocation/reuse count mismatch, resource fault and cleanup. No activation until
    offline qualification and new bounded owner authorization.
 
-No crossover or GPU performance result is claimed. E30 remains held until a comparable
-CPU/GPU receipt supports a device-selection decision.
+Historical preregistration above is superseded by the measured E29 receipt and
+[E30 device-selection design](e30-device-selection-decision.md); no measured
+long-horizon crossover or production dispatch is qualified.
+
+## Final protected raw audit — 2026-12-28 UTC
+
+Owner read-only audit independently validated 48/48 protected paired ledgers,
+96 actual launches, 6,266,880 exact output bytes and 2,800 raw sensor frames.
+All raw hashes and reconstructed wire match the indexed client bytes; no
+extra/missing ledger entries, no flagged records in captured kernel windows.
+Peaks: 70.12 C, 22.32 W, 73 MiB, 181 ms raw sensor gap. No case issues.
+Independent idle-streak journal export timed out; status UNKNOWN, not zero
+actual idle streaks. Relative thermal/power baseline not independently
+derivable from the export; original native coordinator verified those gates
+and idle return. No new GPU or service action. [Audit receipt](../qualification/e28-external-supervisor/fixtures/e29-protected-raw-audit.json)
+SHA256 358dd465bcccf5f4278c16822580d2be3954f3d3216842503b0b4281b397fda3;
+[exact owner audit script](../qualification/e28-external-supervisor/tools/e29-audit-protected.py).
+E29 completes bounded registered timing qualification; E30 is a design, not
+a measured production crossover or automatic selection.
+
+The original matrix index is intentionally immutable: its historical
+\`root_bulk_audit\` pending field is superseded by the separate protected audit.

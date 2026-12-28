@@ -183,3 +183,8 @@ See `docs/e04-model-projections.md`.
   dispatch, speedup/readiness claims, license grant (D08 remains
   open), release, or production activation. Draft PR #31 remains
   draft until brought into the recorded scope frame.
+
+## OD-2026-12-28-E30-MODEL-FIRST — Research sequence
+
+- Owner confirmed after E30 proceed to one real model (2026-12-27 20:03 CST), then reiterated continuation of the agreed plan; no additional synthetic campaigns merely for coverage.
+- E30 decision design only: CPU-first, explicit bounded selection, no production activation. Model choice, license, actual execution and any new live scope are separately reviewed. Physical server CPU qualification can progress independently. See [E30 decision](e30-device-selection-decision.md).

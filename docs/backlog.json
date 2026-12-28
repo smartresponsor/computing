@@ -903,9 +903,10 @@
       "deliverable": "Paired raw timing, correctness and resource receipt",
       "acceptance": "Same input hashes and exact discrete outputs; cold/warm and transfer-inclusive costs reported; no speedup claim based solely on kernel time.",
       "phase": "execution",
-      "status": "not_started",
-      "authorization": "HOLD_OWNER_GO",
-      "sessionBudget": "one bounded qualification checkpoint"
+      "status": "in_progress",
+      "authorization": "OWNER_GO_E29_CONSUMED",
+      "sessionBudget": "one bounded qualification checkpoint",
+      "notes": "Registered screen: 48/48 pairs, 96 actual launches, protected raw audit 48/48 PASS. Independent idle-streak journal export UNKNOWN. All grants consumed; no production qualification. See docs/e29-paired-performance.md."
     },
     {
       "id": "E30",
@@ -919,9 +920,10 @@
       "deliverable": "Decision receipt and proposed planner contract",
       "acceptance": "Measured evidence supports adopt/extend/stop, stable mathematical contracts, no automatic production dispatch or network execution.",
       "phase": "execution",
-      "status": "not_started",
-      "authorization": "HOLD_OWNER_GO",
-      "sessionBudget": "one bounded decision checkpoint"
+      "status": "in_progress",
+      "authorization": "OWNER_GO_E30_DESIGN_ONLY",
+      "sessionBudget": "one bounded decision checkpoint",
+      "notes": "Evidence-backed design recorded in docs/e30-device-selection-decision.md; CPU-first, no measured long-horizon crossover, no automatic GPU. Owner directs one real model next; implementation/live activation held."
     }
   ],
   "source_tasks": [

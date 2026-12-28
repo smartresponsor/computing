@@ -1,0 +1,40 @@
+CPU=0
+ROUND=1 MODE=reference
+REAL_UPSTREAM_GRAPH_PASS repeat=0 B=1 threads=1 elements=6912 elapsed_ns=4353721
+REAL_UPSTREAM_GRAPH_PASS repeat=1 B=1 threads=1 elements=6912 elapsed_ns=1625002
+REAL_UPSTREAM_GRAPH_PASS repeat=2 B=1 threads=1 elements=6912 elapsed_ns=1553198
+REAL_UPSTREAM_GRAPH_PASS repeat=3 B=1 threads=1 elements=6912 elapsed_ns=4889409
+REAL_UPSTREAM_GRAPH_PASS repeat=4 B=1 threads=1 elements=6912 elapsed_ns=3367257
+ROUND=1 MODE=candidate
+PREPARE_NS=210609419 RETAINED_BYTES=3538944
+REAL_QUINTRIT_FULL_OPERATOR_PASS repeat=0 B=1 elements=6912 quant_ns=43291 kernel_api_ns=906323 epilogue_ns=25693 total_ns=975307
+REAL_QUINTRIT_FULL_OPERATOR_PASS repeat=1 B=1 elements=6912 quant_ns=41310 kernel_api_ns=848739 epilogue_ns=25696 total_ns=915745
+REAL_QUINTRIT_FULL_OPERATOR_PASS repeat=2 B=1 elements=6912 quant_ns=31958 kernel_api_ns=681243 epilogue_ns=21772 total_ns=734973
+REAL_QUINTRIT_FULL_OPERATOR_PASS repeat=3 B=1 elements=6912 quant_ns=26594 kernel_api_ns=572687 epilogue_ns=21703 total_ns=620984
+REAL_QUINTRIT_FULL_OPERATOR_PASS repeat=4 B=1 elements=6912 quant_ns=26635 kernel_api_ns=781218 epilogue_ns=22448 total_ns=830301
+ROUND=2 MODE=candidate
+PREPARE_NS=79711987 RETAINED_BYTES=3538944
+REAL_QUINTRIT_FULL_OPERATOR_PASS repeat=0 B=1 elements=6912 quant_ns=31347 kernel_api_ns=590639 epilogue_ns=21842 total_ns=643828
+REAL_QUINTRIT_FULL_OPERATOR_PASS repeat=1 B=1 elements=6912 quant_ns=29064 kernel_api_ns=679090 epilogue_ns=21903 total_ns=730057
+REAL_QUINTRIT_FULL_OPERATOR_PASS repeat=2 B=1 elements=6912 quant_ns=27207 kernel_api_ns=570713 epilogue_ns=21709 total_ns=619629
+REAL_QUINTRIT_FULL_OPERATOR_PASS repeat=3 B=1 elements=6912 quant_ns=26325 kernel_api_ns=575114 epilogue_ns=21789 total_ns=623228
+REAL_QUINTRIT_FULL_OPERATOR_PASS repeat=4 B=1 elements=6912 quant_ns=26179 kernel_api_ns=580431 epilogue_ns=21763 total_ns=628373
+ROUND=2 MODE=reference
+REAL_UPSTREAM_GRAPH_PASS repeat=0 B=1 threads=1 elements=6912 elapsed_ns=3684177
+REAL_UPSTREAM_GRAPH_PASS repeat=1 B=1 threads=1 elements=6912 elapsed_ns=847230
+REAL_UPSTREAM_GRAPH_PASS repeat=2 B=1 threads=1 elements=6912 elapsed_ns=508225
+REAL_UPSTREAM_GRAPH_PASS repeat=3 B=1 threads=1 elements=6912 elapsed_ns=454342
+REAL_UPSTREAM_GRAPH_PASS repeat=4 B=1 threads=1 elements=6912 elapsed_ns=462884
+ROUND=3 MODE=reference
+REAL_UPSTREAM_GRAPH_PASS repeat=0 B=1 threads=1 elements=6912 elapsed_ns=576018
+REAL_UPSTREAM_GRAPH_PASS repeat=1 B=1 threads=1 elements=6912 elapsed_ns=505778
+REAL_UPSTREAM_GRAPH_PASS repeat=2 B=1 threads=1 elements=6912 elapsed_ns=470683
+REAL_UPSTREAM_GRAPH_PASS repeat=3 B=1 threads=1 elements=6912 elapsed_ns=456317
+REAL_UPSTREAM_GRAPH_PASS repeat=4 B=1 threads=1 elements=6912 elapsed_ns=466602
+ROUND=3 MODE=candidate
+PREPARE_NS=88120266 RETAINED_BYTES=3538944
+REAL_QUINTRIT_FULL_OPERATOR_PASS repeat=0 B=1 elements=6912 quant_ns=35529 kernel_api_ns=644882 epilogue_ns=24356 total_ns=704767
+REAL_QUINTRIT_FULL_OPERATOR_PASS repeat=1 B=1 elements=6912 quant_ns=33944 kernel_api_ns=643374 epilogue_ns=24306 total_ns=701624
+REAL_QUINTRIT_FULL_OPERATOR_PASS repeat=2 B=1 elements=6912 quant_ns=30917 kernel_api_ns=658357 epilogue_ns=24450 total_ns=713724
+REAL_QUINTRIT_FULL_OPERATOR_PASS repeat=3 B=1 elements=6912 quant_ns=29959 kernel_api_ns=650735 epilogue_ns=24377 total_ns=705071
+REAL_QUINTRIT_FULL_OPERATOR_PASS repeat=4 B=1 elements=6912 quant_ns=30089 kernel_api_ns=1098248 epilogue_ns=26510 total_ns=1154847

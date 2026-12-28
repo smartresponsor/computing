@@ -1,0 +1,32 @@
+{
+  "baseline": "3086137c232594fdd7e164d9f9d15441d38cfa78",
+  "default_clippy": "PASS",
+  "default_tests": 20,
+  "execution_scope": "offline mock FFI, exact E28 held worker regressions, no CUDA library/device opened; worker timing-pair producer and native role integration pending",
+  "format": "PASS",
+  "ignored_real_gpu_per_configuration": 1,
+  "live_authorized": false,
+  "patch_sha256": "7fcdfb814804f2631e4f52e98b9f623c23a1dbb751627ea0e2e4a5f724318bde",
+  "production_ready": false,
+  "qualifier_sha256": "8829fe9ce625887ce84ff5a83c6e6b63e0b45e1d79f7fa1f2f76e1ae6187a3ca",
+  "release_build": "PASS",
+  "rust": "rustc 1.101.0 (4fe83d837 2026-12-22)",
+  "schema": 1,
+  "sha256": {
+    "logs/build.log": "9a2cc3d19edbf583ece0526eb43aee6f331e695ac8967edf95e9dfdc98736edb",
+    "logs/default-clippy.log": "36624e05f0820de223afabb56340c30371aea253be3c3d22cd164cff15275f3f",
+    "logs/default-test.log": "732746b968021827d899ff91172a599d386343fe611aff1e95d3e2e2bc6953b4",
+    "logs/fmt.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "logs/timing-clippy.log": "2d0ac683a7169ca2780b46c90d7f6285037b32532c162b4e404311b3b8e1766b",
+    "logs/timing-test.log": "c0f71c1e8add2744eb15d820b32d6980f162e9ac30dc340403ffe51d346f8548",
+    "rustc.txt": "7893324e54cb308d1ae294433c23fa24fa6b63a2411a1423caca73693783249a",
+    "target/release/e28-worker": "51513a60116ad7b404a15c8a9d1caf44ce8b650babb37ed64370a849bb95e1a7",
+    "tree/optional/computing-ptx-sm75/Cargo.toml": "75aad17d03cbf1edc477e0ec132ae965b4d528e63536e4cab4a5e68f9948817a",
+    "tree/optional/computing-ptx-sm75/src/driver.rs": "0fcf7f64424664a40909d094c50b2b9803dc75d77068f83470939c2abc298137",
+    "tree/optional/computing-ptx-sm75/src/lib.rs": "0b829908903e7ff21ed3dbb495c55ecabf7846f72f6523d54078a86c0ee00e9d",
+    "tree/optional/computing-ptx-sm75/src/timing.rs": "c5503a20873a22c1b671ddb105baa83a4b2dbaa864e7b304acb3c7d04796f6e2"
+  },
+  "status": "E29_DRIVER_TIMING_OFFLINE_PASS_NO_GPU",
+  "timing_clippy": "PASS",
+  "timing_tests": 22
+}

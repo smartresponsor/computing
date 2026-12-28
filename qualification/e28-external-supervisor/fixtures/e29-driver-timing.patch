@@ -1,0 +1,451 @@
+--- a/optional/computing-ptx-sm75/Cargo.toml
++++ b/optional/computing-ptx-sm75/Cargo.toml
+@@ -11,6 +11,7 @@
+ default = []
+ e28-owner-stage1 = []
+ e28-owner-stage2 = []
++e29-timing = []
+ 
+ [dependencies]
+ computing-oracle = { path = "../.." }
+--- a/optional/computing-ptx-sm75/src/driver.rs
++++ b/optional/computing-ptx-sm75/src/driver.rs
+@@ -315,6 +315,8 @@
+             launches: Cell::new(0),
+             output_guard_checks: Cell::new(0),
+             weight_allocs: Cell::new(0),
++            #[cfg(feature = "e29-timing")]
++            timing: Cell::new(Some(crate::TimingSnapshot::default())),
+             started,
+             poisoned: Cell::new(false),
+             _thread: PhantomData,
+@@ -322,7 +324,18 @@
+     }
+ }
+ 
++#[derive(Clone, Copy)]
++pub(crate) enum Phase {
++    Alloc,
++    H2d,
++    LaunchSync,
++    D2h,
++    Free,
++}
++
+ struct ContextState {
++    #[cfg(feature = "e29-timing")]
++    timing: Cell<Option<crate::TimingSnapshot>>,
+     api: Api,
+     ctx: *mut c_void,
+     ternary: *mut c_void,
+@@ -402,6 +415,33 @@
+ }
+ 
+ impl ContextState {
++    // This wrapper preserves the original call's result and cleanup semantics.
++    // A failed operation or counter overflow invalidates evidence, not cleanup.
++    // The receiver is only used by the optional instrumentation build.
++    #[cfg_attr(not(feature = "e29-timing"), allow(clippy::unused_self))]
++    fn measured<T>(
++        &self,
++        phase: Phase,
++        bytes: u64,
++        f: impl FnOnce() -> Result<T, Error>,
++    ) -> Result<T, Error> {
++        #[cfg(feature = "e29-timing")]
++        let start = Instant::now();
++        let result = f();
++        #[cfg(feature = "e29-timing")]
++        self.timing.set(if result.is_ok() {
++            self.timing.get().and_then(|old| {
++                let ns = u64::try_from(start.elapsed().as_nanos()).ok()?;
++                old.record(phase, ns, bytes)
++            })
++        } else {
++            None
++        });
++        #[cfg(not(feature = "e29-timing"))]
++        let _ = (phase, bytes);
++        result
++    }
++
+     fn destroy_checked(&mut self) -> Result<(), Error> {
+         if self.ctx.is_null() {
+             return Ok(());
+@@ -499,11 +539,13 @@
+         let mut ptr = 0_u64;
+         // SAFETY: the context is current, `nbytes` is non-zero, and `ptr` is
+         // an out parameter of cuMemAlloc_v2.
+-        self.within_context(|| {
+-            let rc = unsafe { (self.api.mem_alloc)(&raw mut ptr, nbytes) };
+-            self.checked_call(rc, "cuMemAlloc_v2 failed")?;
+-            self.live.set(next);
+-            Ok(ptr)
++        self.measured(Phase::Alloc, width, || {
++            self.within_context(|| {
++                let rc = unsafe { (self.api.mem_alloc)(&raw mut ptr, nbytes) };
++                self.checked_call(rc, "cuMemAlloc_v2 failed")?;
++                self.live.set(next);
++                Ok(ptr)
++            })
+         })
+     }
+ 
+@@ -514,10 +556,16 @@
+         self.admit_work()?;
+         // SAFETY: `src` stays borrowed for this synchronous HtoD. `dst` is a
+         // live allocation of at least `src.len()` bytes in the current context.
+-        self.within_context(|| {
+-            let rc = unsafe { (self.api.hto_d)(dst, src.as_ptr().cast(), src.len()) };
+-            self.checked_call(rc, "cuMemcpyHtoD_v2 failed")
+-        })
++        self.measured(
++            Phase::H2d,
++            u64::try_from(src.len()).unwrap_or(u64::MAX),
++            || {
++                self.within_context(|| {
++                    let rc = unsafe { (self.api.hto_d)(dst, src.as_ptr().cast(), src.len()) };
++                    self.checked_call(rc, "cuMemcpyHtoD_v2 failed")
++                })
++            },
++        )
+     }
+ 
+     fn copy_to_host(&self, src: u64, dst: &mut [u8]) -> Result<(), Error> {
+@@ -527,10 +575,16 @@
+         self.admit_work()?;
+         // SAFETY: `dst` is writable for its length. `src` addresses that many
+         // live device bytes. DtoH completes before it returns.
+-        self.within_context(|| {
+-            let rc = unsafe { (self.api.d_to_h)(dst.as_mut_ptr().cast(), src, dst.len()) };
+-            self.checked_call(rc, "cuMemcpyDtoH_v2 failed")
+-        })
++        self.measured(
++            Phase::D2h,
++            u64::try_from(dst.len()).unwrap_or(u64::MAX),
++            || {
++                self.within_context(|| {
++                    let rc = unsafe { (self.api.d_to_h)(dst.as_mut_ptr().cast(), src, dst.len()) };
++                    self.checked_call(rc, "cuMemcpyDtoH_v2 failed")
++                })
++            },
++        )
+     }
+ 
+     fn release(&self, ptr: u64, bytes: u64) -> Result<(), Error> {
+@@ -539,11 +593,13 @@
+         }
+         // Cleanup remains possible for poisoned/expired contexts; failure
+         // stays charged and context destruction releases remaining allocations.
+-        self.within_context(|| {
+-            let rc = unsafe { (self.api.mem_free)(ptr) };
+-            self.checked_call(rc, "cuMemFree_v2 failed")?;
+-            self.live.set(self.live.get().saturating_sub(bytes));
+-            Ok(())
++        self.measured(Phase::Free, bytes, || {
++            self.within_context(|| {
++                let rc = unsafe { (self.api.mem_free)(ptr) };
++                self.checked_call(rc, "cuMemFree_v2 failed")?;
++                self.live.set(self.live.get().saturating_sub(bytes));
++                Ok(())
++            })
+         })
+     }
+ 
+@@ -588,33 +644,35 @@
+         // SAFETY: `function` is a loaded entry. The six parameter pointers
+         // address the locals above and remain valid for the call. Grid and
+         // block sizes are non-zero. The stream is the null default stream.
+-        self.within_context(|| {
+-            let rc = unsafe {
+-                (self.api.launch)(
+-                    function,
+-                    grid,
+-                    1,
+-                    1,
+-                    BLOCK,
+-                    1,
+-                    1,
+-                    0,
+-                    ptr::null_mut(),
+-                    params.as_mut_ptr(),
+-                    ptr::null_mut(),
+-                )
+-            };
+-            self.checked_call(rc, "cuLaunchKernel failed")?;
+-            // SAFETY: synchronizes the same current context that launched.
+-            let rc = unsafe { (self.api.sync)() };
+-            self.checked_call(rc, "cuCtxSynchronize failed")?;
+-            if started.elapsed() > LAUNCH_LIMIT {
+-                self.poisoned.set(true);
+-                return Err(fault("gpu launch exceeded 5s"));
+-            }
+-            self.admit_work()?;
+-            self.launches.set(self.launches.get().saturating_add(1));
+-            Ok(())
++        self.measured(Phase::LaunchSync, 0, || {
++            self.within_context(|| {
++                let rc = unsafe {
++                    (self.api.launch)(
++                        function,
++                        grid,
++                        1,
++                        1,
++                        BLOCK,
++                        1,
++                        1,
++                        0,
++                        ptr::null_mut(),
++                        params.as_mut_ptr(),
++                        ptr::null_mut(),
++                    )
++                };
++                self.checked_call(rc, "cuLaunchKernel failed")?;
++                // SAFETY: synchronizes the same current context that launched.
++                let rc = unsafe { (self.api.sync)() };
++                self.checked_call(rc, "cuCtxSynchronize failed")?;
++                if started.elapsed() > LAUNCH_LIMIT {
++                    self.poisoned.set(true);
++                    return Err(fault("gpu launch exceeded 5s"));
++                }
++                self.admit_work()?;
++                self.launches.set(self.launches.get().saturating_add(1));
++                Ok(())
++            })
+         })
+     }
+ }
+@@ -942,6 +1000,18 @@
+     #[must_use]
+     pub fn live_bytes(&self) -> u64 {
+         self.state.live.get()
++    }
++
++    /// Cumulative host monotonic phase timing for this exact loader context.
++    /// A poisoned context or invalidated counter never yields a timing receipt.
++    #[cfg(feature = "e29-timing")]
++    #[must_use]
++    pub fn timing_snapshot(&self) -> Option<crate::TimingSnapshot> {
++        if self.state.poisoned.get() {
++            None
++        } else {
++            self.state.timing.get()
++        }
+     }
+ 
+     /// Successfully synchronized launch count.
+@@ -1555,6 +1625,8 @@
+             launches: Cell::new(0),
+             output_guard_checks: Cell::new(0),
+             weight_allocs: Cell::new(0),
++            #[cfg(feature = "e29-timing")]
++            timing: Cell::new(Some(crate::TimingSnapshot::default())),
+             started: Instant::now(),
+             poisoned: Cell::new(false),
+             _thread: PhantomData,
+@@ -1599,6 +1671,85 @@
+         assert_eq!(DESTROYED.with(Cell::get), 22);
+         assert_eq!(STACK.with(|x| x.borrow().clone()), vec![11]);
+     }
++    #[cfg(feature = "e29-timing")]
++    unsafe extern "C" fn timed_mock_launch(
++        function: *mut c_void,
++        grid_x: u32,
++        _: u32,
++        _: u32,
++        block_x: u32,
++        _: u32,
++        _: u32,
++        _: u32,
++        _: *mut c_void,
++        params: *mut *mut c_void,
++        _: *mut *mut c_void,
++    ) -> i32 {
++        if function == handle(43) && grid_x == 1 && block_x == BLOCK && !params.is_null() {
++            0
++        } else {
++            999
++        }
++    }
++    #[cfg(feature = "e29-timing")]
++    unsafe extern "C" fn timed_mock_sync() -> i32 {
++        0
++    }
++
++    #[cfg(feature = "e29-timing")]
++    #[test]
++    fn mock_timing_counts_successful_operations_and_invalidates_faults() {
++        let mut state = state();
++        state.api.mem_alloc = output_alloc;
++        state.api.mem_free = output_free;
++        state.api.hto_d = output_upload;
++        state.api.d_to_h = output_download;
++        state.api.launch = timed_mock_launch;
++        state.api.sync = timed_mock_sync;
++        let state = std::rc::Rc::new(state);
++        let before = state.timing.get().unwrap();
++        let buffer = DeviceMem::upload(&state, &[1, 2, 3, 4]).unwrap();
++        let mut raw = [0_u8; 4];
++        state.copy_to_host(buffer.ptr, &mut raw).unwrap();
++        assert_eq!(raw, [1, 2, 3, 4]);
++        buffer.free().unwrap();
++        let delta = state.timing.get().unwrap().delta_since(before).unwrap();
++        for phase in [delta.alloc, delta.h2d, delta.d2h, delta.free] {
++            assert_eq!(phase.calls, 1);
++            assert_eq!(phase.bytes, 4);
++        }
++        assert_eq!(delta.launch_sync.calls, 0);
++        let before_launch = state.timing.get().unwrap();
++        for _ in 0..2 {
++            state
++                .launch(
++                    1,
++                    123,
++                    456,
++                    789,
++                    LaunchDims {
++                        batch: 1,
++                        rows: 1,
++                        cols: 1,
++                    },
++                )
++                .unwrap();
++        }
++        let launches = state
++            .timing
++            .get()
++            .unwrap()
++            .delta_since(before_launch)
++            .unwrap();
++        assert_eq!(launches.launch_sync.calls, 2);
++        assert_eq!(launches.launch_sync.bytes, 0);
++        assert_eq!(state.launches.get(), 2);
++        assert_eq!(state.live.get(), 0);
++        assert!(state.release(123, 4).is_err());
++        assert!(state.timing.get().is_none());
++        assert!(state.poisoned.get());
++    }
++
+     #[test]
+     fn mock_failed_free_retains_charge_and_restores_context() {
+         let s = state();
+--- a/optional/computing-ptx-sm75/src/lib.rs
++++ b/optional/computing-ptx-sm75/src/lib.rs
+@@ -8,6 +8,10 @@
+ #![deny(unsafe_code)]
+ 
+ mod driver;
++#[cfg(feature = "e29-timing")]
++mod timing;
++#[cfg(feature = "e29-timing")]
++pub use timing::{PhaseMeasure, TimingSnapshot};
+ 
+ pub use driver::PtxLoader;
+ 
+--- /dev/null
++++ b/optional/computing-ptx-sm75/src/timing.rs
+@@ -0,0 +1,104 @@
++//! Opt-in host monotonic timing counters for E29. No device event or new FFI.
++#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
++/// One successful phase's cumulative host wall interval, call count and bytes.
++pub struct PhaseMeasure {
++    /// Host nanoseconds (includes context binding/restoration).
++    pub ns: u64,
++    /// Successful calls.
++    pub calls: u64,
++    /// Actual requested bytes, zero for launch/synchronize.
++    pub bytes: u64,
++}
++impl PhaseMeasure {
++    fn add(self, ns: u64, bytes: u64) -> Option<Self> {
++        Some(Self {
++            ns: self.ns.checked_add(ns)?,
++            calls: self.calls.checked_add(1)?,
++            bytes: self.bytes.checked_add(bytes)?,
++        })
++    }
++    fn delta(self, old: Self) -> Option<Self> {
++        Some(Self {
++            ns: self.ns.checked_sub(old.ns)?,
++            calls: self.calls.checked_sub(old.calls)?,
++            bytes: self.bytes.checked_sub(old.bytes)?,
++        })
++    }
++}
++#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
++/// Cumulative counters from one loader context. Invalidated on driver failure or overflow.
++pub struct TimingSnapshot {
++    /// Device allocation.
++    pub alloc: PhaseMeasure,
++    /// Synchronous host-to-device copy.
++    pub h2d: PhaseMeasure,
++    /// Launch and context synchronization together.
++    pub launch_sync: PhaseMeasure,
++    /// Synchronous device-to-host copy.
++    pub d2h: PhaseMeasure,
++    /// Explicit device free.
++    pub free: PhaseMeasure,
++}
++impl TimingSnapshot {
++    /// Compute a checked delta between ordered snapshots of the same context.
++    #[must_use]
++    pub fn delta_since(self, previous: Self) -> Option<Self> {
++        Some(Self {
++            alloc: self.alloc.delta(previous.alloc)?,
++            h2d: self.h2d.delta(previous.h2d)?,
++            launch_sync: self.launch_sync.delta(previous.launch_sync)?,
++            d2h: self.d2h.delta(previous.d2h)?,
++            free: self.free.delta(previous.free)?,
++        })
++    }
++    pub(crate) fn record(
++        mut self,
++        phase: super::driver::Phase,
++        ns: u64,
++        bytes: u64,
++    ) -> Option<Self> {
++        use super::driver::Phase;
++        let destination = match phase {
++            Phase::Alloc => &mut self.alloc,
++            Phase::H2d => &mut self.h2d,
++            Phase::LaunchSync => &mut self.launch_sync,
++            Phase::D2h => &mut self.d2h,
++            Phase::Free => &mut self.free,
++        };
++        *destination = destination.add(ns, bytes)?;
++        Some(self)
++    }
++}
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use crate::driver::Phase;
++    #[test]
++    fn checked_deltas_and_overflow() {
++        let base = TimingSnapshot::default();
++        let cold = base
++            .record(Phase::Alloc, 5, 100)
++            .unwrap()
++            .record(Phase::H2d, 10, 100)
++            .unwrap()
++            .record(Phase::LaunchSync, 20, 0)
++            .unwrap();
++        let warm = cold.record(Phase::LaunchSync, 3, 0).unwrap();
++        let delta = warm.delta_since(cold).unwrap();
++        assert_eq!(
++            delta.launch_sync,
++            PhaseMeasure {
++                ns: 3,
++                calls: 1,
++                bytes: 0
++            }
++        );
++        assert_eq!(delta.alloc, PhaseMeasure::default());
++        assert!(cold.delta_since(warm).is_none());
++        assert!(base
++            .record(Phase::Free, u64::MAX, 1)
++            .unwrap()
++            .record(Phase::Free, 1, 1)
++            .is_none());
++    }
++}

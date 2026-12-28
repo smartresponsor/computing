@@ -1,6 +1,6 @@
 # E29 paired CPU/GPU projection and weight reuse screen
 
-Status: CPU reference and Quintrit AVX2 comparator measured; pure GPU timing receipt contract validated offline. GPU measurement producer, native integration and live runs not yet implemented or authorized.
+Status: CPU reference and Quintrit AVX2 comparator measured; pure GPU timing receipt contract validated offline. Opt-in driver phase instrumentation passes offline; the paired worker producer, native integration and live runs remain pending.
 Baseline: E28 final supervisor 28553ac1dac9b0e366fe6e4b503326a86c41b688;
 oracle/loader 3086137c232594fdd7e164d9f9d15441d38cfa78.
 No production configuration changes.
@@ -73,8 +73,27 @@ cannot authenticate native custody or authorize a launch by itself.
 
 Offline tests pass for all 16 registered fixture shapes and 32 negative mutations
 (25 schema/identity/count/time/transfer failures and seven framing/order/output failures).
-Actual CUDA timing producer, socket/role integration and sealed native audit are pending.
+Driver phase instrumentation is now available as an offline-qualified patch. Paired worker producer, socket/role integration and sealed native audit are pending.
 No live flag, device access or active profile changed.
+
+## CUDA driver instrumentation (offline only)
+
+[Exact patch](../qualification/e28-external-supervisor/fixtures/e29-driver-timing.patch)
+against loader 3086137c232594fdd7e164d9f9d15441d38cfa78, SHA256
+7fcdfb814804f2631e4f52e98b9f623c23a1dbb751627ea0e2e4a5f724318bde.
+Opt-in `e29-timing` measures success-only allocation, H2D, launch+sync, D2H and free
+host wall intervals with cumulative checked call/byte counts. Fault or arithmetic
+overflow invalidates timing evidence; no timing error interrupts existing cleanup.
+Ordered snapshots give checked per-execution deltas. No new CUDA FFI or context
+ownership policy, kernel, live gate, native role or active runtime change.
+
+[Replay qualifier](../qualification/e28-external-supervisor/tools/qualify-e29-driver-timing.sh)
+uses a fresh exact archive with the pinned patch and Rust 1.101.0. Default tests
+20 PASS, optional timing+native-role tests 22 PASS (real GPU test ignored in each),
+both Clippy -D warnings, fmt and release build PASS. Mock verifies exact four-byte
+upload/download, alloc/free and two launch+sync observations, checked delta and
+fault invalidation. [Receipt and hashes](../qualification/e28-external-supervisor/fixtures/e29-driver-timing-receipt.json).
+The built worker is **not** an E29 live worker: no cold/warm pair wire path or grant yet.
 
 ## Proposed paired device contract
 

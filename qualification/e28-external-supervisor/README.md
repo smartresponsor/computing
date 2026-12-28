@@ -828,8 +828,7 @@ each, zero active connections, and no lingering worker.
 
 [Consolidated metamorphic receipt](fixtures/e28-metamorphic-receipt.json)
 SHA256 `7f33b0263ff523353caa60156d7695336181ba393d398a8a949426f1d48a6c26`.
-Both the registered Stage 2 matrix and standalone metamorphic cohort are
-complete; E28 Stage 3 (model-shaped correctness) remains pending. No
+At this Stage 2 checkpoint both cohorts were complete; subsequent Stage 3 results appear below. No
 performance claim or production qualification. E29/E30 stay on HOLD.
 
 
@@ -885,3 +884,23 @@ First proposed owner grant: six runs (1024×1024 B=1, both alphabets,
 three repeats) only. All old thermal, power, journal, cgroup, device
 budget and deadline gates preserved; stop on first fault. No runtime
 activation follows from this source publication.
+
+
+### Stage 3 — registered model-shaped GPU exactness complete (2026-12-27 UTC)
+
+16/16 distinct fixtures and **48/48 guarded GPU runs** passed, including
+both alphabets at 6912×2560 B=4. All 3,133,440 actual i64 bytes compared
+byte-for-byte with independent C reference and Rust CPU hashes, with
+2,777 raw sensor samples and 144 role cleanup observations. The pilot
+6/6 and final 42/42 scopes are consumed. All role sockets ended with
+42 accepts each, zero active connections and no lingering worker.
+
+[Consolidated Stage 3 receipt](fixtures/e28-stage3-receipt.json)
+SHA256 `f7e5ac7296652a23c8fa3396d29922ef249032b7e97046a8895461ee5fdedac7`.
+Registered E28 numerical coverage is complete: 21 guarded Stage 1 GPU
+cases (+2 no-launch), 366 Stage 2 GPU matrix runs, 90 metamorphic runs,
+48 Stage 3 GPU runs = 525 successful live compute runs. Historical
+failed/unadmitted attempts excluded from this success count and retained
+separately. Final protected raw host-safety evidence consolidation and
+three-question verdict review are still required by the E28 scope.
+No E29/E30, performance, production or model-quality claim.

@@ -1,0 +1,9 @@
+{
+  "repo": "EleutherAI/lambada_openai",
+  "revision": "900124bf3b8235c6daf21033af9948b3f07346c4",
+  "license": "MIT metadata; card refers to modified MIT of OpenAI GPT-2",
+  "file": "lambada_test_en.jsonl",
+  "size": 1819752,
+  "sha256": "4aa8d02cd17c719165fc8a7887fddd641f43fcafa4b1c806ca8abc31fabdb226",
+  "readme_sha256": "2a7f96fbf8fa6859e3d0dd1bb165611b57319b21b7ac442b6a1e1a53410f51f9"
+}

@@ -1,0 +1,123 @@
+[  0%] Generating build details from Git
+[  3%] Building C object 3rdparty/llama.cpp/ggml/src/CMakeFiles/ggml.dir/ggml.c.o
+-- Found Git: /usr/bin/git (found version "2.43.0")
+cc1: warning: command-line option ‘-fpermissive’ is valid for C++/ObjC++ but not for C
+[  7%] Building CXX object 3rdparty/llama.cpp/common/CMakeFiles/build_info.dir/build-info.cpp.o
+[  7%] Built target build_info
+[ 11%] Building C object 3rdparty/llama.cpp/ggml/src/CMakeFiles/ggml.dir/ggml-alloc.c.o
+cc1: warning: command-line option ‘-fpermissive’ is valid for C++/ObjC++ but not for C
+[ 14%] Building CXX object 3rdparty/llama.cpp/ggml/src/CMakeFiles/ggml.dir/ggml-backend.cpp.o
+/home/alex/smartresponse/models/bitnet-b1.58-2B-4T/tools-src/BitNet-original/3rdparty/llama.cpp/ggml/src/ggml.c:12514:6: warning: no previous prototype for ‘float_act_quant’ [-Wmissing-prototypes]
+12514 | void float_act_quant(const int K, float* B, int32_t* dst, float* act_scale) {
+      |      ^~~~~~~~~~~~~~~
+/home/alex/smartresponse/models/bitnet-b1.58-2B-4T/tools-src/BitNet-original/3rdparty/llama.cpp/ggml/src/ggml.c:12530:6: warning: no previous prototype for ‘weight_quant_f32’ [-Wmissing-prototypes]
+12530 | void weight_quant_f32(const int M, const int K, float* A, int32_t* dst, float* i2_scale) {
+      |      ^~~~~~~~~~~~~~~~
+/home/alex/smartresponse/models/bitnet-b1.58-2B-4T/tools-src/BitNet-original/3rdparty/llama.cpp/ggml/src/ggml.c: In function ‘weight_quant_f32’:
+/home/alex/smartresponse/models/bitnet-b1.58-2B-4T/tools-src/BitNet-original/3rdparty/llama.cpp/ggml/src/ggml.c:12545:35: warning: implicit conversion from ‘float’ to ‘double’ to match other operand of binary expression [-Wdouble-promotion]
+12545 |             dst[i] = (double)A[i] * i2_scale[0] > 0 ? 1 : -1;
+      |                                   ^
+/home/alex/smartresponse/models/bitnet-b1.58-2B-4T/tools-src/BitNet-original/3rdparty/llama.cpp/ggml/src/ggml.c: At top level:
+/home/alex/smartresponse/models/bitnet-b1.58-2B-4T/tools-src/BitNet-original/3rdparty/llama.cpp/ggml/src/ggml.c:12550:6: warning: no previous prototype for ‘weight_quant_f16’ [-Wmissing-prototypes]
+12550 | void weight_quant_f16(const int M, const int K, uint16_t* A, int32_t* dst, float* i2_scale) {
+      |      ^~~~~~~~~~~~~~~~
+/home/alex/smartresponse/models/bitnet-b1.58-2B-4T/tools-src/BitNet-original/3rdparty/llama.cpp/ggml/src/ggml.c: In function ‘weight_quant_f16’:
+/home/alex/smartresponse/models/bitnet-b1.58-2B-4T/tools-src/BitNet-original/3rdparty/llama.cpp/ggml/src/ggml.c:12566:37: warning: implicit conversion from ‘float’ to ‘double’ to match other operand of binary expression [-Wdouble-promotion]
+12566 |             dst[i] = (double)temp_A * i2_scale[0] > 0 ? 1 : -1;
+      |                                     ^
+/home/alex/smartresponse/models/bitnet-b1.58-2B-4T/tools-src/BitNet-original/3rdparty/llama.cpp/ggml/src/ggml.c: At top level:
+/home/alex/smartresponse/models/bitnet-b1.58-2B-4T/tools-src/BitNet-original/3rdparty/llama.cpp/ggml/src/ggml.c:12571:6: warning: no previous prototype for ‘matrixMultiply_int’ [-Wmissing-prototypes]
+12571 | void matrixMultiply_int(const int M, const int N, const int K, const int32_t* A, const int32_t* B, int32_t* C) {
+      |      ^~~~~~~~~~~~~~~~~~
+[ 18%] Building C object 3rdparty/llama.cpp/ggml/src/CMakeFiles/ggml.dir/ggml-quants.c.o
+cc1: warning: command-line option ‘-fpermissive’ is valid for C++/ObjC++ but not for C
+[ 22%] Building CXX object 3rdparty/llama.cpp/ggml/src/CMakeFiles/ggml.dir/__/__/__/__/src/ggml-bitnet-mad.cpp.o
+In file included from /home/alex/smartresponse/models/bitnet-b1.58-2B-4T/tools-src/BitNet-original/3rdparty/llama.cpp/ggml/src/./ggml-quants.h:4,
+                 from /home/alex/smartresponse/models/bitnet-b1.58-2B-4T/tools-src/BitNet-original/src/ggml-bitnet-mad.cpp:5:
+/home/alex/smartresponse/models/bitnet-b1.58-2B-4T/tools-src/BitNet-original/3rdparty/llama.cpp/ggml/src/./ggml-common.h:154:16: warning: ISO C++ prohibits anonymous structs [-Wpedantic]
+  154 |         struct {
+      |                ^
+/home/alex/smartresponse/models/bitnet-b1.58-2B-4T/tools-src/BitNet-original/3rdparty/llama.cpp/ggml/src/./ggml-common.h:175:16: warning: ISO C++ prohibits anonymous structs [-Wpedantic]
+  175 |         struct {
+      |                ^
+/home/alex/smartresponse/models/bitnet-b1.58-2B-4T/tools-src/BitNet-original/3rdparty/llama.cpp/ggml/src/./ggml-common.h:196:16: warning: ISO C++ prohibits anonymous structs [-Wpedantic]
+  196 |         struct {
+      |                ^
+/home/alex/smartresponse/models/bitnet-b1.58-2B-4T/tools-src/BitNet-original/3rdparty/llama.cpp/ggml/src/./ggml-common.h:261:16: warning: ISO C++ prohibits anonymous structs [-Wpedantic]
+  261 |         struct {
+      |                ^
+/home/alex/smartresponse/models/bitnet-b1.58-2B-4T/tools-src/BitNet-original/3rdparty/llama.cpp/ggml/src/./ggml-common.h:294:16: warning: ISO C++ prohibits anonymous structs [-Wpedantic]
+  294 |         struct {
+      |                ^
+/home/alex/smartresponse/models/bitnet-b1.58-2B-4T/tools-src/BitNet-original/3rdparty/llama.cpp/ggml/src/./ggml-common.h:311:16: warning: ISO C++ prohibits anonymous structs [-Wpedantic]
+  311 |         struct {
+      |                ^
+[ 25%] Building CXX object 3rdparty/llama.cpp/ggml/src/CMakeFiles/ggml.dir/__/__/__/__/src/ggml-bitnet-lut.cpp.o
+In file included from /home/alex/smartresponse/models/bitnet-b1.58-2B-4T/tools-src/BitNet-original/3rdparty/llama.cpp/ggml/src/./ggml-quants.h:4,
+                 from /home/alex/smartresponse/models/bitnet-b1.58-2B-4T/tools-src/BitNet-original/src/ggml-bitnet-lut.cpp:9:
+/home/alex/smartresponse/models/bitnet-b1.58-2B-4T/tools-src/BitNet-original/3rdparty/llama.cpp/ggml/src/./ggml-common.h:154:16: warning: ISO C++ prohibits anonymous structs [-Wpedantic]
+  154 |         struct {
+      |                ^
+/home/alex/smartresponse/models/bitnet-b1.58-2B-4T/tools-src/BitNet-original/3rdparty/llama.cpp/ggml/src/./ggml-common.h:175:16: warning: ISO C++ prohibits anonymous structs [-Wpedantic]
+  175 |         struct {
+      |                ^
+/home/alex/smartresponse/models/bitnet-b1.58-2B-4T/tools-src/BitNet-original/3rdparty/llama.cpp/ggml/src/./ggml-common.h:196:16: warning: ISO C++ prohibits anonymous structs [-Wpedantic]
+  196 |         struct {
+      |                ^
+/home/alex/smartresponse/models/bitnet-b1.58-2B-4T/tools-src/BitNet-original/3rdparty/llama.cpp/ggml/src/./ggml-common.h:261:16: warning: ISO C++ prohibits anonymous structs [-Wpedantic]
+  261 |         struct {
+      |                ^
+/home/alex/smartresponse/models/bitnet-b1.58-2B-4T/tools-src/BitNet-original/3rdparty/llama.cpp/ggml/src/./ggml-common.h:294:16: warning: ISO C++ prohibits anonymous structs [-Wpedantic]
+  294 |         struct {
+      |                ^
+/home/alex/smartresponse/models/bitnet-b1.58-2B-4T/tools-src/BitNet-original/3rdparty/llama.cpp/ggml/src/./ggml-common.h:311:16: warning: ISO C++ prohibits anonymous structs [-Wpedantic]
+  311 |         struct {
+      |                ^
+[ 29%] Building C object 3rdparty/llama.cpp/ggml/src/CMakeFiles/ggml.dir/ggml-aarch64.c.o
+cc1: warning: command-line option ‘-fpermissive’ is valid for C++/ObjC++ but not for C
+/home/alex/smartresponse/models/bitnet-b1.58-2B-4T/tools-src/BitNet-original/src/ggml-bitnet-mad.cpp: In function ‘size_t quantize_i2_s(const float*, void*, int64_t, int64_t, const float*)’:
+/home/alex/smartresponse/models/bitnet-b1.58-2B-4T/tools-src/BitNet-original/src/ggml-bitnet-mad.cpp:46:100: warning: unused parameter ‘quant_weights’ [-Wunused-parameter]
+   46 | size_t quantize_i2_s(const float * src, void * dst, int64_t nrow, int64_t n_per_row, const float * quant_weights) {
+      |                                                                                      ~~~~~~~~~~~~~~^~~~~~~~~~~~~
+/home/alex/smartresponse/models/bitnet-b1.58-2B-4T/tools-src/BitNet-original/src/ggml-bitnet-mad.cpp: In function ‘void ggml_vec_dot_i2_i8_s(int, float*, size_t, const void*, size_t, const void*, size_t, int)’:
+/home/alex/smartresponse/models/bitnet-b1.58-2B-4T/tools-src/BitNet-original/src/ggml-bitnet-mad.cpp:95:28: warning: cast from type ‘const void*’ to type ‘uint8_t*’ {aka ‘unsigned char*’} casts away qualifiers [-Wcast-qual]
+   95 |     const uint8_t *    x = (uint8_t *)vx;
+      |                            ^~~~~~~~~~~~~
+/home/alex/smartresponse/models/bitnet-b1.58-2B-4T/tools-src/BitNet-original/src/ggml-bitnet-mad.cpp:96:28: warning: cast from type ‘const void*’ to type ‘int8_t*’ {aka ‘signed char*’} casts away qualifiers [-Wcast-qual]
+   96 |     const int8_t  *    y = (int8_t *)vy;
+      |                            ^~~~~~~~~~~~
+/home/alex/smartresponse/models/bitnet-b1.58-2B-4T/tools-src/BitNet-original/src/ggml-bitnet-mad.cpp:94:52: warning: unused parameter ‘bs’ [-Wunused-parameter]
+   94 | void ggml_vec_dot_i2_i8_s(int n, float * s, size_t bs, const void * vx, size_t bx, const void * vy, size_t by, int nrc) {
+      |                                             ~~~~~~~^~
+/home/alex/smartresponse/models/bitnet-b1.58-2B-4T/tools-src/BitNet-original/src/ggml-bitnet-mad.cpp:94:80: warning: unused parameter ‘bx’ [-Wunused-parameter]
+   94 | void ggml_vec_dot_i2_i8_s(int n, float * s, size_t bs, const void * vx, size_t bx, const void * vy, size_t by, int nrc) {
+      |                                                                         ~~~~~~~^~
+/home/alex/smartresponse/models/bitnet-b1.58-2B-4T/tools-src/BitNet-original/src/ggml-bitnet-mad.cpp:94:108: warning: unused parameter ‘by’ [-Wunused-parameter]
+   94 | void ggml_vec_dot_i2_i8_s(int n, float * s, size_t bs, const void * vx, size_t bx, const void * vy, size_t by, int nrc) {
+      |                                                                                                     ~~~~~~~^~
+/home/alex/smartresponse/models/bitnet-b1.58-2B-4T/tools-src/BitNet-original/src/ggml-bitnet-mad.cpp:94:116: warning: unused parameter ‘nrc’ [-Wunused-parameter]
+   94 | void ggml_vec_dot_i2_i8_s(int n, float * s, size_t bs, const void * vx, size_t bx, const void * vy, size_t by, int nrc) {
+      |                                                                                                                ~~~~^~~
+[ 33%] Linking CXX shared library libggml.so
+[ 33%] Built target ggml
+[ 37%] Building CXX object 3rdparty/llama.cpp/src/CMakeFiles/llama.dir/llama.cpp.o
+[ 40%] Building CXX object 3rdparty/llama.cpp/src/CMakeFiles/llama.dir/llama-vocab.cpp.o
+[ 44%] Building CXX object 3rdparty/llama.cpp/src/CMakeFiles/llama.dir/llama-grammar.cpp.o
+[ 48%] Building CXX object 3rdparty/llama.cpp/src/CMakeFiles/llama.dir/llama-sampling.cpp.o
+[ 51%] Building CXX object 3rdparty/llama.cpp/src/CMakeFiles/llama.dir/unicode.cpp.o
+[ 55%] Building CXX object 3rdparty/llama.cpp/src/CMakeFiles/llama.dir/unicode-data.cpp.o
+[ 59%] Linking CXX shared library libllama.so
+[ 59%] Built target llama
+[ 62%] Building CXX object 3rdparty/llama.cpp/common/CMakeFiles/common.dir/arg.cpp.o
+[ 66%] Building CXX object 3rdparty/llama.cpp/common/CMakeFiles/common.dir/common.cpp.o
+[ 70%] Building CXX object 3rdparty/llama.cpp/common/CMakeFiles/common.dir/console.cpp.o
+[ 74%] Building CXX object 3rdparty/llama.cpp/common/CMakeFiles/common.dir/json-schema-to-grammar.cpp.o
+[ 77%] Building CXX object 3rdparty/llama.cpp/common/CMakeFiles/common.dir/log.cpp.o
+[ 81%] Building CXX object 3rdparty/llama.cpp/common/CMakeFiles/common.dir/ngram-cache.cpp.o
+[ 85%] Building CXX object 3rdparty/llama.cpp/common/CMakeFiles/common.dir/sampling.cpp.o
+[ 88%] Building CXX object 3rdparty/llama.cpp/common/CMakeFiles/common.dir/train.cpp.o
+[ 92%] Linking CXX static library libcommon.a
+[ 92%] Built target common
+[ 96%] Building CXX object 3rdparty/llama.cpp/examples/main/CMakeFiles/llama-cli.dir/main.cpp.o
+[100%] Linking CXX executable ../../../../bin/llama-cli
+[100%] Built target llama-cli

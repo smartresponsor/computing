@@ -1,0 +1,1 @@
+CAPTURE_RESULT decode=0 captured=1 ok=1 tokens=128000,791,6864,315,9822,374

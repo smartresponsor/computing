@@ -1,0 +1,6 @@
+PREPARE_NS=184582062 RETAINED_BYTES=3538944
+REAL_QUINTRIT_FULL_OPERATOR_PASS repeat=0 B=6 elements=41472 quant_ns=597335 kernel_api_ns=10284035 epilogue_ns=391580 total_ns=11272950
+REAL_QUINTRIT_FULL_OPERATOR_PASS repeat=1 B=6 elements=41472 quant_ns=628302 kernel_api_ns=11426041 epilogue_ns=511270 total_ns=12565613
+REAL_QUINTRIT_FULL_OPERATOR_PASS repeat=2 B=6 elements=41472 quant_ns=630693 kernel_api_ns=10207371 epilogue_ns=379159 total_ns=11217223
+REAL_QUINTRIT_FULL_OPERATOR_PASS repeat=3 B=6 elements=41472 quant_ns=604759 kernel_api_ns=10536564 epilogue_ns=704968 total_ns=11846291
+REAL_QUINTRIT_FULL_OPERATOR_PASS repeat=4 B=6 elements=41472 quant_ns=582846 kernel_api_ns=10213140 epilogue_ns=517691 total_ns=11313677

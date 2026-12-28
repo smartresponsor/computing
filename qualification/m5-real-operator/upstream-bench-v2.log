@@ -1,0 +1,5 @@
+REAL_UPSTREAM_GRAPH_PASS repeat=0 B=6 threads=1 elements=41472 elapsed_ns=10077814
+REAL_UPSTREAM_GRAPH_PASS repeat=1 B=6 threads=1 elements=41472 elapsed_ns=9860441
+REAL_UPSTREAM_GRAPH_PASS repeat=2 B=6 threads=1 elements=41472 elapsed_ns=10973720
+REAL_UPSTREAM_GRAPH_PASS repeat=3 B=6 threads=1 elements=41472 elapsed_ns=8627362
+REAL_UPSTREAM_GRAPH_PASS repeat=4 B=6 threads=1 elements=41472 elapsed_ns=10130500

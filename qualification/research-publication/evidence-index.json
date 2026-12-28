@@ -282,6 +282,24 @@
           "url": "https://github.com/smartresponsor/computing/blob/9dcca56e9e243d564a3be046e2ddc1ff6339f2ec/qualification/m5-matrix-allocation/selection.json"
         }
       ]
+    },
+    {
+      "commit": "f6c55687b91df2d7fb873dc8a17b44e0a406d70c",
+      "commit_time": "2026-12-28T00:24:32-06:00",
+      "files": [
+        {
+          "bytes": 4192,
+          "path": "docs/m5-pentary19-packing.md",
+          "sha256": "40d0cda68187b6d90f04e93bfca6d8ef38e5c8b5dfb15b702dac3db8929ca2ec",
+          "url": "https://github.com/smartresponsor/computing/blob/f6c55687b91df2d7fb873dc8a17b44e0a406d70c/docs/m5-pentary19-packing.md"
+        },
+        {
+          "bytes": 217967,
+          "path": "qualification/m5-pentary19/receipt.json",
+          "sha256": "a3aad93dc4a93d5447b6b1c0410898f2a418cd824811a5685c08a42a409393de",
+          "url": "https://github.com/smartresponsor/computing/blob/f6c55687b91df2d7fb873dc8a17b44e0a406d70c/qualification/m5-pentary19/receipt.json"
+        }
+      ]
     }
   ],
   "incremental_local_archives": [
@@ -302,6 +320,15 @@
       "files": 31,
       "local_custody": "/home/alex/smartresponse/computing-research-matrix-fp16-20261228.dCnTMM",
       "manifest_sha256": "28793145de81887569edacba67fb76d53b4b50027341b2fb7cb0a59b9673aede"
+    },
+    {
+      "bytes": 87430629,
+      "campaign": "M5 pentary19 packing",
+      "commit": "f6c55687b91df2d7fb873dc8a17b44e0a406d70c",
+      "custody": "same host, outside Git; no external raw transfer",
+      "files": 7,
+      "local_custody": "/home/alex/smartresponse/computing-research-pentary19-20261228.J4Rbjo",
+      "manifest_sha256": "3e61362662251bb70fd04f9b595511feb7ea16453bf4fc6be11486e0c3a63f9f"
     }
   ],
   "local_archive": {

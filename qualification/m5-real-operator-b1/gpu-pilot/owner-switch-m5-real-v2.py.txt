@@ -1,0 +1,117 @@
+#!/usr/bin/python3
+"""Owner-only exact real B1 campaign switch; no compute or runtime restart."""
+import hashlib,json,os,pathlib,stat,subprocess,sys,tempfile,time,uuid
+ROOT=pathlib.Path("/opt/aeqh-native/e28-gpu-capsule")
+SRC=pathlib.Path("/home/alex/smartresponse/m5-real-gpu.xsZi55/profile")
+BOOT="f6043cc4-c37a-4120-9510-5726b556900d"
+OLD={'admission.py': '8c1768a27a45a36ac9080cfd87b62c6884cbe22d204fa8c899ef5c2ed5df2b39', 'worker-contract.py': '8ea25e673c7e46f9042cb243d48d0e2e17aa6bf68424474c45cd532a0d4f6a9c', 'stage2-worker-role.py': '4929f38311d809632ad430f63bb30dc094c6c57635c16f203f3bf7165a580c07', 'stage2-coordinator.py': 'bd9bb4a5d47d1b153040a17b144b2e1abbd3a60694aa12e4e85455ad5a44cbe3', 'stage2-worker': '9f6b3a856815a5ae3f1b4230cdbd3112831ac32e9c58c9f6e0d038e7e7974b1d', 'stage2-supervisor': '03720353f865586474788f2fb65470db44b9221212e929bf8be3a779773b77d3', 'e28-matrix-v1.json': 'e0de07f36eb16543e3f4f43b9ca34ff8610c764e99778f376c0e5b269573433a', 'grant.json': 'cbff38a4729ba43f3ded935c28bceadfd3a2e01ebfeef42118d8747987aab2dc'}
+NEW={'admission.py': '93f089259fe36a45b2c8d894d4c80661a5f3a8eac30cc24bd218429572a0cc13', 'worker-contract.py': '99168d7dab9c1c5c9de4fc862ffc849d61ad3f5e6a25964e8acb9179f3803cff', 'stage2-worker-role.py': 'b8694cd0c937c696998623f76c3527953b5d4a7caa4feebccc22c3d042982a0e', 'stage2-coordinator.py': 'b2ea8663e0e3f3676adf05d8a9841cbe83dfc8c8b8e79c1187a7e3a21430829b', 'stage2-worker': '4cfcc9ffd7124cd3422ad2e1bac478240775e2aea9da62cf6fcabe193637353c', 'stage2-supervisor': 'db883decc5c67a1680ddf4210f48b8ada99c9ab5c170d76a06978f69ee06c0ef', 'e28-matrix-v1.json': '94e9099e9a840062d718a7a705ba4361ca9633b45c2402271d8e75e7048abe8a'}
+STABLE={'e29-private-worker-relay.py': 'c7ec1819876cbd826e2f3ac3530c5462948adfbced0d7f62a293602fd2ca0849', 'e29-pair-wire.py': '7fe77c688ea4313ea7b3e94654381fe1c0aa6f695b1ee1aa62f09f3f45f4390e', 'e29-timing-contract.py': 'a4d7b4b5bcabb4e27c0922d53deec980335521394a69cb195ce3cb867b1dd4b2', 'roles.py': '5d39a0e6b9ca8ce833a25e8f02197e9270605992b6a93035a677e22e17a279f2', 'stage0-preflight.py': 'd405ddd35c7342c804ff81d6a8c12b15aa17f1a5924f4ff9ee6e467a29b61e3c', 'sensor-contract.py': '15423926fe3af57eb2acd6dd8f11c5be44dfa706d07b714f9f5fb03adf151012', 'stage2-sensor-role.py': '9de1f9ddb3bcb56c1cbfbc8812a13fd9202bc6e66214357a2ffb482d9f4b06ce', 'stage2-private-worker-relay.py': '86f31299d4d247d1e1cc54ae74582d3ae30da79cd59e3491959a16a73d92596f'}
+CASE_SHA="8bb01323417c5b7dd47efbc722523cd0c75e5ed20c30b2b206523d5f370e5cbb"
+SOCKETS=tuple("aeqh-e28-gpu-"+r+".socket" for r in ("coordinator","sensor","worker"))
+def need(ok,why):
+    if not ok:raise RuntimeError(why)
+def digest(data):return hashlib.sha256(data).hexdigest()
+def directory(path,uid):
+    st=path.lstat();need(stat.S_ISDIR(st.st_mode) and st.st_uid==uid and not st.st_mode&0o022 and path.resolve()==path,"DIRECTORY_CUSTODY:"+str(path))
+    return os.open(path,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW|os.O_CLOEXEC)
+def read(d,name,uid,pin=None,cap=16_000_000):
+    fd=os.open(name,os.O_RDONLY|os.O_NOFOLLOW|os.O_CLOEXEC,dir_fd=d)
+    with os.fdopen(fd,"rb") as f:
+        a=os.fstat(f.fileno());need(stat.S_ISREG(a.st_mode) and a.st_uid==uid and a.st_nlink==1 and 0<a.st_size<=cap and not a.st_mode&0o022,"FILE_CUSTODY:"+name)
+        raw=f.read(cap+1);b=os.fstat(f.fileno())
+        need(len(raw)==a.st_size and (a.st_dev,a.st_ino,a.st_size,a.st_ctime_ns)==(b.st_dev,b.st_ino,b.st_size,b.st_ctime_ns) and (pin is None or digest(raw)==pin),"FILE_PIN:"+name)
+        return raw,(a.st_uid,a.st_gid,stat.S_IMODE(a.st_mode))
+def json_state(path):
+    d=directory(path.parent,989)
+    try:
+        raw,meta=read(d,path.name,989,cap=1_000_000);need(meta[2]==0o600,"LEDGER_MODE")
+        return json.loads(raw)
+    finally:os.close(d)
+def command(*args):
+    return subprocess.run(args,check=True,capture_output=True,text=True,timeout=20,env={"PATH":"/usr/bin:/bin","LC_ALL":"C"}).stdout.strip()
+def pids():
+    return tuple(command("/usr/bin/systemctl","show",s,"-p","MainPID","--value") for s in ("native-bootstrap.service","console-mcp.service","repo-mcp.service"))
+def idle_sockets(count):
+    for s in SOCKETS:
+        need(command("/usr/bin/systemctl","is-active",s)=="active" and command("/usr/bin/systemctl","show",s,"-p","NConnections","--value")=="0" and command("/usr/bin/systemctl","show",s,"-p","NAccepted","--value")==str(count),"SOCKET_BUSY_OR_CHANGED")
+def no_roles():
+    need(not command("/usr/bin/systemctl","list-units","--type=service","--state=active,activating,deactivating","--no-legend","--plain","aeqh-e28-gpu-*.service"),"ACTIVE_ROLE")
+def fsync_root():
+    d=os.open(ROOT,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW);os.fsync(d);os.close(d)
+def replace(name,data,meta):
+    fd,path=tempfile.mkstemp(prefix=".owner-e29-",dir=ROOT)
+    try:
+        with os.fdopen(fd,"wb") as f:
+            f.write(data);os.fchown(f.fileno(),meta[0],meta[1]);os.fchmod(f.fileno(),meta[2]);f.flush();os.fsync(f.fileno())
+        os.replace(path,ROOT/name);fsync_root()
+    finally:
+        if os.path.exists(path):os.unlink(path)
+def main():
+    need(os.getuid()==os.geteuid()==0 and sys.argv[1:]==["--activate-m5-real-three-pairs"],"OWNER_REQUIRED")
+    need(pathlib.Path("/proc/sys/kernel/random/boot_id").read_text().strip()==BOOT,"BOOT_CHANGED")
+    r=directory(ROOT,0)
+    try:
+        old={k:read(r,k,0,h) for k,h in OLD.items()}
+        for k,h in STABLE.items():read(r,k,0,h)
+    finally:os.close(r)
+    d=directory(SRC,1000)
+    try:
+        new={k:read(d,k,1000,h)[0] for k,h in NEW.items()}
+        rows=json.loads(read(d,"cases.json",1000,CASE_SHA)[0])
+    finally:os.close(d)
+    prior=json.loads(old["grant.json"][0])
+    need(prior["version"]==2 and prior["scope"]=="e29-pair-batch" and prior["campaign"]=="432a2c7bc28541edbfec1f16cd72b729" and prior["boot"]==BOOT and len(prior["cases"])==46,"PRIOR_GRANT")
+    q=directory(pathlib.Path("/home/alex/smartresponse/e29-raw-audit-export.ip0vqk1t"),0)
+    try:audit=json.loads(read(q,"audit.json",0,"358dd465bcccf5f4278c16822580d2be3954f3d3216842503b0b4281b397fda3",cap=100000)[0])
+    finally:os.close(q)
+    need(audit["status"]=="E29_PROTECTED_RAW_AUDIT_PASS" and audit["pairs_verified"]==48 and not audit["issues"],"PRIOR_AUDIT")
+    seen=set()
+    for row in audit["verified"]:
+        campaign=row["campaign"];i=row["index"]
+        need(campaign in ("80879f3de6564b5695e5531686f0aee6","432a2c7bc28541edbfec1f16cd72b729") and type(i) is int and 0<=i<46 and (campaign,i) not in seen,"HISTORY_SCOPE")
+        state=pathlib.Path("/var/lib/aeqh-e28-coordinator")/campaign
+        b=json_state(state/f"{i}.begin");t=json_state(state/f"{i}.terminal")
+        need(b=={"fixture":row["fixture"],"repeat":row["repeat"],"nonce":row["nonce"]} and t=={"nonce":row["nonce"],"status":"VERIFIED_PASS"},"PRIOR_LEDGER")
+        fd=directory(state/f"case-{i}",989)
+        try:read(fd,"receipt.json",989,row["native_receipt_sha256"],cap=1000000)
+        finally:os.close(fd)
+        seen.add((campaign,i))
+    need(seen=={("80879f3de6564b5695e5531686f0aee6",i) for i in range(2)}|{("432a2c7bc28541edbfec1f16cd72b729",i) for i in range(46)},"PRIOR_COMPLETE")
+    registry=json.loads(new["e28-matrix-v1.json"])["cases"]
+    need(len(registry)==1 and registry[0]["id"]=="m5-bitnet-ffn-up0-b1" and registry[0]["shape"]==[1,6912,2560] and registry[0]["y_sha256"]=="16bb585f5f8512bc2217814b85355aa4651deddb7542011f9e7b04125504bd2c" and registry[0]["packed_sha256"]=="6f416206aac69f3bd0d2b6324039950ec3683fd59f90ea01d05d319781a977e3","MODEL_SCOPE")
+    need(rows==[dict(fixture=registry[0]["id"],repeat=i,output_sha256=registry[0]["y_sha256"]) for i in (1,2,3)],"EXACT_REAL_SCOPE")
+    need(old["stage2-worker"][1]==(0,981,0o550) and old["stage2-supervisor"][1]==(0,983,0o550),"ELF_MODE")
+    idle_sockets(46);no_roles()
+    before=pids();need(all(p.isdigit() and int(p)>1 for p in before),"RUNTIME_HEALTH")
+    ck=pathlib.Path(tempfile.mkdtemp(prefix="m5-real-switch-",dir="/root"))
+    for name,(data,meta) in old.items():
+        f=ck/name;f.write_bytes(data);f.chmod(0o400)
+    (ck/"metadata.json").write_text(json.dumps({k:[*v[1],OLD[k]] for k,v in old.items()},sort_keys=True))
+    print("CHECKPOINT",ck,flush=True)
+    try:
+        command("/usr/bin/systemctl","stop",*SOCKETS);no_roles()
+        r=directory(ROOT,0)
+        try:
+            for name,h in OLD.items():read(r,name,0,h)
+            for name,h in STABLE.items():read(r,name,0,h)
+        finally:os.close(r)
+        now=int(time.time())
+        grant=dict(version=2,scope="m5-real-pair-pilot",campaign=uuid.uuid4().hex,boot=BOOT,not_before=now-1,not_after=now+899,matrix_sha256=NEW["e28-matrix-v1.json"],worker_sha256=NEW["stage2-worker"],supervisor_sha256=NEW["stage2-supervisor"],cases=rows)
+        new["grant.json"]=(json.dumps(grant,sort_keys=True,separators=(",",":"))+"\n").encode()
+        for name,data in new.items():replace(name,data,old[name][1])
+        r=directory(ROOT,0)
+        try:
+            for name,data in new.items():read(r,name,0,digest(data))
+            for name,h in STABLE.items():read(r,name,0,h)
+        finally:os.close(r)
+        command("/usr/bin/systemctl","start",SOCKETS[1],SOCKETS[2],SOCKETS[0])
+        idle_sockets(0);no_roles();need(pids()==before,"PRODUCTION_CHANGED")
+    except BaseException:
+        command("/usr/bin/systemctl","stop",*SOCKETS);no_roles()
+        for name,(data,meta) in old.items():replace(name,data,meta)
+        command("/usr/bin/systemctl","start",SOCKETS[1],SOCKETS[2],SOCKETS[0])
+        idle_sockets(0);print("M5_REAL_SWITCH_ROLLED_BACK",ck,flush=True);raise
+    print("M5_REAL_GPU_GRANT_ACTIVE_NO_COMPUTE",grant["campaign"],grant["not_after"],flush=True)
+if __name__=="__main__":main()
+

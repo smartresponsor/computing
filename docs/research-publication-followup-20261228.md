@@ -1,0 +1,22 @@
+# Publication handoff — Beyond Bit Width, next notes (2026-12-28)
+
+Internal brief, not publication approval. Existing live pages verified: [Part 1 — When Fewer Weight States Do Not Make Inference Faster](https://docs.smartresponsor.com/article/computing-beyond-bit-width-part-one/) and [Part 2 — Recovering Model Quality Under a Restricted Adaptation Budget](https://docs.smartresponsor.com/article/computing-beyond-bit-width-part-two/). Part 1 covers representation, exact execution, one real operator, packing; Part 2 covers calibration, adaptation, matrix allocation, storage. Late independent HellaSwag, joint QAT96 and group allocation are new material. Do not delay writing for more experiments or repeat existing claims.
+
+## Part 3 proposal — Learning curves and independent validation
+- Adaptive symmetric five-state codebook fitted per matrix; 420 B sidecar, 19-byte packing, FP16 scales. [Adaptive5](m5-adaptive5-codebook.md), [QAT24](m5-adaptive-qat.md).
+- 24→48: adaptive PPL -7.22%; relative adaptive/INT4 gap narrower 8.87%; fixed and INT4 did not improve on that split. [Report](m5-qat-learning-curve.md).
+- 48→72: fixed 91.69→83.97, adaptive 77.59→74.18 (-4.40%, paired 95% CI -5.46..-3.34%), INT4 33.93→33.16; gap narrows 2.18%. Halved LR with no constant LR counterfactual; no causal claim. Pure adaptive projected bytes 91,530,276 vs 113,095,296 INT4 (-19.07%), not actual memory. [Report](m5-qat-lower-lr.md).
+- Frozen HellaSwag 128 questions/512 choices, local token-normalized protocol (not full official harness). Adaptive48→72 PPL 40.169→37.816 (-5.86%, CI -7.45..-4.23%); correct 37→41/128 (accuracy CI crosses 0); INT4-72 61/128, original 63/128. Not quality parity. [Report](m5-external-hellaswag.md), [paper](https://aclanthology.org/P19-1472/).
+- Figures: paired PPL ratios with CIs, HellaSwag answer counts. Never compare raw PPL across different holdout samples or fit unsupported scaling trends.
+
+## Part 4 proposal — Where mixed precision stops paying off
+- Matrix allocation after QAT72: 210 ablations, five fixed byte budgets, 0.636% saving nears matched INT4 only; at 5.085% +16.56% PPL. Measured nonadditive matrix interactions (proxy error +36.66 NLL at 5%, ranking set), different confirmation windows +79.59 NLL. Do not conflate. [Report](m5-qat-mixed-allocation.md).
+- Joint QAT72→96: exact stitched optimizer state, matched 3,072 teacher positions each, mixed PPL -2.65%, still +15.77% vs INT4-96, +17.93% vs stronger prior INT4. 5.0848% saving including matrix-map cost; practical gate FAIL. [Report](m5-joint-mixed-qat.md).
+- Group-level INT4-distilled pentary: 1,658,880 groups over 210 matrices, four per-group outer ratios, real format map/ratio costs, 5/5 exact byte parity. 5% saving PPL +22.54% vs INT4; ranked vs random equal bytes -6.36% PPL (CI -8.04..-4.55%), but +6.66% vs joint mixed96 at similar not identical savings. No dual near/practical gate. [Report](m5-group-allocation.md).
+- Figure: paired size-quality frontier, separate experiment panels or ratios, mark all negative gates and error intervals. Distinguish theoretical packing, projected tensor payload, actual resident RAM and latency.
+
+## Part 5 conditional — R730 actual hardware economics
+Only after the bounded campaign: topology, memory channels/NUMA, real prefill/decode, latency, energy measurement limits and E04 decision; 3 repeats exploratory, no robust tail claim. [Finite plan](m5-campaign-closeout-r730-decision-plan.md). No invented R730/R740 results or deployment claims.
+
+## Custody and citations
+Baseline 1f37e63a0668e5436a65e095fc999a0fe552601d: 25 research milestones; five recent archives of 578 files / 3,537,605,572 B rehashed and sizes match today. Eleven incremental archives 891 files / 6,211,543,325 B plus original archive 238 files / 2,200,356,981 B, total indexed separate copies 1,129 files / 8,411,900,306 B (contains duplicates). Raw data stays on Gold outside Git, same disk, not offsite backup. Private dialogue in owner's Drive/Library; never publish conversation/private paths. Cite commit-specific evidence via [index](../qualification/research-publication/evidence-index.json) and primary related-work sources from [publication-readiness](research-publication-readiness.md): BitNet, GPTQ/AWQ, ParetoQ, Q-Palette, L4Q, EfficientQAT, AQLM, QuIP#, PentaNet and MAE/PQ5 (author claims not independently reproduced). Recheck sources and license before article publication. No novelty, SOTA, marketing or patent-clearance claim.

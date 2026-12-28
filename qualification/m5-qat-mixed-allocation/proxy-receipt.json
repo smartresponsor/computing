@@ -1,0 +1,216 @@
+{
+  "rows": {
+    "int4": {
+      "actual_delta_nll": 0.0,
+      "mode": "int4",
+      "peak_rss_kib": 1224888,
+      "proxy_delta_nll": 0.0,
+      "proxy_error_nll": 0.0,
+      "receipt_sha256": "3709301ea6c81da1d224fbc4caab09041757c7fa0c6f8a214c6087e05ad6fa07",
+      "rows": [
+        {
+          "count": 127,
+          "index": 0,
+          "nll": 354.387999386061,
+          "top1": 51
+        },
+        {
+          "count": 127,
+          "index": 1,
+          "nll": 462.7868474149145,
+          "top1": 47
+        },
+        {
+          "count": 127,
+          "index": 2,
+          "nll": 471.8700267281383,
+          "top1": 40
+        },
+        {
+          "count": 127,
+          "index": 3,
+          "nll": 432.54779987223446,
+          "top1": 48
+        }
+      ],
+      "selection_sha256": "fc020d3fbe7e2bb679a44ee775129f067aaf9eabfc2d35306bcf4c97e8762e7d"
+    },
+    "mix128": {
+      "actual_delta_nll": -39.83531777909957,
+      "mode": "mix128",
+      "peak_rss_kib": 1225440,
+      "proxy_delta_nll": -57.2997966716066,
+      "proxy_error_nll": 17.46447889250703,
+      "receipt_sha256": "5fb9b2312c426d05549847a76e7ed2f1037d7b28f7f29a0c6e23af731d9b8d11",
+      "rows": [
+        {
+          "count": 127,
+          "index": 0,
+          "nll": 352.714823205024,
+          "top1": 54
+        },
+        {
+          "count": 127,
+          "index": 1,
+          "nll": 447.53571421676315,
+          "top1": 50
+        },
+        {
+          "count": 127,
+          "index": 2,
+          "nll": 460.7200977941975,
+          "top1": 40
+        },
+        {
+          "count": 127,
+          "index": 3,
+          "nll": 420.78672040626407,
+          "top1": 50
+        }
+      ],
+      "selection_sha256": "fc020d3fbe7e2bb679a44ee775129f067aaf9eabfc2d35306bcf4c97e8762e7d"
+    },
+    "mix256": {
+      "actual_delta_nll": -14.937451308825985,
+      "mode": "mix256",
+      "peak_rss_kib": 1225144,
+      "proxy_delta_nll": -51.60065952898003,
+      "proxy_error_nll": 36.66320822015405,
+      "receipt_sha256": "592598e30d2cbadc1647262f8707ec399d91966b55a27a9ed0c8f4d3620d42cd",
+      "rows": [
+        {
+          "count": 127,
+          "index": 0,
+          "nll": 353.37230182625353,
+          "top1": 52
+        },
+        {
+          "count": 127,
+          "index": 1,
+          "nll": 453.08474640897475,
+          "top1": 50
+        },
+        {
+          "count": 127,
+          "index": 2,
+          "nll": 469.3041207809001,
+          "top1": 40
+        },
+        {
+          "count": 127,
+          "index": 3,
+          "nll": 430.8940530763939,
+          "top1": 51
+        }
+      ],
+      "selection_sha256": "fc020d3fbe7e2bb679a44ee775129f067aaf9eabfc2d35306bcf4c97e8762e7d"
+    },
+    "mix32": {
+      "actual_delta_nll": -33.5410038807895,
+      "mode": "mix32",
+      "peak_rss_kib": 1225024,
+      "proxy_delta_nll": -33.345500057796016,
+      "proxy_error_nll": -0.19550382299348712,
+      "receipt_sha256": "0b6a1be091b38325b26217f171666bf8304ece1a5edae60b8b2950863b8662ef",
+      "rows": [
+        {
+          "count": 127,
+          "index": 0,
+          "nll": 347.09562715282664,
+          "top1": 56
+        },
+        {
+          "count": 127,
+          "index": 1,
+          "nll": 453.8037242174614,
+          "top1": 51
+        },
+        {
+          "count": 127,
+          "index": 2,
+          "nll": 463.48415179923177,
+          "top1": 39
+        },
+        {
+          "count": 127,
+          "index": 3,
+          "nll": 423.66816635103896,
+          "top1": 51
+        }
+      ],
+      "selection_sha256": "fc020d3fbe7e2bb679a44ee775129f067aaf9eabfc2d35306bcf4c97e8762e7d"
+    },
+    "mix480": {
+      "actual_delta_nll": 74.99814690230414,
+      "mode": "mix480",
+      "peak_rss_kib": 1221000,
+      "proxy_delta_nll": 5.693010614486411,
+      "proxy_error_nll": 69.30513628781773,
+      "receipt_sha256": "731497ab23483c49e57a9425f9f037ee9ee2681d94aa364d650b3e49fd8722f9",
+      "rows": [
+        {
+          "count": 127,
+          "index": 0,
+          "nll": 388.47947395965457,
+          "top1": 54
+        },
+        {
+          "count": 127,
+          "index": 1,
+          "nll": 473.48727769218385,
+          "top1": 45
+        },
+        {
+          "count": 127,
+          "index": 2,
+          "nll": 493.9048045389354,
+          "top1": 35
+        },
+        {
+          "count": 127,
+          "index": 3,
+          "nll": 440.7192641128786,
+          "top1": 46
+        }
+      ],
+      "selection_sha256": "fc020d3fbe7e2bb679a44ee775129f067aaf9eabfc2d35306bcf4c97e8762e7d"
+    },
+    "mix64": {
+      "actual_delta_nll": -41.02620442514308,
+      "mode": "mix64",
+      "peak_rss_kib": 1225112,
+      "proxy_delta_nll": -47.12402874720283,
+      "proxy_error_nll": 6.097824322059751,
+      "receipt_sha256": "7322d476a4b2c388ce188e96441f0a0dd385852de56fc76a02ea1066babfe052",
+      "rows": [
+        {
+          "count": 127,
+          "index": 0,
+          "nll": 349.25633799284697,
+          "top1": 54
+        },
+        {
+          "count": 127,
+          "index": 1,
+          "nll": 449.5234206800815,
+          "top1": 49
+        },
+        {
+          "count": 127,
+          "index": 2,
+          "nll": 461.52824459038675,
+          "top1": 40
+        },
+        {
+          "count": 127,
+          "index": 3,
+          "nll": 420.25846571289003,
+          "top1": 51
+        }
+      ],
+      "selection_sha256": "fc020d3fbe7e2bb679a44ee775129f067aaf9eabfc2d35306bcf4c97e8762e7d"
+    }
+  },
+  "selection_sha256": "fc020d3fbe7e2bb679a44ee775129f067aaf9eabfc2d35306bcf4c97e8762e7d",
+  "status": "FROZEN_PROXY_COMBINED_CHECK_PASS"
+}

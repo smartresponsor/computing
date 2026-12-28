@@ -1,0 +1,13 @@
+{
+  "status": "V2_MCP_TIMEOUT_NO_TRAINING_QUALIFICATION",
+  "tool_error": "MCP request timed out",
+  "stage": "ternary-train",
+  "checkpoint_present": false,
+  "training_receipt_present": false,
+  "residual_training_process_observed": false,
+  "step_metrics": "unknown",
+  "peak_rss": "unknown",
+  "gpu_launches": 0,
+  "v3_synthetic_adamw_resume_exact": true,
+  "v3_model_training": false
+}

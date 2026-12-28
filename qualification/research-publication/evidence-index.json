@@ -1,0 +1,775 @@
+{
+  "baseline": "19877e977c2874160cdda45b0949f8c319457cfe",
+  "evidence": [
+    {
+      "commit": "639b54d3b2a5725f600a1d6e0fd3cc42a871bc32",
+      "commit_time": "2026-12-27T20:17:52-06:00",
+      "files": [
+        {
+          "bytes": 6150,
+          "path": "docs/e28-gpu-correctness-receipt.md",
+          "sha256": "5aabf01d2db3eaf4fbb45d03231c93c6748e872ddc46252e787625dcf1765d26",
+          "url": "https://github.com/smartresponsor/computing/blob/639b54d3b2a5725f600a1d6e0fd3cc42a871bc32/docs/e28-gpu-correctness-receipt.md"
+        },
+        {
+          "bytes": 278560,
+          "path": "qualification/e28-external-supervisor/fixtures/e28-stage2-matrix-receipt.json",
+          "sha256": "4f31de7ecb9479e9e6c109afbea3f9c415cd7b5d5736324a56c447f8c842aea5",
+          "url": "https://github.com/smartresponsor/computing/blob/639b54d3b2a5725f600a1d6e0fd3cc42a871bc32/qualification/e28-external-supervisor/fixtures/e28-stage2-matrix-receipt.json"
+        }
+      ]
+    },
+    {
+      "commit": "639b54d3b2a5725f600a1d6e0fd3cc42a871bc32",
+      "commit_time": "2026-12-27T20:17:52-06:00",
+      "files": [
+        {
+          "bytes": 24376,
+          "path": "docs/e29-paired-performance.md",
+          "sha256": "21129b2330a6b5b86d35a7048068cb5a6fa2cdd3c054366abd1ad8d908f56407",
+          "url": "https://github.com/smartresponsor/computing/blob/639b54d3b2a5725f600a1d6e0fd3cc42a871bc32/docs/e29-paired-performance.md"
+        },
+        {
+          "bytes": 15357,
+          "path": "qualification/e28-external-supervisor/fixtures/e29-protected-raw-audit.json",
+          "sha256": "358dd465bcccf5f4278c16822580d2be3954f3d3216842503b0b4281b397fda3",
+          "url": "https://github.com/smartresponsor/computing/blob/639b54d3b2a5725f600a1d6e0fd3cc42a871bc32/qualification/e28-external-supervisor/fixtures/e29-protected-raw-audit.json"
+        }
+      ]
+    },
+    {
+      "commit": "639b54d3b2a5725f600a1d6e0fd3cc42a871bc32",
+      "commit_time": "2026-12-27T20:17:52-06:00",
+      "files": [
+        {
+          "bytes": 6632,
+          "path": "docs/e30-device-selection-decision.md",
+          "sha256": "758ce096d7e25f16b7adb7e6a51040e5c2d2f97172cd40953be850cdd9c5d52b",
+          "url": "https://github.com/smartresponsor/computing/blob/639b54d3b2a5725f600a1d6e0fd3cc42a871bc32/docs/e30-device-selection-decision.md"
+        }
+      ]
+    },
+    {
+      "commit": "7306d9a3669835945f3ad6182d73501fbb544194",
+      "commit_time": "2026-12-27T20:36:10-06:00",
+      "files": [
+        {
+          "bytes": 4873,
+          "path": "docs/m5-bitnet-first-model-smoke.md",
+          "sha256": "8cd863bf7153c17ff2506949fad7d0e957961bbcb4cb828cc7aa83c08433e953",
+          "url": "https://github.com/smartresponsor/computing/blob/7306d9a3669835945f3ad6182d73501fbb544194/docs/m5-bitnet-first-model-smoke.md"
+        }
+      ]
+    },
+    {
+      "commit": "ea2ac6e59529d0bdf3749c28ddfafdb50dc68bce",
+      "commit_time": "2026-12-27T20:43:22-06:00",
+      "files": [
+        {
+          "bytes": 5454,
+          "path": "docs/m5-real-operator-parity.md",
+          "sha256": "6dfa14afda75e8b638c9169d7951e2cc75a6a337c1f827e6e8d21abc40c8f818",
+          "url": "https://github.com/smartresponsor/computing/blob/ea2ac6e59529d0bdf3749c28ddfafdb50dc68bce/docs/m5-real-operator-parity.md"
+        },
+        {
+          "bytes": 2780,
+          "path": "qualification/m5-real-operator/receipt.json",
+          "sha256": "a593418a946c4e0cd61612e8192aca0a9fa8a99421388b32c017d69e012ce90a",
+          "url": "https://github.com/smartresponsor/computing/blob/ea2ac6e59529d0bdf3749c28ddfafdb50dc68bce/qualification/m5-real-operator/receipt.json"
+        }
+      ]
+    },
+    {
+      "commit": "fb4b8ef3a5f187f9b269b34b8eb3d4658fd9e47c",
+      "commit_time": "2026-12-27T20:48:24-06:00",
+      "files": [
+        {
+          "bytes": 4124,
+          "path": "docs/m5-real-operator-b1.md",
+          "sha256": "a9d214271e68204939bd7303c5c7009e7368c79a81f3b292c8cced90dabb7341",
+          "url": "https://github.com/smartresponsor/computing/blob/fb4b8ef3a5f187f9b269b34b8eb3d4658fd9e47c/docs/m5-real-operator-b1.md"
+        },
+        {
+          "bytes": 3356,
+          "path": "qualification/m5-real-operator-b1/receipt.json",
+          "sha256": "9424438631a29e65e36a83eb96a1b8e09ad4fe33c2e0bca97d486a10d0bf40da",
+          "url": "https://github.com/smartresponsor/computing/blob/fb4b8ef3a5f187f9b269b34b8eb3d4658fd9e47c/qualification/m5-real-operator-b1/receipt.json"
+        }
+      ]
+    },
+    {
+      "commit": "194c3520c1f1e2c051a561fee283e7e8d5e44b35",
+      "commit_time": "2026-12-27T21:06:09-06:00",
+      "files": [
+        {
+          "bytes": 3076,
+          "path": "docs/m5-real-operator-gpu-pilot.md",
+          "sha256": "a65245eded4ebf866e5a33e61c5971cb6712885969bb1ffbc90e2de7a25bdd22",
+          "url": "https://github.com/smartresponsor/computing/blob/194c3520c1f1e2c051a561fee283e7e8d5e44b35/docs/m5-real-operator-gpu-pilot.md"
+        },
+        {
+          "bytes": 10958,
+          "path": "qualification/m5-real-operator-b1/gpu-pilot-receipt.json",
+          "sha256": "caef2edc6a6f42149c73f33a8faa43017159693ccba0072f3ac78c1db56defe6",
+          "url": "https://github.com/smartresponsor/computing/blob/194c3520c1f1e2c051a561fee283e7e8d5e44b35/qualification/m5-real-operator-b1/gpu-pilot-receipt.json"
+        }
+      ]
+    },
+    {
+      "commit": "091ae025f11f6d1c8a8951214002994d70a88513",
+      "commit_time": "2026-12-27T21:18:29-06:00",
+      "files": [
+        {
+          "bytes": 3548,
+          "path": "docs/m5-alphabet-quality-screen.md",
+          "sha256": "16a83213baa5d884fb526d214d36e85ee77ef25bad6680b48fd46614d4e87c63",
+          "url": "https://github.com/smartresponsor/computing/blob/091ae025f11f6d1c8a8951214002994d70a88513/docs/m5-alphabet-quality-screen.md"
+        },
+        {
+          "bytes": 247248,
+          "path": "qualification/m5-alphabet-screen/receipt.json",
+          "sha256": "c378708d829faaa72aca6a1e36acb211490a8b3f60c8b57cf8cf8aded253b7e0",
+          "url": "https://github.com/smartresponsor/computing/blob/091ae025f11f6d1c8a8951214002994d70a88513/qualification/m5-alphabet-screen/receipt.json"
+        }
+      ]
+    },
+    {
+      "commit": "a1717e4b147ce49968ff09af3a2a00fbc65397d7",
+      "commit_time": "2026-12-27T21:58:32-06:00",
+      "files": [
+        {
+          "bytes": 3263,
+          "path": "docs/m5-calibration-quality-screen.md",
+          "sha256": "86dfb01742b2eee60ee8108603203286ce6743ef539e5cb4256cf5c5187ec7d9",
+          "url": "https://github.com/smartresponsor/computing/blob/a1717e4b147ce49968ff09af3a2a00fbc65397d7/docs/m5-calibration-quality-screen.md"
+        },
+        {
+          "bytes": 794535,
+          "path": "qualification/m5-calibration-screen/receipt.json",
+          "sha256": "85c0ca56c15dcc19d3cc94c1263a690c2c345e85b69c5a73f15cef869c3c49f3",
+          "url": "https://github.com/smartresponsor/computing/blob/a1717e4b147ce49968ff09af3a2a00fbc65397d7/qualification/m5-calibration-screen/receipt.json"
+        }
+      ]
+    },
+    {
+      "commit": "ded7a21059fb7dec29d696b296e9e47f54d337a0",
+      "commit_time": "2026-12-27T22:14:47-06:00",
+      "files": [
+        {
+          "bytes": 4188,
+          "path": "docs/m5-scale-distillation-screen.md",
+          "sha256": "3e763222bc0f07ae443159b62c82ca0579527a18b20e46fadae9ef95e845f4a1",
+          "url": "https://github.com/smartresponsor/computing/blob/ded7a21059fb7dec29d696b296e9e47f54d337a0/docs/m5-scale-distillation-screen.md"
+        },
+        {
+          "bytes": 240899,
+          "path": "qualification/m5-scale-distillation/receipt.json",
+          "sha256": "a4ef74ce0f61741041ce14030416501c58c3797be82d1132312b6dd2cdf1e154",
+          "url": "https://github.com/smartresponsor/computing/blob/ded7a21059fb7dec29d696b296e9e47f54d337a0/qualification/m5-scale-distillation/receipt.json"
+        }
+      ]
+    },
+    {
+      "commit": "1fd6f8cd6f9801d981d6e220cbae05e6465148f7",
+      "commit_time": "2026-12-27T22:24:18-06:00",
+      "files": [
+        {
+          "bytes": 2086,
+          "path": "qualification/m5-code-qat/V1_BLOCKED.md",
+          "sha256": "af4ec9f1cb9ec460964c329821bdb80aaf136a8413bb5b9385177121c2ebd393",
+          "url": "https://github.com/smartresponsor/computing/blob/1fd6f8cd6f9801d981d6e220cbae05e6465148f7/qualification/m5-code-qat/V1_BLOCKED.md"
+        },
+        {
+          "bytes": 376,
+          "path": "qualification/m5-code-qat/v1-stop-receipt.json",
+          "sha256": "cf15db6c9778fb329bebe8288df8bfcb4423cc8d9688c0b2aa37cf5e3c50c144",
+          "url": "https://github.com/smartresponsor/computing/blob/1fd6f8cd6f9801d981d6e220cbae05e6465148f7/qualification/m5-code-qat/v1-stop-receipt.json"
+        }
+      ]
+    },
+    {
+      "commit": "4b1d5ffc98c9063c36382a40afe1d0e85e933b90",
+      "commit_time": "2026-12-27T22:33:25-06:00",
+      "files": [
+        {
+          "bytes": 1709,
+          "path": "qualification/m5-code-qat/V2_TIMEOUT_V3_SEGMENTED.md",
+          "sha256": "93f7c255457a487fcce04d88130ab98dd9f040d16c9fceaadf9be51647f87f88",
+          "url": "https://github.com/smartresponsor/computing/blob/4b1d5ffc98c9063c36382a40afe1d0e85e933b90/qualification/m5-code-qat/V2_TIMEOUT_V3_SEGMENTED.md"
+        },
+        {
+          "bytes": 391,
+          "path": "qualification/m5-code-qat/v2-timeout-receipt.json",
+          "sha256": "48c820c29a1628387fff9b22ab069294497d4b6b69baa36bc082ae85f93dc12a",
+          "url": "https://github.com/smartresponsor/computing/blob/4b1d5ffc98c9063c36382a40afe1d0e85e933b90/qualification/m5-code-qat/v2-timeout-receipt.json"
+        }
+      ]
+    },
+    {
+      "commit": "fa1cef45f50b04f0442aafb153f6ff0794d6bfb0",
+      "commit_time": "2026-12-27T23:01:17-06:00",
+      "files": [
+        {
+          "bytes": 4632,
+          "path": "docs/m5-code-qat-screen.md",
+          "sha256": "921824223db29e6c8f3b7cc5b2311f5e77c5c3a2472e30aa056baf74873628da",
+          "url": "https://github.com/smartresponsor/computing/blob/fa1cef45f50b04f0442aafb153f6ff0794d6bfb0/docs/m5-code-qat-screen.md"
+        },
+        {
+          "bytes": 374797,
+          "path": "qualification/m5-code-qat/v3-receipt.json",
+          "sha256": "cc71460553f053984316160f351dd0f84c7ec1b6973190845f95ca46e0dbe5a8",
+          "url": "https://github.com/smartresponsor/computing/blob/fa1cef45f50b04f0442aafb153f6ff0794d6bfb0/qualification/m5-code-qat/v3-receipt.json"
+        }
+      ]
+    },
+    {
+      "commit": "19877e977c2874160cdda45b0949f8c319457cfe",
+      "commit_time": "2026-12-27T23:14:55-06:00",
+      "files": [
+        {
+          "bytes": 4277,
+          "path": "docs/m5-mixed-precision-screen.md",
+          "sha256": "0622f160ece05370b977e7764ca3ba8bfd9742bcf0c464667494234a291cae5c",
+          "url": "https://github.com/smartresponsor/computing/blob/19877e977c2874160cdda45b0949f8c319457cfe/docs/m5-mixed-precision-screen.md"
+        },
+        {
+          "bytes": 119907,
+          "path": "qualification/m5-mixed-precision/receipt.json",
+          "sha256": "a0777ba54a95daf2b2ddeb9ba47b83737261c97b817e6a580ad1c05b9ca2061c",
+          "url": "https://github.com/smartresponsor/computing/blob/19877e977c2874160cdda45b0949f8c319457cfe/qualification/m5-mixed-precision/receipt.json"
+        }
+      ]
+    },
+    {
+      "commit": "aa647be8d3edd0c51fc60e84c8762a85bac8950f",
+      "commit_time": "2026-12-27T23:58:32-06:00",
+      "files": [
+        {
+          "bytes": 4225,
+          "path": "docs/m5-scale-fp16-screen.md",
+          "sha256": "14782677285ea2ae58d95541dab0371b5c7fd160d81161d9d169037c6efff418",
+          "url": "https://github.com/smartresponsor/computing/blob/aa647be8d3edd0c51fc60e84c8762a85bac8950f/docs/m5-scale-fp16-screen.md"
+        },
+        {
+          "bytes": 588370,
+          "path": "qualification/m5-scale-fp16/receipt.json",
+          "sha256": "666d5176c23dcf7d354b3a2e2c9a19eafc62d671d90aee593abc6ba08c2c416f",
+          "url": "https://github.com/smartresponsor/computing/blob/aa647be8d3edd0c51fc60e84c8762a85bac8950f/qualification/m5-scale-fp16/receipt.json"
+        }
+      ]
+    },
+    {
+      "commit": "9dcca56e9e243d564a3be046e2ddc1ff6339f2ec",
+      "commit_time": "2026-12-28T00:17:22-06:00",
+      "files": [
+        {
+          "bytes": 4194,
+          "path": "docs/m5-matrix-allocation.md",
+          "sha256": "0f682b355dbbcd45f8f4aef6e4386c841b5761504d033569056b04e434c276f4",
+          "url": "https://github.com/smartresponsor/computing/blob/9dcca56e9e243d564a3be046e2ddc1ff6339f2ec/docs/m5-matrix-allocation.md"
+        },
+        {
+          "bytes": 312749,
+          "path": "qualification/m5-matrix-allocation/receipt.json",
+          "sha256": "a957f71d11eb631a448dd6c20d29f1750046604470ee96a2d22231367abe1b88",
+          "url": "https://github.com/smartresponsor/computing/blob/9dcca56e9e243d564a3be046e2ddc1ff6339f2ec/qualification/m5-matrix-allocation/receipt.json"
+        },
+        {
+          "bytes": 156992,
+          "path": "qualification/m5-matrix-allocation/selection.json",
+          "sha256": "2909016eaffd4efbc823a3df94de085835df07916211f043f745047c44ad630b",
+          "url": "https://github.com/smartresponsor/computing/blob/9dcca56e9e243d564a3be046e2ddc1ff6339f2ec/qualification/m5-matrix-allocation/selection.json"
+        }
+      ]
+    },
+    {
+      "commit": "f6c55687b91df2d7fb873dc8a17b44e0a406d70c",
+      "commit_time": "2026-12-28T00:24:32-06:00",
+      "files": [
+        {
+          "bytes": 4192,
+          "path": "docs/m5-pentary19-packing.md",
+          "sha256": "40d0cda68187b6d90f04e93bfca6d8ef38e5c8b5dfb15b702dac3db8929ca2ec",
+          "url": "https://github.com/smartresponsor/computing/blob/f6c55687b91df2d7fb873dc8a17b44e0a406d70c/docs/m5-pentary19-packing.md"
+        },
+        {
+          "bytes": 217967,
+          "path": "qualification/m5-pentary19/receipt.json",
+          "sha256": "a3aad93dc4a93d5447b6b1c0410898f2a418cd824811a5685c08a42a409393de",
+          "url": "https://github.com/smartresponsor/computing/blob/f6c55687b91df2d7fb873dc8a17b44e0a406d70c/qualification/m5-pentary19/receipt.json"
+        }
+      ]
+    },
+    {
+      "commit": "28fcd7337c5a8610284baf601fa0271106e44fb9",
+      "commit_time": "2026-12-28T00:46:58-06:00",
+      "files": [
+        {
+          "bytes": 4495,
+          "path": "docs/m5-adaptive5-codebook.md",
+          "sha256": "9a2c2ccc89993e25b40499cba5d76723703c6b540c5c9660e280b76bb62cb924",
+          "url": "https://github.com/smartresponsor/computing/blob/28fcd7337c5a8610284baf601fa0271106e44fb9/docs/m5-adaptive5-codebook.md"
+        },
+        {
+          "bytes": 107665,
+          "path": "qualification/m5-adaptive5/receipt.json",
+          "sha256": "d71f385394eb0fff181d92087267a4dc143f3ba4d58a3482aa884f4a8261fc89",
+          "url": "https://github.com/smartresponsor/computing/blob/28fcd7337c5a8610284baf601fa0271106e44fb9/qualification/m5-adaptive5/receipt.json"
+        },
+        {
+          "bytes": 629928,
+          "path": "qualification/m5-adaptive5/selection.json",
+          "sha256": "b720246b0b90b9cb50e87518b495280b1ef0cee4e531e87a2cd7b453e7236621",
+          "url": "https://github.com/smartresponsor/computing/blob/28fcd7337c5a8610284baf601fa0271106e44fb9/qualification/m5-adaptive5/selection.json"
+        }
+      ]
+    },
+    {
+      "commit": "37a139321113674f77bf7d95d45ec28576509b74",
+      "commit_time": "2026-12-28T01:27:19-06:00",
+      "files": [
+        {
+          "bytes": 5180,
+          "path": "docs/m5-adaptive-qat.md",
+          "sha256": "135b9285ee86621fb86830ea585bc195b5688efbcb60c8bc55294a25479433be",
+          "url": "https://github.com/smartresponsor/computing/blob/37a139321113674f77bf7d95d45ec28576509b74/docs/m5-adaptive-qat.md"
+        },
+        {
+          "bytes": 633943,
+          "path": "qualification/m5-adaptive-qat/receipt.json",
+          "sha256": "a184788ff3b78a5faa3e1912da5a280a9cddcfbde0d9a19d5763de06e575ef7e",
+          "url": "https://github.com/smartresponsor/computing/blob/37a139321113674f77bf7d95d45ec28576509b74/qualification/m5-adaptive-qat/receipt.json"
+        },
+        {
+          "bytes": 1642,
+          "path": "qualification/m5-adaptive-qat/trained-selection.json",
+          "sha256": "5372f748761158db74bccb8e02bfa7fb9f6b0b6a35549195110d2328f2bb9a5d",
+          "url": "https://github.com/smartresponsor/computing/blob/37a139321113674f77bf7d95d45ec28576509b74/qualification/m5-adaptive-qat/trained-selection.json"
+        }
+      ]
+    },
+    {
+      "commit": "a6255d18e543ad44a109ed9c9646af692013e483",
+      "commit_time": "2026-12-28T02:16:25-06:00",
+      "files": [
+        {
+          "bytes": 2955,
+          "path": "docs/m5-qat-learning-curve.md",
+          "sha256": "0cd65d5fbe1127e3775c7adf339655a4e8ef77034953f1ef8e399799eaecbf93",
+          "url": "https://github.com/smartresponsor/computing/blob/a6255d18e543ad44a109ed9c9646af692013e483/docs/m5-qat-learning-curve.md"
+        },
+        {
+          "bytes": 1780,
+          "path": "qualification/m5-qat-learning-curve/PROTOCOL.md",
+          "sha256": "62f7c19bcd1662912be5da71c507362ce576381190f8dfde45993807f15ef868",
+          "url": "https://github.com/smartresponsor/computing/blob/a6255d18e543ad44a109ed9c9646af692013e483/qualification/m5-qat-learning-curve/PROTOCOL.md"
+        },
+        {
+          "bytes": 12080,
+          "path": "qualification/m5-qat-learning-curve/curve.py",
+          "sha256": "f0f8a1eb38267c8b4daeb00524cbe6fda25593b6182b58d636a4183d00ee3226",
+          "url": "https://github.com/smartresponsor/computing/blob/a6255d18e543ad44a109ed9c9646af692013e483/qualification/m5-qat-learning-curve/curve.py"
+        },
+        {
+          "bytes": 610194,
+          "path": "qualification/m5-qat-learning-curve/receipt.json",
+          "sha256": "7e3fa4e74a62a7402a58f50412dfa1aaad4d17d14ba0d1dea8ca6175785eff73",
+          "url": "https://github.com/smartresponsor/computing/blob/a6255d18e543ad44a109ed9c9646af692013e483/qualification/m5-qat-learning-curve/receipt.json"
+        },
+        {
+          "bytes": 2877,
+          "path": "qualification/m5-qat-learning-curve/teacher-receipt.json",
+          "sha256": "41baf2651f721371236c983aa0bd9449f7cdce9b90bcef22456c6730696e4334",
+          "url": "https://github.com/smartresponsor/computing/blob/a6255d18e543ad44a109ed9c9646af692013e483/qualification/m5-qat-learning-curve/teacher-receipt.json"
+        },
+        {
+          "bytes": 1640,
+          "path": "qualification/m5-qat-learning-curve/trained-selection.json",
+          "sha256": "a371b9cf1ca89e6640715893de03ca0bb96a518292af76265d98c5977a8e65e8",
+          "url": "https://github.com/smartresponsor/computing/blob/a6255d18e543ad44a109ed9c9646af692013e483/qualification/m5-qat-learning-curve/trained-selection.json"
+        },
+        {
+          "bytes": 5447,
+          "path": "qualification/m5-qat-learning-curve/verify_receipt.py",
+          "sha256": "4481fa536aa3c98f96d1b6c746a7e792a5f9e183b6c989395b373453de552077",
+          "url": "https://github.com/smartresponsor/computing/blob/a6255d18e543ad44a109ed9c9646af692013e483/qualification/m5-qat-learning-curve/verify_receipt.py"
+        }
+      ]
+    },
+    {
+      "commit": "b42e3aee984da5ff5224146dc40a160fd25ff2d5",
+      "commit_time": "2026-12-28T11:40:59-06:00",
+      "files": [
+        {
+          "bytes": 3140,
+          "path": "docs/m5-qat-lower-lr.md",
+          "sha256": "cbcd39429c2f8f1cb3e9fe3d43776b009a5d8ead1d3f45c6dde9812519f4c27d",
+          "url": "https://github.com/smartresponsor/computing/blob/b42e3aee984da5ff5224146dc40a160fd25ff2d5/docs/m5-qat-lower-lr.md"
+        },
+        {
+          "bytes": 1817,
+          "path": "qualification/m5-qat-lower-lr/PROTOCOL.md",
+          "sha256": "e6435e5c518000002907093796902fd4b0755c0868717661b3dc2b4f6a8e6e6f",
+          "url": "https://github.com/smartresponsor/computing/blob/b42e3aee984da5ff5224146dc40a160fd25ff2d5/qualification/m5-qat-lower-lr/PROTOCOL.md"
+        },
+        {
+          "bytes": 12857,
+          "path": "qualification/m5-qat-lower-lr/curve.py",
+          "sha256": "49e7220dee636dfb3268d32bb708f18a6189ef61d595e1ec86bc8de2a956df67",
+          "url": "https://github.com/smartresponsor/computing/blob/b42e3aee984da5ff5224146dc40a160fd25ff2d5/qualification/m5-qat-lower-lr/curve.py"
+        },
+        {
+          "bytes": 632901,
+          "path": "qualification/m5-qat-lower-lr/receipt.json",
+          "sha256": "d31fa3682dfbf9407bef779da1d5b42e0a0af70103141aea7a507cc86f6dedbb",
+          "url": "https://github.com/smartresponsor/computing/blob/b42e3aee984da5ff5224146dc40a160fd25ff2d5/qualification/m5-qat-lower-lr/receipt.json"
+        },
+        {
+          "bytes": 3133,
+          "path": "qualification/m5-qat-lower-lr/teacher-receipt.json",
+          "sha256": "39f58ffad2271e8631753842ad49d31ca96094aeadcb4e8121da628def77ce7a",
+          "url": "https://github.com/smartresponsor/computing/blob/b42e3aee984da5ff5224146dc40a160fd25ff2d5/qualification/m5-qat-lower-lr/teacher-receipt.json"
+        },
+        {
+          "bytes": 1640,
+          "path": "qualification/m5-qat-lower-lr/trained-selection.json",
+          "sha256": "44e16e02399688cb81d438f78566f8adc90240be31b5d63e93bf6f010d31e279",
+          "url": "https://github.com/smartresponsor/computing/blob/b42e3aee984da5ff5224146dc40a160fd25ff2d5/qualification/m5-qat-lower-lr/trained-selection.json"
+        },
+        {
+          "bytes": 5500,
+          "path": "qualification/m5-qat-lower-lr/verify_receipt.py",
+          "sha256": "c8e4cedb17a3b3b9395fc2bf59d5795e06c7cb638774d106c71405bdb7ddb8b5",
+          "url": "https://github.com/smartresponsor/computing/blob/b42e3aee984da5ff5224146dc40a160fd25ff2d5/qualification/m5-qat-lower-lr/verify_receipt.py"
+        }
+      ]
+    },
+    {
+      "commit": "3638284f1838ef875b1ee8eded56cdc8a256c7ec",
+      "commit_time": "2026-12-28T12:15:33-06:00",
+      "files": [
+        {
+          "bytes": 4118,
+          "path": "docs/m5-external-hellaswag.md",
+          "sha256": "fce62acecf6c7a753978cd886b18def0dc578d66b6a6fb992dc4516f3c228bd6",
+          "url": "https://github.com/smartresponsor/computing/blob/3638284f1838ef875b1ee8eded56cdc8a256c7ec/docs/m5-external-hellaswag.md"
+        },
+        {
+          "bytes": 2579,
+          "path": "qualification/m5-external-hellaswag/PROTOCOL.md",
+          "sha256": "55bbf38042c0371321105641fd1670b5512ec82cea6aa9060a1aa9b701f70979",
+          "url": "https://github.com/smartresponsor/computing/blob/3638284f1838ef875b1ee8eded56cdc8a256c7ec/qualification/m5-external-hellaswag/PROTOCOL.md"
+        },
+        {
+          "bytes": 5373,
+          "path": "qualification/m5-external-hellaswag/evaluate.py",
+          "sha256": "edaac8feabacaab77ec6c8651d757e487f274f1ab2b6b637f195493cfaa15976",
+          "url": "https://github.com/smartresponsor/computing/blob/3638284f1838ef875b1ee8eded56cdc8a256c7ec/qualification/m5-external-hellaswag/evaluate.py"
+        },
+        {
+          "bytes": 657272,
+          "path": "qualification/m5-external-hellaswag/receipt.json",
+          "sha256": "8005bec2a4271746e8dfb36a5c13f4aa3ec3de088f46cc2636da7ab8df9dfe65",
+          "url": "https://github.com/smartresponsor/computing/blob/3638284f1838ef875b1ee8eded56cdc8a256c7ec/qualification/m5-external-hellaswag/receipt.json"
+        },
+        {
+          "bytes": 25962,
+          "path": "qualification/m5-external-hellaswag/samples-receipt.json",
+          "sha256": "916bf7e31014853ea679a3e0f26f2612c03753b9890996d230a0cd085501a6fb",
+          "url": "https://github.com/smartresponsor/computing/blob/3638284f1838ef875b1ee8eded56cdc8a256c7ec/qualification/m5-external-hellaswag/samples-receipt.json"
+        },
+        {
+          "bytes": 4931,
+          "path": "qualification/m5-external-hellaswag/verify_receipt.py",
+          "sha256": "783d9235ac3cec87f59fa6c5af58495cebfb132cdc13816a35a4c7c7bc49e904",
+          "url": "https://github.com/smartresponsor/computing/blob/3638284f1838ef875b1ee8eded56cdc8a256c7ec/qualification/m5-external-hellaswag/verify_receipt.py"
+        }
+      ]
+    },
+    {
+      "commit": "34fa761edce0399aa3a099dbe7771a41c54e49fa",
+      "commit_time": "2026-12-28T12:46:39-06:00",
+      "files": [
+        {
+          "bytes": 3610,
+          "path": "docs/m5-qat-mixed-allocation.md",
+          "sha256": "0781b558a17f0e5b54de55637a4ce5d42a4b90cad518d0bf4ff931ec73920ca6",
+          "url": "https://github.com/smartresponsor/computing/blob/34fa761edce0399aa3a099dbe7771a41c54e49fa/docs/m5-qat-mixed-allocation.md"
+        },
+        {
+          "bytes": 2216,
+          "path": "qualification/m5-qat-mixed-allocation/PROTOCOL.md",
+          "sha256": "72782e65eaff0862df591a54bf0a9a32ed867a1ff7f3001c850ead8096d38a1f",
+          "url": "https://github.com/smartresponsor/computing/blob/34fa761edce0399aa3a099dbe7771a41c54e49fa/qualification/m5-qat-mixed-allocation/PROTOCOL.md"
+        },
+        {
+          "bytes": 1550,
+          "path": "qualification/m5-qat-mixed-allocation/calibration.json",
+          "sha256": "7a9bd82467cdb20f993cba8f32b29cdaf36a4bf3dd0b780bfe594c6836c50223",
+          "url": "https://github.com/smartresponsor/computing/blob/34fa761edce0399aa3a099dbe7771a41c54e49fa/qualification/m5-qat-mixed-allocation/calibration.json"
+        },
+        {
+          "bytes": 10987,
+          "path": "qualification/m5-qat-mixed-allocation/mix.py",
+          "sha256": "63f34f307ea0f1dd93787a7c64a416c8bc92283bf1c7c35c27fba19e4ab38501",
+          "url": "https://github.com/smartresponsor/computing/blob/34fa761edce0399aa3a099dbe7771a41c54e49fa/qualification/m5-qat-mixed-allocation/mix.py"
+        },
+        {
+          "bytes": 5625,
+          "path": "qualification/m5-qat-mixed-allocation/proxy-receipt.json",
+          "sha256": "4c97427fd408aea4017ee8283f24040bf7c2555f0702288f2cf681e430e7cea8",
+          "url": "https://github.com/smartresponsor/computing/blob/34fa761edce0399aa3a099dbe7771a41c54e49fa/qualification/m5-qat-mixed-allocation/proxy-receipt.json"
+        },
+        {
+          "bytes": 1324,
+          "path": "qualification/m5-qat-mixed-allocation/proxy_check.py",
+          "sha256": "b10ac66c01c5dfcd86aadb66c6eee06821e31ef51c72927a40d278efd24d84d2",
+          "url": "https://github.com/smartresponsor/computing/blob/34fa761edce0399aa3a099dbe7771a41c54e49fa/qualification/m5-qat-mixed-allocation/proxy_check.py"
+        },
+        {
+          "bytes": 349322,
+          "path": "qualification/m5-qat-mixed-allocation/receipt.json",
+          "sha256": "a983b331e4add297f191f73097d0ad580d8caced548ae525d2313ab7e6c9040c",
+          "url": "https://github.com/smartresponsor/computing/blob/34fa761edce0399aa3a099dbe7771a41c54e49fa/qualification/m5-qat-mixed-allocation/receipt.json"
+        },
+        {
+          "bytes": 162875,
+          "path": "qualification/m5-qat-mixed-allocation/selection.json",
+          "sha256": "fc020d3fbe7e2bb679a44ee775129f067aaf9eabfc2d35306bcf4c97e8762e7d",
+          "url": "https://github.com/smartresponsor/computing/blob/34fa761edce0399aa3a099dbe7771a41c54e49fa/qualification/m5-qat-mixed-allocation/selection.json"
+        },
+        {
+          "bytes": 6858,
+          "path": "qualification/m5-qat-mixed-allocation/verify_receipt.py",
+          "sha256": "0a7663104fd99d256ecf50c65feab378d57dcb681ec83c39d422acba2cc1a7e8",
+          "url": "https://github.com/smartresponsor/computing/blob/34fa761edce0399aa3a099dbe7771a41c54e49fa/qualification/m5-qat-mixed-allocation/verify_receipt.py"
+        }
+      ]
+    },
+    {
+      "commit": "ef488280de4fd6f1cc8168f10e1c65206aa1cbdc",
+      "commit_time": "2026-12-28T13:32:10-06:00",
+      "files": [
+        {
+          "bytes": 2582,
+          "path": "docs/m5-joint-mixed-qat.md",
+          "sha256": "b0a4e8bdcab4dedbcad1c0c17f1b0d9e4b3b391a9e3f9ee56b13b6d52f03ff16",
+          "url": "https://github.com/smartresponsor/computing/blob/ef488280de4fd6f1cc8168f10e1c65206aa1cbdc/docs/m5-joint-mixed-qat.md"
+        },
+        {
+          "bytes": 2295,
+          "path": "qualification/m5-joint-mixed-qat/PROTOCOL.md",
+          "sha256": "31fa53fa9bb711120e5502c058f1532051cbfafb4b06621a5ce55ed738d7d030",
+          "url": "https://github.com/smartresponsor/computing/blob/ef488280de4fd6f1cc8168f10e1c65206aa1cbdc/qualification/m5-joint-mixed-qat/PROTOCOL.md"
+        },
+        {
+          "bytes": 15483,
+          "path": "qualification/m5-joint-mixed-qat/joint.py",
+          "sha256": "156562084c1332cdb19776ea95770c7c05f02e7697389c95f7289d4152bf942c",
+          "url": "https://github.com/smartresponsor/computing/blob/ef488280de4fd6f1cc8168f10e1c65206aa1cbdc/qualification/m5-joint-mixed-qat/joint.py"
+        },
+        {
+          "bytes": 377912,
+          "path": "qualification/m5-joint-mixed-qat/receipt.json",
+          "sha256": "10dba0e4eaefd3024ceb95efe310f76a3a736159808bdafd459a408d21f17c04",
+          "url": "https://github.com/smartresponsor/computing/blob/ef488280de4fd6f1cc8168f10e1c65206aa1cbdc/qualification/m5-joint-mixed-qat/receipt.json"
+        },
+        {
+          "bytes": 1163,
+          "path": "qualification/m5-joint-mixed-qat/selection.json",
+          "sha256": "95b6255569d78de02bd8607ef13e668b3e99b2b72f8fe75d803a89c4d65e8b50",
+          "url": "https://github.com/smartresponsor/computing/blob/ef488280de4fd6f1cc8168f10e1c65206aa1cbdc/qualification/m5-joint-mixed-qat/selection.json"
+        },
+        {
+          "bytes": 5543,
+          "path": "qualification/m5-joint-mixed-qat/teacher-receipt.json",
+          "sha256": "4df5d40d3fb0d8400dec7787e74644423f746352e2072c243724808868bac91f",
+          "url": "https://github.com/smartresponsor/computing/blob/ef488280de4fd6f1cc8168f10e1c65206aa1cbdc/qualification/m5-joint-mixed-qat/teacher-receipt.json"
+        },
+        {
+          "bytes": 5575,
+          "path": "qualification/m5-joint-mixed-qat/verify_receipt.py",
+          "sha256": "c79384149c8900dc4445940c676f863e1d47035631eeb2dc9cde3c48e5632e19",
+          "url": "https://github.com/smartresponsor/computing/blob/ef488280de4fd6f1cc8168f10e1c65206aa1cbdc/qualification/m5-joint-mixed-qat/verify_receipt.py"
+        }
+      ]
+    },
+    {
+      "commit": "5c06b8538fb731b3320731d23b42b4845b725fa1",
+      "commit_time": "2026-12-28T13:54:40-06:00",
+      "files": [
+        {
+          "bytes": 3331,
+          "path": "docs/m5-group-allocation.md",
+          "sha256": "c6d6ecfe267c419b27aebb4b3b18ecf0945ea8f3b042a8af5f96f70c8c7a288d",
+          "url": "https://github.com/smartresponsor/computing/blob/5c06b8538fb731b3320731d23b42b4845b725fa1/docs/m5-group-allocation.md"
+        },
+        {
+          "bytes": 2557,
+          "path": "qualification/m5-group-allocation/PROTOCOL.md",
+          "sha256": "8da79ad210220c123b7fb51d7c18cfebd638ca189e5dc3a2898d9896e8ceb27c",
+          "url": "https://github.com/smartresponsor/computing/blob/5c06b8538fb731b3320731d23b42b4845b725fa1/qualification/m5-group-allocation/PROTOCOL.md"
+        },
+        {
+          "bytes": 24735,
+          "path": "qualification/m5-group-allocation/calibration.json",
+          "sha256": "ee31288f722e1a22b0d5f7a8177a2a716436b7ad123fcef68c98e356e1ded963",
+          "url": "https://github.com/smartresponsor/computing/blob/5c06b8538fb731b3320731d23b42b4845b725fa1/qualification/m5-group-allocation/calibration.json"
+        },
+        {
+          "bytes": 15315,
+          "path": "qualification/m5-group-allocation/group.py",
+          "sha256": "b7609a99713571ee66d38ad8510cc2d41cc1145c72f53211dd42a829a1c7653a",
+          "url": "https://github.com/smartresponsor/computing/blob/5c06b8538fb731b3320731d23b42b4845b725fa1/qualification/m5-group-allocation/group.py"
+        },
+        {
+          "bytes": 1411,
+          "path": "qualification/m5-group-allocation/payload-receipt.json",
+          "sha256": "270f96bd2b3a71b9c7308a2c989d32d38a8e40bd4b08746917e1c7a359b5d06c",
+          "url": "https://github.com/smartresponsor/computing/blob/5c06b8538fb731b3320731d23b42b4845b725fa1/qualification/m5-group-allocation/payload-receipt.json"
+        },
+        {
+          "bytes": 880050,
+          "path": "qualification/m5-group-allocation/receipt.json",
+          "sha256": "ef001464e9157b65954c5807f490aa39eafbc10ce7c912450b3fb77aa9949832",
+          "url": "https://github.com/smartresponsor/computing/blob/5c06b8538fb731b3320731d23b42b4845b725fa1/qualification/m5-group-allocation/receipt.json"
+        },
+        {
+          "bytes": 56031,
+          "path": "qualification/m5-group-allocation/selection.json",
+          "sha256": "6c57a9f588a16f9dd603d20cec2e5733ee5f62b331fbdc6afbb6841918b0a872",
+          "url": "https://github.com/smartresponsor/computing/blob/5c06b8538fb731b3320731d23b42b4845b725fa1/qualification/m5-group-allocation/selection.json"
+        },
+        {
+          "bytes": 2825,
+          "path": "qualification/m5-group-allocation/verify_payload.py",
+          "sha256": "7f06f6679be3de57395c82512fcf02195f5e13ee57e298858e22a7935d3465be",
+          "url": "https://github.com/smartresponsor/computing/blob/5c06b8538fb731b3320731d23b42b4845b725fa1/qualification/m5-group-allocation/verify_payload.py"
+        },
+        {
+          "bytes": 6423,
+          "path": "qualification/m5-group-allocation/verify_receipt.py",
+          "sha256": "abb9da0ef8ce4bbb97fa61ad6ba4c5487e65ee416ae98ee9a1e64f61760d3377",
+          "url": "https://github.com/smartresponsor/computing/blob/5c06b8538fb731b3320731d23b42b4845b725fa1/qualification/m5-group-allocation/verify_receipt.py"
+        }
+      ]
+    }
+  ],
+  "incremental_local_archives": [
+    {
+      "bytes": 121617525,
+      "campaign": "M5 scale FP16",
+      "commit": "aa647be8d3edd0c51fc60e84c8762a85bac8950f",
+      "custody": "same host, outside Git; no external raw transfer",
+      "files": 35,
+      "local_custody": "/home/alex/smartresponse/computing-research-scale-fp16-20261228.7VCI7w",
+      "manifest_sha256": "3ff6f6771c719b4313005465a3681ad5fda5ac78d24df8ebcff585ca7e4db99b"
+    },
+    {
+      "bytes": 431952,
+      "campaign": "M5 matrix FP16",
+      "commit": "9dcca56e9e243d564a3be046e2ddc1ff6339f2ec",
+      "custody": "same host, outside Git; no external raw transfer",
+      "files": 31,
+      "local_custody": "/home/alex/smartresponse/computing-research-matrix-fp16-20261228.dCnTMM",
+      "manifest_sha256": "28793145de81887569edacba67fb76d53b4b50027341b2fb7cb0a59b9673aede"
+    },
+    {
+      "bytes": 87430629,
+      "campaign": "M5 pentary19 packing",
+      "commit": "f6c55687b91df2d7fb873dc8a17b44e0a406d70c",
+      "custody": "same host, outside Git; no external raw transfer",
+      "files": 7,
+      "local_custody": "/home/alex/smartresponse/computing-research-pentary19-20261228.J4Rbjo",
+      "manifest_sha256": "3e61362662251bb70fd04f9b595511feb7ea16453bf4fc6be11486e0c3a63f9f"
+    },
+    {
+      "bytes": 127386643,
+      "campaign": "M5 adaptive5 PTQ",
+      "commit": "28fcd7337c5a8610284baf601fa0271106e44fb9",
+      "custody": "same host, outside Git; no external raw transfer",
+      "files": 76,
+      "local_custody": "/home/alex/smartresponse/computing-research-adaptive5-20261228.ztYTJW",
+      "manifest_sha256": "3cf314ad60ca8686de062d2f264bb01f70edba86b16bce2ece89a929c6db7872"
+    },
+    {
+      "bytes": 1017542506,
+      "campaign": "M5 adaptive QAT",
+      "commit": "37a139321113674f77bf7d95d45ec28576509b74",
+      "custody": "same host, outside Git; no external raw transfer",
+      "files": 83,
+      "local_custody": "/home/alex/smartresponse/computing-research-adaptive-qat-20261228.e5uqWk",
+      "manifest_sha256": "7b5aca5b15682c680899ac425b059ac56a6423f76f0bbc52833e6c44fd9a6bec"
+    },
+    {
+      "bytes": 1319528498,
+      "campaign": "m5-qat-learning-curve",
+      "commit": "a6255d18e543ad44a109ed9c9646af692013e483",
+      "custody": "Ubuntu Gold local, outside Git; verified copied bytes, same host",
+      "files": 81,
+      "local_custody": "/home/alex/smartresponse/computing-research-qat-learning-curve-20261228.eo9YdQ",
+      "manifest_sha256": "f0401332b79a4b5e24b3e8dfcfae23d5983a945b050ef6f8f10be27cf504353f"
+    },
+    {
+      "bytes": 1320211312,
+      "campaign": "m5-qat-lower-lr",
+      "commit": "b42e3aee984da5ff5224146dc40a160fd25ff2d5",
+      "custody": "Ubuntu Gold local, outside Git; verified copied bytes, same host",
+      "files": 89,
+      "local_custody": "/home/alex/smartresponse/computing-research-qat-lower-lr-20261228.Ge79wq",
+      "manifest_sha256": "c30511692e4720843128987c2a9e14c6b0eb4e43edb504e9d63820832a4ce86c"
+    },
+    {
+      "bytes": 8163866,
+      "campaign": "m5-external-hellaswag",
+      "commit": "3638284f1838ef875b1ee8eded56cdc8a256c7ec",
+      "custody": "Ubuntu Gold local, outside Git; verified copied bytes, same host",
+      "files": 45,
+      "local_custody": "/home/alex/smartresponse/computing-research-hellaswag-20261228.ZHWmc7",
+      "manifest_sha256": "a445b4f68bdc9a7ead67561a882054a75b7bbafeaa787468078cc593b6d64c51"
+    },
+    {
+      "bytes": 999327,
+      "campaign": "m5-qat-mixed-allocation",
+      "commit": "34fa761edce0399aa3a099dbe7771a41c54e49fa",
+      "custody": "Ubuntu Gold local, outside Git; verified copied bytes, same host",
+      "files": 41,
+      "local_custody": "/home/alex/smartresponse/computing-research-qat-mixed-20261228.j6djgh",
+      "manifest_sha256": "86882c7ccb9e1315dbd5a473ce075630fff693e0b746bc4294dd8303fb378667"
+    },
+    {
+      "bytes": 1899683793,
+      "campaign": "m5-joint-mixed-qat",
+      "commit": "ef488280de4fd6f1cc8168f10e1c65206aa1cbdc",
+      "custody": "Ubuntu Gold local, outside Git; verified copied bytes, same host",
+      "files": 120,
+      "local_custody": "/home/alex/smartresponse/computing-research-joint-qat-20261228.etSWlY",
+      "manifest_sha256": "60ca9f6905c603e6e7b924e7c6a00997049314b42cd356ee77d1fc9d40cec1fa"
+    },
+    {
+      "bytes": 308547274,
+      "campaign": "m5-group-allocation",
+      "commit": "5c06b8538fb731b3320731d23b42b4845b725fa1",
+      "custody": "Ubuntu Gold local, outside Git; verified copied bytes, same host",
+      "files": 283,
+      "local_custody": "/home/alex/smartresponse/computing-research-group-allocation-20261228.a0kJrO",
+      "manifest_sha256": "f54b4cf9c3e791ae5fc24901116f9939521bbe78fa92bdd7414a54d5755ed7c1"
+    }
+  ],
+  "local_archive": {
+    "bytes": 2200356981,
+    "custody": "separate local copy on same host/disk; raw data stays local",
+    "files": 238,
+    "manifest_sha256": "b6a9bfa6aac7c1cf0f658f00222e0184e1b2b0a7b1092fed8b0f9b2956934c02"
+  },
+  "private_dialogue": {
+    "first_utc": "2026-12-26T02:47:12.939594+00:00",
+    "format": "private Markdown and JSONL; pagination flagged partial; not public",
+    "jsonl_sha256": "2da0bd81cab5f29db1db827d3fa2dd5c299227b47a2497ab1e9d7331ffbc0730",
+    "last_utc": "2026-12-28T05:19:19.281446+00:00",
+    "markdown_sha256": "f31376491a82d2dea83c3f5c83e6faed15cc2e434d5958e0042b2bd54c208e89",
+    "visible_messages": 671
+  },
+  "status": "RESEARCH_EVIDENCE_INDEX_V1"
+}

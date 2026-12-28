@@ -1,0 +1,65 @@
+{
+  "candidate_file_sha256": {
+    "admission.py": "8c1768a27a45a36ac9080cfd87b62c6884cbe22d204fa8c899ef5c2ed5df2b39",
+    "cases.json": "810724cd81d79d7ed2adb2849906539b13bb687ffc9d97f1dbb6db7fa4cb7820",
+    "e28-matrix-v1.json": "e0de07f36eb16543e3f4f43b9ca34ff8610c764e99778f376c0e5b269573433a",
+    "e29-pair-wire.py": "7fe77c688ea4313ea7b3e94654381fe1c0aa6f695b1ee1aa62f09f3f45f4390e",
+    "e29-private-worker-relay.py": "c7ec1819876cbd826e2f3ac3530c5462948adfbced0d7f62a293602fd2ca0849",
+    "e29-timing-contract.py": "a4d7b4b5bcabb4e27c0922d53deec980335521394a69cb195ce3cb867b1dd4b2",
+    "owner-switch-e29-pilot.py": "905c1b13c304dd2ab15f3afdc4b43688c2e443e5bbbc2470410fdbec38deecd4",
+    "roles.py": "5d39a0e6b9ca8ce833a25e8f02197e9270605992b6a93035a677e22e17a279f2",
+    "run-e29-pilot-case.py": "358e663d6ebb070ed7b82dd5c3d5adf1783d9438295ac01dcb92e7a151dbc4fc",
+    "sensor-contract.py": "15423926fe3af57eb2acd6dd8f11c5be44dfa706d07b714f9f5fb03adf151012",
+    "stage0-preflight.py": "d405ddd35c7342c804ff81d6a8c12b15aa17f1a5924f4ff9ee6e467a29b61e3c",
+    "stage2-coordinator.py": "bd9bb4a5d47d1b153040a17b144b2e1abbd3a60694aa12e4e85455ad5a44cbe3",
+    "stage2-supervisor": "03720353f865586474788f2fb65470db44b9221212e929bf8be3a779773b77d3",
+    "stage2-worker": "9f6b3a856815a5ae3f1b4230cdbd3112831ac32e9c58c9f6e0d038e7e7974b1d",
+    "stage2-worker-role.py": "4929f38311d809632ad430f63bb30dc094c6c57635c16f203f3bf7165a580c07",
+    "worker-contract.py": "8ea25e673c7e46f9042cb243d48d0e2e17aa6bf68424474c45cd532a0d4f6a9c"
+  },
+  "case_scope": [
+    {
+      "fixture": "s3-ternary-1024x1024-b1",
+      "output_sha256": "8043ff434c89f5fa411ba3210765c46743ed46a0acecb69d54d968a921aff16b",
+      "repeat": 1
+    },
+    {
+      "fixture": "s3-pentary-1024x1024-b1",
+      "output_sha256": "0b64e45bd6cc1f3d3688198466df2512976f54a0f812cd17d1a7d1b992cec8d6",
+      "repeat": 1
+    }
+  ],
+  "case_sha256": "810724cd81d79d7ed2adb2849906539b13bb687ffc9d97f1dbb6db7fa4cb7820",
+  "client_sha256": "358e663d6ebb070ed7b82dd5c3d5adf1783d9438295ac01dcb92e7a151dbc4fc",
+  "draft_source": "e29-native-draft-receipt.json",
+  "live_authorized": false,
+  "max_launches": 4,
+  "max_pairs": 2,
+  "note": "Prepared exact owner switch and client, not installed; only owner command may activate the bounded grant. Both actual output vectors additionally exported in the public receipt for independent client hash and timing validation.",
+  "offline_rechecks": {
+    "client_negative": 8,
+    "client_positive": 2,
+    "native_admission_shapes": 16,
+    "synthetic_coordinator_negative": 3,
+    "synthetic_coordinator_positive": 1
+  },
+  "old_campaign": "ab99e7a0df6347f18fa6caaa50a1ff2e",
+  "old_grant_sha256": "926c8ceea0fcd967688d062df7515bdbf82bd254d1e98da72bef565d99d6460e",
+  "old_socket_connections": [
+    0,
+    0,
+    0
+  ],
+  "old_socket_counts": [
+    42,
+    42,
+    42
+  ],
+  "owner_script_sha256": "905c1b13c304dd2ab15f3afdc4b43688c2e443e5bbbc2470410fdbec38deecd4",
+  "production_ready": false,
+  "schema": 1,
+  "status": "E29_TWO_PAIR_PILOT_PREPARED_NOT_ACTIVATED",
+  "supervisor_sha256": "03720353f865586474788f2fb65470db44b9221212e929bf8be3a779773b77d3",
+  "window_seconds": 1800,
+  "worker_sha256": "9f6b3a856815a5ae3f1b4230cdbd3112831ac32e9c58c9f6e0d038e7e7974b1d"
+}

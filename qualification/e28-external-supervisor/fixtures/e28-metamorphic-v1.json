@@ -1,0 +1,1138 @@
+{
+  "base_matrix_sha256": "c206639742e9312dc8063e70b2d12d680a35f98723caa17acb3a86104461ab08",
+  "cases": [
+    {
+      "alphabet": "ternary",
+      "expected_device_bytes_with_canaries": 318,
+      "expected_values": [
+        38,
+        -18,
+        210,
+        440,
+        446,
+        204,
+        174,
+        585,
+        982,
+        -258,
+        -341,
+        -10,
+        598,
+        -110,
+        -180
+      ],
+      "id": "meta-ternary-base",
+      "min_repeats": 3,
+      "output_elements": 15,
+      "packed_sha256": "63602db4a13a27db66adc46436e5606f69026f34ce896626e2b3d10ac4df5af5",
+      "shape": [
+        3,
+        5,
+        33
+      ],
+      "stage": 2,
+      "status": "pending",
+      "transport": "inline-values",
+      "w_sha256": "56ffb753a817169ba4a5d394f1a03b482ae3005808db0ec1fea2b7de37028e18",
+      "x_sha256": "1b36bbd0bdafd4f5c8307f1d6222ab8b86bfc18f4ae9e2586288a6208d713694",
+      "y_sha256": "6eff12c396c9070ce9e1118d1d6e02b72b54327a62add6b074b2060370df0502"
+    },
+    {
+      "alphabet": "ternary",
+      "expected_device_bytes_with_canaries": 163,
+      "expected_values": [
+        -55,
+        139,
+        220,
+        92,
+        -147,
+        -1,
+        285,
+        -85,
+        231
+      ],
+      "id": "meta-ternary-sign-base",
+      "min_repeats": 3,
+      "output_elements": 9,
+      "packed_sha256": "10a42830bdb1af7a4014e5bc4f68624e9370ab19cb004b833d40c51888a4ed62",
+      "shape": [
+        3,
+        3,
+        7
+      ],
+      "stage": 2,
+      "status": "pending",
+      "transport": "inline-values",
+      "w_sha256": "6464959ecf17b9e66ab0eb0243542f9e6d2e46529df63f9de2fd3b7590dd53f4",
+      "x_sha256": "d20a22e3fa07a94ecca4b276f5b8ae23d39079e43883fce3ed632c90aadbc193",
+      "y_sha256": "d07de42684597ede42d727beba5fbeb1cfee6ad1abb744798d1eec9e58e3e4c6"
+    },
+    {
+      "alphabet": "ternary",
+      "expected_device_bytes_with_canaries": 172,
+      "expected_values": [
+        38,
+        -18,
+        210,
+        440,
+        446
+      ],
+      "id": "meta-ternary-batch-0",
+      "min_repeats": 3,
+      "output_elements": 5,
+      "packed_sha256": "63602db4a13a27db66adc46436e5606f69026f34ce896626e2b3d10ac4df5af5",
+      "shape": [
+        1,
+        5,
+        33
+      ],
+      "stage": 2,
+      "status": "pending",
+      "transport": "inline-values",
+      "w_sha256": "56ffb753a817169ba4a5d394f1a03b482ae3005808db0ec1fea2b7de37028e18",
+      "x_sha256": "a1f26a2b1e65e66bf3ca7136eb5b5f1cafb1d8b76b6cd76a3dfd3bb1d06dc4f8",
+      "y_sha256": "ddbd51267c2709ebdef7141a184641db3d889af2ede846dd86847814f302f5ab"
+    },
+    {
+      "alphabet": "ternary",
+      "expected_device_bytes_with_canaries": 172,
+      "expected_values": [
+        204,
+        174,
+        585,
+        982,
+        -258
+      ],
+      "id": "meta-ternary-batch-1",
+      "min_repeats": 3,
+      "output_elements": 5,
+      "packed_sha256": "63602db4a13a27db66adc46436e5606f69026f34ce896626e2b3d10ac4df5af5",
+      "shape": [
+        1,
+        5,
+        33
+      ],
+      "stage": 2,
+      "status": "pending",
+      "transport": "inline-values",
+      "w_sha256": "56ffb753a817169ba4a5d394f1a03b482ae3005808db0ec1fea2b7de37028e18",
+      "x_sha256": "08d1773f2421c5acf43212a4c29627c02a5f3525c131debafb62ae15c47c281e",
+      "y_sha256": "11f43634ae68668259fb20a7123629d7f9e9935120f0081d5cbd9a774aa8b29d"
+    },
+    {
+      "alphabet": "ternary",
+      "expected_device_bytes_with_canaries": 172,
+      "expected_values": [
+        -341,
+        -10,
+        598,
+        -110,
+        -180
+      ],
+      "id": "meta-ternary-batch-2",
+      "min_repeats": 3,
+      "output_elements": 5,
+      "packed_sha256": "63602db4a13a27db66adc46436e5606f69026f34ce896626e2b3d10ac4df5af5",
+      "shape": [
+        1,
+        5,
+        33
+      ],
+      "stage": 2,
+      "status": "pending",
+      "transport": "inline-values",
+      "w_sha256": "56ffb753a817169ba4a5d394f1a03b482ae3005808db0ec1fea2b7de37028e18",
+      "x_sha256": "43c857a92304e0336f25d684536a5d9da19a6403640a3b47bfffd53f7b89bf3e",
+      "y_sha256": "7e4bba3f4a8941f81f0723ccbb6cd761693eeb1126f2abdc0f0f2484eec85fdb"
+    },
+    {
+      "alphabet": "ternary",
+      "expected_device_bytes_with_canaries": 318,
+      "expected_values": [
+        -38,
+        18,
+        -210,
+        -440,
+        -446,
+        -204,
+        -174,
+        -585,
+        -982,
+        258,
+        341,
+        10,
+        -598,
+        110,
+        180
+      ],
+      "id": "meta-ternary-neg-w",
+      "min_repeats": 3,
+      "output_elements": 15,
+      "packed_sha256": "4d7ed724cc9b511b951f81d7dc846be8e33c7186970022eae5124a3d771ea9e6",
+      "shape": [
+        3,
+        5,
+        33
+      ],
+      "stage": 2,
+      "status": "pending",
+      "transport": "inline-values",
+      "w_sha256": "871ff2dbc3143efcf7ba9033638e0f6c894e6e9365375613d933a44505930ccd",
+      "x_sha256": "1b36bbd0bdafd4f5c8307f1d6222ab8b86bfc18f4ae9e2586288a6208d713694",
+      "y_sha256": "f3c35e1974e0ccb8301c7f4df7e26dc6bf7da48271ca9e62b3a80baca69023cb"
+    },
+    {
+      "alphabet": "ternary",
+      "expected_device_bytes_with_canaries": 163,
+      "expected_values": [
+        55,
+        -139,
+        -220,
+        -92,
+        147,
+        1,
+        -285,
+        85,
+        -231
+      ],
+      "id": "meta-ternary-neg-x",
+      "min_repeats": 3,
+      "output_elements": 9,
+      "packed_sha256": "10a42830bdb1af7a4014e5bc4f68624e9370ab19cb004b833d40c51888a4ed62",
+      "shape": [
+        3,
+        3,
+        7
+      ],
+      "stage": 2,
+      "status": "pending",
+      "transport": "inline-values",
+      "w_sha256": "6464959ecf17b9e66ab0eb0243542f9e6d2e46529df63f9de2fd3b7590dd53f4",
+      "x_sha256": "879ff54983525e26384447d324e780ff6f729b1bc5a1ea6f6414f582ec457e7a",
+      "y_sha256": "4bd691f8451bd30f5197ade3d71fe985ea4a39fe469a270a6593e51d5d0c114e"
+    },
+    {
+      "alphabet": "ternary",
+      "expected_device_bytes_with_canaries": 163,
+      "expected_values": [
+        -55,
+        139,
+        220,
+        92,
+        -147,
+        -1,
+        285,
+        -85,
+        231
+      ],
+      "id": "meta-ternary-neg-both",
+      "min_repeats": 3,
+      "output_elements": 9,
+      "packed_sha256": "40f464ae4b221ee8eb4e7982374a3e81fe0a8fd1008f683a82519e083e02a77f",
+      "shape": [
+        3,
+        3,
+        7
+      ],
+      "stage": 2,
+      "status": "pending",
+      "transport": "inline-values",
+      "w_sha256": "457d2823bb39afa4c25277bc710cf22734bb173a6067fa4adb2f17b5b465acb1",
+      "x_sha256": "879ff54983525e26384447d324e780ff6f729b1bc5a1ea6f6414f582ec457e7a",
+      "y_sha256": "d07de42684597ede42d727beba5fbeb1cfee6ad1abb744798d1eec9e58e3e4c6"
+    },
+    {
+      "alphabet": "ternary",
+      "expected_device_bytes_with_canaries": 204,
+      "expected_values": [
+        104,
+        -415,
+        -123,
+        -221,
+        250,
+        -64,
+        211,
+        4,
+        197,
+        -46,
+        -97,
+        195,
+        115,
+        267,
+        -91
+      ],
+      "id": "meta-ternary-split-5-lo",
+      "min_repeats": 3,
+      "output_elements": 15,
+      "packed_sha256": "0ccea4d24c1415b05ab2c502a87e78d4cc7a778ff5e262ba49a27d63c23cdeab",
+      "shape": [
+        3,
+        5,
+        5
+      ],
+      "stage": 2,
+      "status": "pending",
+      "transport": "inline-values",
+      "w_sha256": "5680d95fded534b0bd33ff0b30ef05f911d54048ecacc66364f69dc3241f9d6e",
+      "x_sha256": "2c54b3fdd505b73b2331b88eebab16974675e1b2bea980b449608d7506a64073",
+      "y_sha256": "91451c171b200e72b08f528ee111f238ba75f490e5cb1a47e16bf58466b3ca06"
+    },
+    {
+      "alphabet": "ternary",
+      "expected_device_bytes_with_canaries": 298,
+      "expected_values": [
+        -66,
+        397,
+        333,
+        661,
+        196,
+        268,
+        -37,
+        581,
+        785,
+        -212,
+        -244,
+        -205,
+        483,
+        -377,
+        -89
+      ],
+      "id": "meta-ternary-split-5-hi",
+      "min_repeats": 3,
+      "output_elements": 15,
+      "packed_sha256": "a40b464f234845e101389740834b6d210c341ed8986ca069378a9382dcc72cf2",
+      "shape": [
+        3,
+        5,
+        28
+      ],
+      "stage": 2,
+      "status": "pending",
+      "transport": "inline-values",
+      "w_sha256": "4724737ef724c86dc3f0b68a338534f11ac8e94fe0106df5212c56109e603e6f",
+      "x_sha256": "ec3b33fb08cfe5453016b3ce8cfb625e963bc80f9a01ab0fac9caf19da5952c5",
+      "y_sha256": "b801fa33ac853f21389050c2e97ebca75f34efc3d7f231dfc73c977207163b1c"
+    },
+    {
+      "alphabet": "ternary",
+      "expected_device_bytes_with_canaries": 315,
+      "expected_values": [
+        120,
+        -100,
+        210,
+        358,
+        364,
+        101,
+        277,
+        585,
+        1085,
+        -155,
+        -419,
+        68,
+        598,
+        -32,
+        -102
+      ],
+      "id": "meta-ternary-split-32-lo",
+      "min_repeats": 3,
+      "output_elements": 15,
+      "packed_sha256": "0e634b4ee0217749e9d41db230ddb7ac302e4f17e4c47c92ef944d1f548d9884",
+      "shape": [
+        3,
+        5,
+        32
+      ],
+      "stage": 2,
+      "status": "pending",
+      "transport": "inline-values",
+      "w_sha256": "724cc00a1326d8aeb1ebfefe558c0a9170a0c32901040c872e8a7dd00121aef8",
+      "x_sha256": "214c7ebb95256238bd119f8762f051fe143e2ebbaafce55f2ab64966f16fce7c",
+      "y_sha256": "f8abc735decc047c97f585cbd589f9f73460b8278832c530ae16f5f691ffaeb6"
+    },
+    {
+      "alphabet": "ternary",
+      "expected_device_bytes_with_canaries": 192,
+      "expected_values": [
+        -82,
+        82,
+        0,
+        82,
+        82,
+        103,
+        -103,
+        0,
+        -103,
+        -103,
+        78,
+        -78,
+        0,
+        -78,
+        -78
+      ],
+      "id": "meta-ternary-split-32-hi",
+      "min_repeats": 3,
+      "output_elements": 15,
+      "packed_sha256": "0913f1e3dd62839782c8fa4c9c57c6faedb954e020e0ab6469cdb24cf97f5db4",
+      "shape": [
+        3,
+        5,
+        1
+      ],
+      "stage": 2,
+      "status": "pending",
+      "transport": "inline-values",
+      "w_sha256": "72b344630c01fc8c2a895b0ed1444b44174dcf12a2ee488d4cba88960f83eeef",
+      "x_sha256": "07d034203cf3c651e50630dba6cf5606e5156d034c3b3cb99c0e25a59904d53e",
+      "y_sha256": "8548fc0556055c103c404a20c8209be662289ef4dced17cf88e626ed64a13c6e"
+    },
+    {
+      "alphabet": "ternary",
+      "expected_device_bytes_with_canaries": 441,
+      "expected_values": [
+        38,
+        -18,
+        210,
+        440,
+        446,
+        204,
+        174,
+        585,
+        982,
+        -258,
+        -341,
+        -10,
+        598,
+        -110,
+        -180
+      ],
+      "id": "meta-ternary-pad-k64",
+      "min_repeats": 3,
+      "output_elements": 15,
+      "packed_sha256": "2923430ef8bb17c60e2ee5094661800ea28c8afe23f6666a3dc834a24330bc26",
+      "shape": [
+        3,
+        5,
+        64
+      ],
+      "stage": 2,
+      "status": "pending",
+      "transport": "inline-values",
+      "w_sha256": "a5d02316fe8b1ee3341544707ad29ffc2c64e43f4f230e12a97319b9921e166e",
+      "x_sha256": "ad341f30f6e23b048fa8c4a74b7f19f3ecf277842d7e58166056bdf370b83bca",
+      "y_sha256": "6eff12c396c9070ce9e1118d1d6e02b72b54327a62add6b074b2060370df0502"
+    },
+    {
+      "alphabet": "ternary",
+      "expected_device_bytes_with_canaries": 1155,
+      "expected_values": null,
+      "id": "meta-ternary-pad-m32",
+      "min_repeats": 3,
+      "output_elements": 96,
+      "packed_sha256": "16a3dcceb1e8f4e3ab2a5681e85a55081a45b98fbc73954b9f4c26ef6ed28ec5",
+      "shape": [
+        3,
+        32,
+        33
+      ],
+      "stage": 2,
+      "status": "pending",
+      "transport": "full-output-receipt-required",
+      "w_sha256": "32a01efddc7f663d2dd7ffc51f51987f70dab31b9799f1ba9aad25612bf1cfe7",
+      "x_sha256": "1b36bbd0bdafd4f5c8307f1d6222ab8b86bfc18f4ae9e2586288a6208d713694",
+      "y_sha256": "9916de2c6311426f140a2067babd26809e2fe79580c71675357bd0ae87240c26"
+    },
+    {
+      "alphabet": "ternary",
+      "expected_device_bytes_with_canaries": 318,
+      "expected_values": [
+        38,
+        -18,
+        210,
+        440,
+        446,
+        204,
+        174,
+        585,
+        982,
+        -258,
+        -341,
+        -10,
+        598,
+        -110,
+        -180
+      ],
+      "id": "meta-ternary-reverse-k",
+      "min_repeats": 3,
+      "output_elements": 15,
+      "packed_sha256": "26f07cdcc8be6614e30df6d7bb6830e1cd3f11dd56c311f658b4f95126be3778",
+      "shape": [
+        3,
+        5,
+        33
+      ],
+      "stage": 2,
+      "status": "pending",
+      "transport": "inline-values",
+      "w_sha256": "8e7bd31f87f35d09890a45df0a9333ece168133b50c91c25bafa739f0cb5a757",
+      "x_sha256": "d9ea2d0f858e46e7eb5c26d8e0f4c9ee094581301cb02e4f8e8ba801c4fbfc58",
+      "y_sha256": "6eff12c396c9070ce9e1118d1d6e02b72b54327a62add6b074b2060370df0502"
+    },
+    {
+      "alphabet": "pentary",
+      "expected_device_bytes_with_canaries": 338,
+      "expected_values": [
+        77,
+        461,
+        209,
+        -51,
+        -158,
+        695,
+        94,
+        -726,
+        -335,
+        -761,
+        1394,
+        -200,
+        487,
+        305,
+        82
+      ],
+      "id": "meta-pentary-base",
+      "min_repeats": 3,
+      "output_elements": 15,
+      "packed_sha256": "9b1bc000be752caa32b148440537c408503077a25916c49dbc3a7a97303f8b1b",
+      "shape": [
+        3,
+        5,
+        33
+      ],
+      "stage": 2,
+      "status": "pending",
+      "transport": "inline-values",
+      "w_sha256": "e383426ccf23c34a8dc95f5433c909b8f5dda57b1bd06358a53532f0f72db611",
+      "x_sha256": "56f50d3a7c9f30a2ac13c68bd5efb2285b8a5983f1b26a7c61d9a5152d8b6d10",
+      "y_sha256": "d83fd09792743b19e9bb54a77a01e02fda103f1e7e29761707e90deb67540b04"
+    },
+    {
+      "alphabet": "pentary",
+      "expected_device_bytes_with_canaries": 166,
+      "expected_values": [
+        200,
+        16,
+        -320,
+        -133,
+        318,
+        391,
+        360,
+        236,
+        -101
+      ],
+      "id": "meta-pentary-sign-base",
+      "min_repeats": 3,
+      "output_elements": 9,
+      "packed_sha256": "06ea7bbb7f35371c898c1518082a82435535ab6ea7e1bba9b0fee497b27ef3c2",
+      "shape": [
+        3,
+        3,
+        7
+      ],
+      "stage": 2,
+      "status": "pending",
+      "transport": "inline-values",
+      "w_sha256": "b74a057bb1a388945fc3fc99ddc5d439ecd2e2cd2ba8c60477e956595a69ed88",
+      "x_sha256": "289db31576e469a1aba4df46426afed37a2473749f17d357dbb42b4f9f2aee0e",
+      "y_sha256": "0b64b5e49a4f805a5ca94b7dfe92ae53c7f75a2008781b3b18edbb0383dc9d55"
+    },
+    {
+      "alphabet": "pentary",
+      "expected_device_bytes_with_canaries": 192,
+      "expected_values": [
+        77,
+        461,
+        209,
+        -51,
+        -158
+      ],
+      "id": "meta-pentary-batch-0",
+      "min_repeats": 3,
+      "output_elements": 5,
+      "packed_sha256": "9b1bc000be752caa32b148440537c408503077a25916c49dbc3a7a97303f8b1b",
+      "shape": [
+        1,
+        5,
+        33
+      ],
+      "stage": 2,
+      "status": "pending",
+      "transport": "inline-values",
+      "w_sha256": "e383426ccf23c34a8dc95f5433c909b8f5dda57b1bd06358a53532f0f72db611",
+      "x_sha256": "698431675c9fcb857be84147c48379e05398366f07a7900d983bafb736441c07",
+      "y_sha256": "60df9bd95b8a189ca092d4ccc67facae4ab1d658d5fa27262613f5e69b8c251e"
+    },
+    {
+      "alphabet": "pentary",
+      "expected_device_bytes_with_canaries": 192,
+      "expected_values": [
+        695,
+        94,
+        -726,
+        -335,
+        -761
+      ],
+      "id": "meta-pentary-batch-1",
+      "min_repeats": 3,
+      "output_elements": 5,
+      "packed_sha256": "9b1bc000be752caa32b148440537c408503077a25916c49dbc3a7a97303f8b1b",
+      "shape": [
+        1,
+        5,
+        33
+      ],
+      "stage": 2,
+      "status": "pending",
+      "transport": "inline-values",
+      "w_sha256": "e383426ccf23c34a8dc95f5433c909b8f5dda57b1bd06358a53532f0f72db611",
+      "x_sha256": "d6707fbca7467265bf9c3eac46376babbe48b5473e48420722a46c4134b8eae3",
+      "y_sha256": "8b72c073d5d6e4b2bdd17bae02b667ef82104c71d1ce7503c8605eef07869d2b"
+    },
+    {
+      "alphabet": "pentary",
+      "expected_device_bytes_with_canaries": 192,
+      "expected_values": [
+        1394,
+        -200,
+        487,
+        305,
+        82
+      ],
+      "id": "meta-pentary-batch-2",
+      "min_repeats": 3,
+      "output_elements": 5,
+      "packed_sha256": "9b1bc000be752caa32b148440537c408503077a25916c49dbc3a7a97303f8b1b",
+      "shape": [
+        1,
+        5,
+        33
+      ],
+      "stage": 2,
+      "status": "pending",
+      "transport": "inline-values",
+      "w_sha256": "e383426ccf23c34a8dc95f5433c909b8f5dda57b1bd06358a53532f0f72db611",
+      "x_sha256": "4327d65314df6b39fa622d108f5c4a3b1bd6707f84355c8714d9e71789833014",
+      "y_sha256": "eb8a3aae30b17214ae52acddb19b4f0d204fdb11e7e3b810c77d36b7a13d7285"
+    },
+    {
+      "alphabet": "pentary",
+      "expected_device_bytes_with_canaries": 338,
+      "expected_values": [
+        -77,
+        -461,
+        -209,
+        51,
+        158,
+        -695,
+        -94,
+        726,
+        335,
+        761,
+        -1394,
+        200,
+        -487,
+        -305,
+        -82
+      ],
+      "id": "meta-pentary-neg-w",
+      "min_repeats": 3,
+      "output_elements": 15,
+      "packed_sha256": "4dcf592a8e8084164670ed4b49f7d6dba87a135cdb05d7e44c5379027847145c",
+      "shape": [
+        3,
+        5,
+        33
+      ],
+      "stage": 2,
+      "status": "pending",
+      "transport": "inline-values",
+      "w_sha256": "85d2de952abdbc00a914dc39e6d6af9cd85b21e19cef1508646331dcc5c23a89",
+      "x_sha256": "56f50d3a7c9f30a2ac13c68bd5efb2285b8a5983f1b26a7c61d9a5152d8b6d10",
+      "y_sha256": "32c81e5a047614e044253287697d1ce927978dff7c22f9eb06d2a360cae6af6f"
+    },
+    {
+      "alphabet": "pentary",
+      "expected_device_bytes_with_canaries": 166,
+      "expected_values": [
+        -200,
+        -16,
+        320,
+        133,
+        -318,
+        -391,
+        -360,
+        -236,
+        101
+      ],
+      "id": "meta-pentary-neg-x",
+      "min_repeats": 3,
+      "output_elements": 9,
+      "packed_sha256": "06ea7bbb7f35371c898c1518082a82435535ab6ea7e1bba9b0fee497b27ef3c2",
+      "shape": [
+        3,
+        3,
+        7
+      ],
+      "stage": 2,
+      "status": "pending",
+      "transport": "inline-values",
+      "w_sha256": "b74a057bb1a388945fc3fc99ddc5d439ecd2e2cd2ba8c60477e956595a69ed88",
+      "x_sha256": "b3e86e27ca19e38c27f5dec4821b72275710dcd30734cb73c56c3f9cb71db5d0",
+      "y_sha256": "e9bd8b7e3089fefc66a49fddd5650c22e410b4da575141ec38cfad4518030b68"
+    },
+    {
+      "alphabet": "pentary",
+      "expected_device_bytes_with_canaries": 166,
+      "expected_values": [
+        200,
+        16,
+        -320,
+        -133,
+        318,
+        391,
+        360,
+        236,
+        -101
+      ],
+      "id": "meta-pentary-neg-both",
+      "min_repeats": 3,
+      "output_elements": 9,
+      "packed_sha256": "c693e7a5069679a54cf4c4fa5cc04e844304f43948749ee917290d7974a046bf",
+      "shape": [
+        3,
+        3,
+        7
+      ],
+      "stage": 2,
+      "status": "pending",
+      "transport": "inline-values",
+      "w_sha256": "0daefa345e8e1179ccf15d232841a815d7de282caf051f8004a9dcc59be8f42a",
+      "x_sha256": "b3e86e27ca19e38c27f5dec4821b72275710dcd30734cb73c56c3f9cb71db5d0",
+      "y_sha256": "0b64b5e49a4f805a5ca94b7dfe92ae53c7f75a2008781b3b18edbb0383dc9d55"
+    },
+    {
+      "alphabet": "pentary",
+      "expected_device_bytes_with_canaries": 198,
+      "expected_values": [
+        33,
+        213,
+        -63,
+        262,
+        306,
+        195,
+        33,
+        -165,
+        -86,
+        168,
+        160,
+        146,
+        -136,
+        88,
+        258
+      ],
+      "id": "meta-pentary-split-3-lo",
+      "min_repeats": 3,
+      "output_elements": 15,
+      "packed_sha256": "a5ebfbe423d5174aa612499006c4ecc1caa4ef0606e6d2c17dbd54fa00101ee1",
+      "shape": [
+        3,
+        5,
+        3
+      ],
+      "stage": 2,
+      "status": "pending",
+      "transport": "inline-values",
+      "w_sha256": "cfa0ca0791bc33343486aef24374e28c914fef0550127371d1aaf9912ff19f6a",
+      "x_sha256": "bd28270c57f7104f0cc22dc875801d436c8d1042ab750e1346b12eb517c18caa",
+      "y_sha256": "fcf0eb8f3d86dd69d54f4b82b603e19c0acc7d40c4092b900960e5f070a79d58"
+    },
+    {
+      "alphabet": "pentary",
+      "expected_device_bytes_with_canaries": 324,
+      "expected_values": [
+        44,
+        248,
+        272,
+        -313,
+        -464,
+        500,
+        61,
+        -561,
+        -249,
+        -929,
+        1234,
+        -346,
+        623,
+        217,
+        -176
+      ],
+      "id": "meta-pentary-split-3-hi",
+      "min_repeats": 3,
+      "output_elements": 15,
+      "packed_sha256": "1d0ea1e50bb5a1657f86912b9580f2f22ab0d9e1d5399f81272421ad5945a36e",
+      "shape": [
+        3,
+        5,
+        30
+      ],
+      "stage": 2,
+      "status": "pending",
+      "transport": "inline-values",
+      "w_sha256": "cd2ada88688dcbc19149a5ba97844c5d28d3af738196831a1b76bc64d21a74d0",
+      "x_sha256": "e6e6516005b5dee5c6af4be3605831077f607c6adf011601c267820a7ea65800",
+      "y_sha256": "f34f734087c5a3d2c7746d7acc6cad391b24aea45c41ec61721737ad1fa1262a"
+    },
+    {
+      "alphabet": "pentary",
+      "expected_device_bytes_with_canaries": 335,
+      "expected_values": [
+        77,
+        587,
+        272,
+        75,
+        -95,
+        695,
+        314,
+        -616,
+        -115,
+        -651,
+        1394,
+        -160,
+        507,
+        345,
+        102
+      ],
+      "id": "meta-pentary-split-32-lo",
+      "min_repeats": 3,
+      "output_elements": 15,
+      "packed_sha256": "f9ea936b68dc5098a6bc027b8c3d3099d0173ba45984012ec610bdb402591cd8",
+      "shape": [
+        3,
+        5,
+        32
+      ],
+      "stage": 2,
+      "status": "pending",
+      "transport": "inline-values",
+      "w_sha256": "681c3f2a6d894d819f56f1138c9b721f7df0b12305e09524e810f5a25699e0c2",
+      "x_sha256": "9aadd931313e90dbd1236362830cfb2106259aba4c5754c534e8b8a61e82adaf",
+      "y_sha256": "569a13009197a5ce934f66b0508f905a946a9bd905fa5b45c825691ac718a193"
+    },
+    {
+      "alphabet": "pentary",
+      "expected_device_bytes_with_canaries": 192,
+      "expected_values": [
+        0,
+        -126,
+        -63,
+        -126,
+        -63,
+        0,
+        -220,
+        -110,
+        -220,
+        -110,
+        0,
+        -40,
+        -20,
+        -40,
+        -20
+      ],
+      "id": "meta-pentary-split-32-hi",
+      "min_repeats": 3,
+      "output_elements": 15,
+      "packed_sha256": "9bc1a6978a5101f449e790f3401eb7fc4b22df3ad32f7f6adac675bdf8bcc4e9",
+      "shape": [
+        3,
+        5,
+        1
+      ],
+      "stage": 2,
+      "status": "pending",
+      "transport": "inline-values",
+      "w_sha256": "6a3257018353578ba23f6b1a2607d50b2a256e4ee0119637694592349a8d9dc9",
+      "x_sha256": "120c93ee02921d919f700b63b4e31e1c7953615f27240431347c26db5176d5f5",
+      "y_sha256": "2c7c7c20cd535f5eec41c7dfdb19b6f987f95b0baeb13b800ecddbed978c57a5"
+    },
+    {
+      "alphabet": "pentary",
+      "expected_device_bytes_with_canaries": 486,
+      "expected_values": [
+        77,
+        461,
+        209,
+        -51,
+        -158,
+        695,
+        94,
+        -726,
+        -335,
+        -761,
+        1394,
+        -200,
+        487,
+        305,
+        82
+      ],
+      "id": "meta-pentary-pad-k64",
+      "min_repeats": 3,
+      "output_elements": 15,
+      "packed_sha256": "5623441705a30517494ca3779cdcd7cadc17e5e4b4dc1c695786041e5b50886c",
+      "shape": [
+        3,
+        5,
+        64
+      ],
+      "stage": 2,
+      "status": "pending",
+      "transport": "inline-values",
+      "w_sha256": "0de13db50dc2ca0fb415fd0c08f1015fb1369a919401d7d65eebf53825549a43",
+      "x_sha256": "04b6d9e65d9dc44e819318ff617f1f951914fe61cecbefb26289842bdabb1dc2",
+      "y_sha256": "d83fd09792743b19e9bb54a77a01e02fda103f1e7e29761707e90deb67540b04"
+    },
+    {
+      "alphabet": "pentary",
+      "expected_device_bytes_with_canaries": 1283,
+      "expected_values": null,
+      "id": "meta-pentary-pad-m32",
+      "min_repeats": 3,
+      "output_elements": 96,
+      "packed_sha256": "fef76ad1bef41b572e897f2fa8068b51a7bfb7ab6b8e8c553690f0a053c44030",
+      "shape": [
+        3,
+        32,
+        33
+      ],
+      "stage": 2,
+      "status": "pending",
+      "transport": "full-output-receipt-required",
+      "w_sha256": "5dc6b58613d2e2dbb1cc43cc75d83464491ef7bb31a44185e5a6ff3d8fa85598",
+      "x_sha256": "56f50d3a7c9f30a2ac13c68bd5efb2285b8a5983f1b26a7c61d9a5152d8b6d10",
+      "y_sha256": "6056fad32bf3bbb1bdc672eff884a75f0722075e10319a6c67743096520703cf"
+    },
+    {
+      "alphabet": "pentary",
+      "expected_device_bytes_with_canaries": 338,
+      "expected_values": [
+        77,
+        461,
+        209,
+        -51,
+        -158,
+        695,
+        94,
+        -726,
+        -335,
+        -761,
+        1394,
+        -200,
+        487,
+        305,
+        82
+      ],
+      "id": "meta-pentary-reverse-k",
+      "min_repeats": 3,
+      "output_elements": 15,
+      "packed_sha256": "f9563a7478eb2b7726117516aa228ae97b6a3f0c69515e470ceb059549552a45",
+      "shape": [
+        3,
+        5,
+        33
+      ],
+      "stage": 2,
+      "status": "pending",
+      "transport": "inline-values",
+      "w_sha256": "39eecf0a69a936a141ca2ccc9cf855f203fd9782b8fb3b13891cbe3b6532e866",
+      "x_sha256": "1a3d5b119552400fe097a699b0dd8e4061ba6badf0b5ab367df9ee8967f6da3b",
+      "y_sha256": "d83fd09792743b19e9bb54a77a01e02fda103f1e7e29761707e90deb67540b04"
+    }
+  ],
+  "device_cap_bytes": 67108864,
+  "generator": "e28-metamorphic-v1-derived-from-fixed-stage2",
+  "live_authorized": false,
+  "production_ready": false,
+  "relations": [
+    {
+      "alphabet": "ternary",
+      "base": "meta-ternary-base",
+      "operation": "batch-independence",
+      "parts": [
+        "meta-ternary-batch-0",
+        "meta-ternary-batch-1",
+        "meta-ternary-batch-2"
+      ]
+    },
+    {
+      "alphabet": "ternary",
+      "base": "meta-ternary-base",
+      "operation": "negate",
+      "parts": [
+        "meta-ternary-neg-w"
+      ],
+      "side": "weights"
+    },
+    {
+      "alphabet": "ternary",
+      "base": "meta-ternary-sign-base",
+      "operation": "negate",
+      "parts": [
+        "meta-ternary-neg-x"
+      ],
+      "side": "activations"
+    },
+    {
+      "alphabet": "ternary",
+      "base": "meta-ternary-sign-base",
+      "operation": "equal",
+      "parts": [
+        "meta-ternary-neg-both"
+      ],
+      "variant": "both-negated"
+    },
+    {
+      "alphabet": "ternary",
+      "base": "meta-ternary-base",
+      "cut": 5,
+      "operation": "split-k",
+      "parts": [
+        "meta-ternary-split-5-lo",
+        "meta-ternary-split-5-hi"
+      ]
+    },
+    {
+      "alphabet": "ternary",
+      "base": "meta-ternary-base",
+      "cut": 32,
+      "operation": "split-k",
+      "parts": [
+        "meta-ternary-split-32-lo",
+        "meta-ternary-split-32-hi"
+      ]
+    },
+    {
+      "alphabet": "ternary",
+      "base": "meta-ternary-base",
+      "operation": "equal",
+      "parts": [
+        "meta-ternary-pad-k64"
+      ],
+      "variant": "zero-pad-k"
+    },
+    {
+      "alphabet": "ternary",
+      "base": "meta-ternary-base",
+      "batch": 3,
+      "operation": "pad-m",
+      "padded_rows": 32,
+      "parts": [
+        "meta-ternary-pad-m32"
+      ],
+      "rows": 5
+    },
+    {
+      "alphabet": "ternary",
+      "base": "meta-ternary-base",
+      "operation": "equal",
+      "parts": [
+        "meta-ternary-reverse-k"
+      ],
+      "variant": "joint-k-permutation"
+    },
+    {
+      "alphabet": "pentary",
+      "base": "meta-pentary-base",
+      "operation": "batch-independence",
+      "parts": [
+        "meta-pentary-batch-0",
+        "meta-pentary-batch-1",
+        "meta-pentary-batch-2"
+      ]
+    },
+    {
+      "alphabet": "pentary",
+      "base": "meta-pentary-base",
+      "operation": "negate",
+      "parts": [
+        "meta-pentary-neg-w"
+      ],
+      "side": "weights"
+    },
+    {
+      "alphabet": "pentary",
+      "base": "meta-pentary-sign-base",
+      "operation": "negate",
+      "parts": [
+        "meta-pentary-neg-x"
+      ],
+      "side": "activations"
+    },
+    {
+      "alphabet": "pentary",
+      "base": "meta-pentary-sign-base",
+      "operation": "equal",
+      "parts": [
+        "meta-pentary-neg-both"
+      ],
+      "variant": "both-negated"
+    },
+    {
+      "alphabet": "pentary",
+      "base": "meta-pentary-base",
+      "cut": 3,
+      "operation": "split-k",
+      "parts": [
+        "meta-pentary-split-3-lo",
+        "meta-pentary-split-3-hi"
+      ]
+    },
+    {
+      "alphabet": "pentary",
+      "base": "meta-pentary-base",
+      "cut": 32,
+      "operation": "split-k",
+      "parts": [
+        "meta-pentary-split-32-lo",
+        "meta-pentary-split-32-hi"
+      ]
+    },
+    {
+      "alphabet": "pentary",
+      "base": "meta-pentary-base",
+      "operation": "equal",
+      "parts": [
+        "meta-pentary-pad-k64"
+      ],
+      "variant": "zero-pad-k"
+    },
+    {
+      "alphabet": "pentary",
+      "base": "meta-pentary-base",
+      "batch": 3,
+      "operation": "pad-m",
+      "padded_rows": 32,
+      "parts": [
+        "meta-pentary-pad-m32"
+      ],
+      "rows": 5
+    },
+    {
+      "alphabet": "pentary",
+      "base": "meta-pentary-base",
+      "operation": "equal",
+      "parts": [
+        "meta-pentary-reverse-k"
+      ],
+      "variant": "joint-k-permutation"
+    }
+  ],
+  "schema": 1,
+  "seed": 20261220,
+  "status": "OFFLINE_FIXTURES_ONLY_NOT_GPU_QUALIFICATION"
+}

@@ -1,0 +1,72 @@
+{
+  "status": "HOLD_NO_RUN_AUTHORITY",
+  "timed_count": 6,
+  "rows": [
+    {
+      "id": "c128-s1-one-reference-r1",
+      "context_capacity": 128,
+      "prompt_id": "128",
+      "concurrent_sequences": 1,
+      "socket_mode": "one",
+      "backend_role": "reference",
+      "repeat": 1,
+      "predict_tokens": 32,
+      "status": "HOLD_NO_RUN_AUTHORITY"
+    },
+    {
+      "id": "c128-s1-one-reference-r2",
+      "context_capacity": 128,
+      "prompt_id": "128",
+      "concurrent_sequences": 1,
+      "socket_mode": "one",
+      "backend_role": "reference",
+      "repeat": 2,
+      "predict_tokens": 32,
+      "status": "HOLD_NO_RUN_AUTHORITY"
+    },
+    {
+      "id": "c128-s1-one-reference-r3",
+      "context_capacity": 128,
+      "prompt_id": "128",
+      "concurrent_sequences": 1,
+      "socket_mode": "one",
+      "backend_role": "reference",
+      "repeat": 3,
+      "predict_tokens": 32,
+      "status": "HOLD_NO_RUN_AUTHORITY"
+    },
+    {
+      "id": "c512-s1-one-reference-r1",
+      "context_capacity": 512,
+      "prompt_id": "512",
+      "concurrent_sequences": 1,
+      "socket_mode": "one",
+      "backend_role": "reference",
+      "repeat": 1,
+      "predict_tokens": 32,
+      "status": "HOLD_NO_RUN_AUTHORITY"
+    },
+    {
+      "id": "c512-s1-one-reference-r2",
+      "context_capacity": 512,
+      "prompt_id": "512",
+      "concurrent_sequences": 1,
+      "socket_mode": "one",
+      "backend_role": "reference",
+      "repeat": 2,
+      "predict_tokens": 32,
+      "status": "HOLD_NO_RUN_AUTHORITY"
+    },
+    {
+      "id": "c512-s1-one-reference-r3",
+      "context_capacity": 512,
+      "prompt_id": "512",
+      "concurrent_sequences": 1,
+      "socket_mode": "one",
+      "backend_role": "reference",
+      "repeat": 3,
+      "predict_tokens": 32,
+      "status": "HOLD_NO_RUN_AUTHORITY"
+    }
+  ]
+}

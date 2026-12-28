@@ -1,0 +1,78 @@
+{
+  "cohorts": {
+    "metamorphic": {
+      "actual_output_bytes": 12384,
+      "expected": 90,
+      "observed_maxima": {
+        "power_w": 20.08,
+        "raw_gap_ms": 183.0,
+        "supervised_elapsed_ms": 2102,
+        "temperature_c": 69.66,
+        "vram_mib": 67.0
+      },
+      "raw_samples": 3757,
+      "verified": 90
+    },
+    "stage2": {
+      "actual_output_bytes": 357984,
+      "expected": 366,
+      "observed_maxima": {
+        "power_w": 20.69,
+        "raw_gap_ms": 185.0,
+        "supervised_elapsed_ms": 2310,
+        "temperature_c": 74.75,
+        "vram_mib": 67.0
+      },
+      "raw_samples": 16288,
+      "verified": 366
+    },
+    "stage3": {
+      "actual_output_bytes": 3133440,
+      "expected": 48,
+      "observed_maxima": {
+        "power_w": 21.24,
+        "raw_gap_ms": 185.0,
+        "supervised_elapsed_ms": 2865,
+        "temperature_c": 70.31,
+        "vram_mib": 73.0
+      },
+      "raw_samples": 2777,
+      "verified": 48
+    }
+  },
+  "idle_positive_streaks_both": 0,
+  "idle_total": 504,
+  "notes": [
+    "Stable idle logging was introduced mid-Stage2; missing older streak logs are not fabricated. Per-case coordinator verified idle return for all credited receipts.",
+    "Raw audit does not re-run CUDA or change runtime. Stage1 evidence remains separately recorded in signed README."
+  ],
+  "raw_case_issues": [
+    {
+      "idle_journal": "Command '['/usr/bin/journalctl', '--boot=0', '--unit=aeqh-e28-gpu-sensor@*.service', '--grep=E28_IDLE_OBSERVATION', '--output=cat', '--no-pager']' timed out after 25 seconds"
+    }
+  ],
+  "status": "NATIVE_RAW_AUDIT_PASS",
+  "uncredited_admitted_attempts": [
+    {
+      "campaign": "39180afa580d4d31bb96296fe19c568f",
+      "fixture": "s2-pentary-k31",
+      "index": 24,
+      "repeat": 1,
+      "terminal": "UNVERIFIED"
+    },
+    {
+      "campaign": "51b78c311683435496d421a4f42461e1",
+      "fixture": "s2-ternary-m32",
+      "index": 7,
+      "repeat": 2,
+      "terminal": "UNVERIFIED"
+    },
+    {
+      "campaign": "4661ed80c1b34c44a6b72fd2c37e36e5",
+      "fixture": "s2-pentary-k31",
+      "index": 0,
+      "repeat": 1,
+      "terminal": "UNVERIFIED"
+    }
+  ]
+}

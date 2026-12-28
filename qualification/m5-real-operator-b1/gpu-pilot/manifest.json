@@ -1,0 +1,29 @@
+{
+  "cases": [
+    {
+      "alphabet": "ternary",
+      "expected_device_bytes_with_canaries": 3596864,
+      "id": "m5-bitnet-ffn-up0-b1",
+      "min_repeats": 3,
+      "output_elements": 6912,
+      "packed_sha256": "6f416206aac69f3bd0d2b6324039950ec3683fd59f90ea01d05d319781a977e3",
+      "shape": [
+        1,
+        6912,
+        2560
+      ],
+      "source": "actual autoregressive model token 12366 at position 6; model SHA 13939ce5030319a35db346e5dba7a3a3bd599dfc18b113a2a97446ff964714c5",
+      "stage": 3,
+      "status": "pending",
+      "transport": "stage3-full-output",
+      "w_sha256": "85a3291eccfe6e6e8ab305c37a496c0d03721e0515ea15d29257316b3cb34ce4",
+      "x_sha256": "ef9e82acde0292426adb52f8db042fc7008f444d27b7bd3b3a3dbb0354bde9b0",
+      "y_sha256": "16bb585f5f8512bc2217814b85355aa4651deddb7542011f9e7b04125504bd2c"
+    }
+  ],
+  "device_cap_bytes": 67108864,
+  "live_authorized": false,
+  "production_ready": false,
+  "schema": 1,
+  "status": "M5_REAL_OPERATOR_HELD"
+}

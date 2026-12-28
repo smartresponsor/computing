@@ -1,0 +1,148 @@
+{
+  "actual_decode_position": 6,
+  "artifacts": {
+    "activations.i8": {
+      "bytes": 2560,
+      "sha256": "ef9e82acde0292426adb52f8db042fc7008f444d27b7bd3b3a3dbb0354bde9b0"
+    },
+    "input.f32le": {
+      "bytes": 10240,
+      "sha256": "6182fef4fd017bfb14f106f8df492bfcc43cc7de38874540905a23e2d264609f"
+    },
+    "oracle-scaled.f32le": {
+      "bytes": 27648,
+      "sha256": "e579e46343264e9743320b266f35d4d8c1a83b4b9ef318f3b2fa0d01a59b1de8"
+    },
+    "oracle.i64le": {
+      "bytes": 55296,
+      "sha256": "16bb585f5f8512bc2217814b85355aa4651deddb7542011f9e7b04125504bd2c"
+    },
+    "quintrit-scaled.f32le": {
+      "bytes": 27648,
+      "sha256": "e579e46343264e9743320b266f35d4d8c1a83b4b9ef318f3b2fa0d01a59b1de8"
+    },
+    "quintrit.i64le": {
+      "bytes": 55296,
+      "sha256": "16bb585f5f8512bc2217814b85355aa4651deddb7542011f9e7b04125504bd2c"
+    },
+    "scales.f32le": {
+      "bytes": 8,
+      "sha256": "fbbdb05ebbae34a9e13ba804ad0e5d49a0567dd4a92f966da57ba62fa39b05fc"
+    },
+    "upstream.f32le": {
+      "bytes": 27648,
+      "sha256": "e579e46343264e9743320b266f35d4d8c1a83b4b9ef318f3b2fa0d01a59b1de8"
+    },
+    "weight.i2s": {
+      "bytes": 4423712,
+      "sha256": "f6988d2badaa030c1b96032fa19b1da47665ee597951e93a12a7953151ec54ff"
+    },
+    "weights.i8": {
+      "bytes": 17694720,
+      "sha256": "85a3291eccfe6e6e8ab305c37a496c0d03721e0515ea15d29257316b3cb34ce4"
+    }
+  },
+  "baseline": "ea2ac6e59529d0bdf3749c28ddfafdb50dc68bce",
+  "candidate_prepared_bytes": 3538944,
+  "gpu_used": false,
+  "greedy_token": 12366,
+  "initial_candidate": {
+    "max_ns": 2210904,
+    "median_ns": 2115737,
+    "min_ns": 2112892,
+    "samples_ns": [
+      2210904,
+      2113400,
+      2115737,
+      2162974,
+      2112892
+    ]
+  },
+  "initial_reference": {
+    "max_ns": 3013983,
+    "median_ns": 1896235,
+    "min_ns": 1415841,
+    "samples_ns": [
+      1670174,
+      1896235,
+      2750943,
+      3013983,
+      1415841
+    ]
+  },
+  "kv_cache_retained": true,
+  "model_sha256": "13939ce5030319a35db346e5dba7a3a3bd599dfc18b113a2a97446ff964714c5",
+  "node": "ffn_up-0",
+  "pair_order": [
+    "reference,candidate",
+    "candidate,reference",
+    "reference,candidate"
+  ],
+  "pinned_candidate": {
+    "max_ns": 1154847,
+    "median_ns": 705071,
+    "min_ns": 619629,
+    "samples_ns": [
+      975307,
+      915745,
+      734973,
+      620984,
+      830301,
+      643828,
+      730057,
+      619629,
+      623228,
+      628373,
+      704767,
+      701624,
+      713724,
+      705071,
+      1154847
+    ]
+  },
+  "pinned_cpu": 0,
+  "pinned_exact_calls_per_backend": 15,
+  "pinned_reference": {
+    "max_ns": 4889409,
+    "median_ns": 576018,
+    "min_ns": 454342,
+    "samples_ns": [
+      4353721,
+      1625002,
+      1553198,
+      4889409,
+      3367257,
+      3684177,
+      847230,
+      508225,
+      454342,
+      462884,
+      576018,
+      505778,
+      470683,
+      456317,
+      466602
+    ]
+  },
+  "production_ready": false,
+  "prompt_token_ids": [
+    128000,
+    791,
+    6864,
+    315,
+    9822,
+    374
+  ],
+  "quintrit_exact_repeats": 5,
+  "quintrit_full_exact_repeats": 5,
+  "scalar_bit_equal": 6912,
+  "shape": [
+    1,
+    6912,
+    2560
+  ],
+  "status": "REAL_AUTOREGRESSIVE_OPERATOR_PARITY_PASS",
+  "upstream_weight_payload_bytes": 4423680,
+  "weight": "blk.0.ffn_up.weight",
+  "whole_model_replaced": false
+}

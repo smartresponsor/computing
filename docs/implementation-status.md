@@ -1,5 +1,8 @@
 # Computing — implementation status and specification crosswalk
 
+
+On 2026-12-27 UTC, two actual owner-authorized supervised CUDA GEMV cases passed on GTX 1650 Max-Q (ternary [157,40] and pentary [506]), matching independent i64 oracle and verified cleanup. See [exact Stage 1 receipt](../qualification/e28-external-supervisor/README.md#first-two-supervised-cuda-cases--pass-2026-12-27-utc). E28 remains in progress, historical Python archive remains inert and unqualified, no performance or full qualification claim. `LIVE_SUPERVISION_ENABLED=false` and `PRODUCTION_READY=false`; one-time authorization consumed. E29/E30 remain HOLD.
+
 GPU scope reconciliation (2026-12-25). Historical artifacts were published against cdd7fb5a8223c2ede949ac7325eb6554998e8b5d and rebased onto the E28 scope frame in master. [M3.G local GPU qualification](gpu-qualification.md) keeps the owner-reported device smoke tests as host evidence only; those smoke numbers are not a Computing correctness or performance result. E28 historical experimental artifacts (DO NOT RUN) are archived at [qualification/e28-experimental](../qualification/e28-experimental/RECEIPT.md) and the backlog status is in_progress under OD-2026-12-26-E28 (bounded experiment only; historical runs are observation, not qualification). CPU oracle sources match 28b1fd9e7b74579038af2fa2d5025217b63feaae. E29 and E30 remain not started, and E04 final adoption remains undecided. The packed backend is not production-ready; the historical JIT size ABI defect requires separate host-safety requalification. Python candidate review is offline-only.
 
 Reconciled 2026-12-20 (America/Chicago), against master

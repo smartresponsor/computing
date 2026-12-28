@@ -1,0 +1,6 @@
+PREPARE_NS=214026622 PACKED_BYTES=3538944
+REAL_OPERATOR_QUINTRIT_PASS repeat=0 batch=1 elements=6912 execute_ns=1675757
+REAL_OPERATOR_QUINTRIT_PASS repeat=1 batch=1 elements=6912 execute_ns=1793472
+REAL_OPERATOR_QUINTRIT_PASS repeat=2 batch=1 elements=6912 execute_ns=1676009
+REAL_OPERATOR_QUINTRIT_PASS repeat=3 batch=1 elements=6912 execute_ns=1786437
+REAL_OPERATOR_QUINTRIT_PASS repeat=4 batch=1 elements=6912 execute_ns=1719299

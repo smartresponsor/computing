@@ -1,0 +1,35 @@
+[Unit]
+Description=E28 GPU qualification coordinator %I (held candidate)
+[Service]
+Type=exec
+User=aeqh-e28-coordinator
+Group=aeqh-e28-coordinator
+WorkingDirectory=/
+ExecStart=/usr/bin/python3 -I -B /opt/aeqh-native/e28-gpu-capsule/stage2-coordinator.py --serve
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=tmpfs
+PrivateTmp=yes
+PrivateDevices=yes
+DevicePolicy=closed
+ProtectControlGroups=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_UNIX
+InaccessiblePaths=-/run/user -/run/docker.sock -/run/podman
+CapabilityBoundingSet=
+AmbientCapabilities=
+UMask=0077
+KillMode=control-group
+SendSIGKILL=yes
+TasksMax=24
+RuntimeMaxSec=35s
+TimeoutStopSec=1s
+Restart=no
+SupplementaryGroups=systemd-journal
+StateDirectory=aeqh-e28-coordinator
+StateDirectoryMode=0700

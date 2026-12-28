@@ -1,0 +1,25 @@
+{
+  "allocation_sha256": "fc020d3fbe7e2bb679a44ee775129f067aaf9eabfc2d35306bcf4c97e8762e7d",
+  "arms": {
+    "int4": {
+      "final_stream_sha256": {
+        "int4.codes": "fff76f204988c80f9af1c6bc02818f1b6834ee7087909d97e18bc225eeb74432",
+        "int4.scales": "1b81d15fd5627850c642d997352f48c6ee20d3376b153cd58ee86d3c92b649c5"
+      },
+      "projected_tensor_bytes": 113095296,
+      "train_sha256": "3917317055332def4f790edede52842540c8580211d75a782ca625c4b8e4dddb"
+    },
+    "mixed": {
+      "final_stream_sha256": {
+        "mixed.codes": "600855fb4acdf923199bbafaf24b1c5cd1598d2f0ef61b69ad04a3a7889b9ade",
+        "mixed.format-map": "0b3285634c4b4e9b024fb6a600de29d71c77dbaa288abe2ae0c4725f1f31bc7e",
+        "mixed.ratios": "9af9a835af6a1b84be3454b7f302b2391555ed723e6aaa2b60a438a59b5e5da3",
+        "mixed.scales": "a80d36b2aaad02f9f251603280fe2de44bc0e85d9bb1e857dbee24b36e3cb66e"
+      },
+      "projected_tensor_bytes": 107344675,
+      "train_sha256": "3166f83e80d33db1759f0e738c5c8820ea1c971463c3b3b9844d369799f508c3"
+    }
+  },
+  "status": "JOINT_FROZEN",
+  "teacher_sha256": "4df5d40d3fb0d8400dec7787e74644423f746352e2072c243724808868bac91f"
+}

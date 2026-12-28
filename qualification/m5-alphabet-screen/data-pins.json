@@ -1,0 +1,25 @@
+{
+  "repo": "Salesforce/wikitext",
+  "revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+  "license": [
+    "cc-by-sa-3.0",
+    "gfdl"
+  ],
+  "files": {
+    "README.md": {
+      "rfilename": "README.md",
+      "blobId": "2a4fec2bc8df76c9d4da1c8e8865b625eb221c76",
+      "size": 10464
+    },
+    "wikitext-2-raw-v1/test-00000-of-00001.parquet": {
+      "rfilename": "wikitext-2-raw-v1/test-00000-of-00001.parquet",
+      "blobId": "6ba58cb2514e5816aa401f841c34a0e3a6b727b4",
+      "size": 732610,
+      "lfs": {
+        "sha256": "5f1bea067869d04849c0f975a2b29c4ff47d867f484f5010ea5e861eab246d91",
+        "size": 732610,
+        "pointerSize": 131
+      }
+    }
+  }
+}

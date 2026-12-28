@@ -1,0 +1,702 @@
+--- a/optional/computing-ptx-sm75/src/lib.rs
++++ b/optional/computing-ptx-sm75/src/lib.rs
+@@ -12,6 +12,14 @@
+ mod timing;
+ #[cfg(feature = "e29-timing")]
+ pub use timing::{PhaseMeasure, TimingSnapshot};
++#[cfg(feature = "e29-timing")]
++mod pair;
++#[cfg(feature = "e29-timing")]
++pub use pair::{measure_prepared_pair, PairInput, TimedPair, TimedStep};
++#[cfg(feature = "e29-timing")]
++mod pair_wire;
++#[cfg(feature = "e29-timing")]
++pub use pair_wire::{encode_pair_frames, PairBinding, PairOuterTiming};
+ 
+ pub use driver::PtxLoader;
+ 
+--- /dev/null
++++ b/optional/computing-ptx-sm75/src/pair.rs
+@@ -0,0 +1,450 @@
++//! E29 bounded paired execution on an already-admitted loader. No open or CLI path.
++use crate::{PtxLoader, TimingSnapshot};
++use computing_oracle::backend::{execute, BackendId, ExecuteRequest, Executed, PreparedWeights};
++use computing_oracle::Error;
++use std::time::Instant;
++
++const LIMIT_NS: u64 = 5_000_000_000;
++const CAP: u64 = 64 * 1024 * 1024;
++
++/// One independently validated, prepared fixture. The caller must bind its hashes
++/// to the registered manifest and prove native admission before opening the loader.
++pub struct PairInput<'a> {
++    /// Canonical packed weights, retained on the device during the pair.
++    pub prepared: &'a PreparedWeights,
++    /// Signed activation matrix, same for both executions.
++    pub activations: &'a [i8],
++    /// Batch extent.
++    pub batch: usize,
++    /// Independent expected output for every signed i64 value.
++    pub expected: &'a [i64],
++}
++
++/// Actual output and non-overlapping driver-call data for one execution.
++#[derive(Debug)]
++pub struct TimedStep {
++    /// Complete numerical result, not a digest or a synthetic vector.
++    pub output: Vec<i64>,
++    /// Host API elapsed time; includes non-driver overhead.
++    pub api_wall_ns: u64,
++    /// Successful per-execution driver-call counters and durations.
++    pub phases: TimingSnapshot,
++    /// Cumulative synchronized launches.
++    pub launches: u32,
++    /// Cumulative output guard checks.
++    pub guard_checks: u32,
++    /// Cumulative weight uploads.
++    pub weight_uploads: u32,
++    /// Device bytes retained following this execution.
++    pub retained_bytes: u64,
++}
++
++/// Only returned after both exact results, weight release and context close succeed.
++#[derive(Debug)]
++pub struct TimedPair {
++    /// First execution on fresh device cache, then same-context warm execution.
++    pub steps: [TimedStep; 2],
++    /// Explicit release of the single device weight copy.
++    pub release_weights_ns: u64,
++    /// Context close wall time, after releasing weights.
++    pub close_ns: u64,
++    /// Wall time from start of paired execution through close; excludes open/host prepare.
++    pub execution_pair_wall_ns: u64,
++    /// Actual free-call count during explicit weight release.
++    pub release_count: u64,
++    /// Remaining device bytes following release, before close.
++    pub final_live_bytes: u64,
++}
++
++#[derive(Clone, Copy)]
++struct Sizes {
++    weights: u64,
++    x: u64,
++    guarded_y: u64,
++}
++impl Sizes {
++    fn checked(input: &PairInput<'_>) -> Result<Self, &'static str> {
++        let (m, k, b) = (input.prepared.rows(), input.prepared.cols(), input.batch);
++        if !matches!(b, 1 | 4)
++            || !matches!((m, k), (1024, 1024) | (2560 | 6912, 2560) | (2560, 6912))
++        {
++            return Err("PAIR_SHAPE");
++        }
++        let group = match input.prepared.kind() {
++            "ternary" => 5,
++            "pentary" => 3,
++            _ => return Err("PAIR_ALPHABET"),
++        };
++        if input.activations.len() != b * k
++            || input.expected.len() != b * m
++            || input.prepared.payload().len() != m * k.div_ceil(group)
++        {
++            return Err("PAIR_LENGTH");
++        }
++        let size = Self {
++            weights: u64::try_from(input.prepared.payload().len()).map_err(|_| "PAIR_SIZE")?,
++            x: u64::try_from(input.activations.len()).map_err(|_| "PAIR_SIZE")?,
++            guarded_y: u64::try_from(input.expected.len() * 8 + 64).map_err(|_| "PAIR_SIZE")?,
++        };
++        if size.weights + size.x + size.guarded_y > CAP {
++            return Err("PAIR_BUDGET");
++        }
++        Ok(size)
++    }
++}
++
++#[derive(Clone, Copy)]
++struct State {
++    timing: TimingSnapshot,
++    launches: u32,
++    guards: u32,
++    uploads: u32,
++    live: u64,
++}
++trait Session: Sized {
++    fn observe(&self) -> Option<State>;
++    fn compute(&self, input: &PairInput<'_>) -> Result<Executed, Error>;
++    fn release(&self) -> Result<(), Error>;
++    fn close(self) -> Result<(), Error>;
++}
++impl Session for PtxLoader {
++    fn observe(&self) -> Option<State> {
++        Some(State {
++            timing: self.timing_snapshot()?,
++            launches: self.launches(),
++            guards: self.output_guard_checks(),
++            uploads: self.weight_allocs(),
++            live: self.live_bytes(),
++        })
++    }
++    fn compute(&self, input: &PairInput<'_>) -> Result<Executed, Error> {
++        execute(
++            ExecuteRequest {
++                backend: BackendId::PtxPackedSm75V1,
++                cpu_fallback: false,
++                activations: input.activations,
++                batch: input.batch,
++                prepared: input.prepared,
++            },
++            Some(self),
++        )
++    }
++    fn release(&self) -> Result<(), Error> {
++        self.release_weights()
++    }
++    fn close(self) -> Result<(), Error> {
++        PtxLoader::close(self)
++    }
++}
++fn elapsed(start: Instant) -> Result<u64, &'static str> {
++    let ns = u64::try_from(start.elapsed().as_nanos()).map_err(|_| "PAIR_CLOCK")?;
++    if ns == 0 || ns > LIMIT_NS {
++        return Err("PAIR_DEADLINE");
++    }
++    Ok(ns)
++}
++fn validate_step(
++    delta: TimingSnapshot,
++    size: Sizes,
++    cold: bool,
++    wall: u64,
++) -> Result<(), &'static str> {
++    let transferred = size.x + size.guarded_y + if cold { size.weights } else { 0 };
++    let calls = if cold { 3 } else { 2 };
++    for (measure, count, bytes) in [
++        (delta.alloc, calls, transferred),
++        (delta.h2d, calls, transferred),
++        (delta.launch_sync, 1, 0),
++        (delta.d2h, 1, size.guarded_y),
++        (delta.free, 2, size.x + size.guarded_y),
++    ] {
++        if measure.calls != count || measure.bytes != bytes || measure.ns == 0 {
++            return Err("PAIR_PHASE_COUNTS");
++        }
++    }
++    let sum = [
++        delta.alloc.ns,
++        delta.h2d.ns,
++        delta.launch_sync.ns,
++        delta.d2h.ns,
++        delta.free.ns,
++    ]
++    .into_iter()
++    .try_fold(0_u64, u64::checked_add)
++    .ok_or("PAIR_PHASE_OVERFLOW")?;
++    if sum > wall {
++        return Err("PAIR_PHASE_OVERLAP");
++    }
++    Ok(())
++}
++fn step(
++    session: &impl Session,
++    input: &PairInput<'_>,
++    size: Sizes,
++    cold: bool,
++) -> Result<TimedStep, &'static str> {
++    let before = session.observe().ok_or("PAIR_OBSERVE")?;
++    let start = Instant::now();
++    let actual = session.compute(input).map_err(|_| "PAIR_COMPUTE")?;
++    let wall = elapsed(start)?;
++    if actual.backend_id != BackendId::PtxPackedSm75V1
++        || !actual.gpu_output_attached
++        || actual.y != input.expected
++    {
++        return Err("PAIR_NUMERICAL");
++    }
++    let after = session.observe().ok_or("PAIR_OBSERVE")?;
++    let delta = after
++        .timing
++        .delta_since(before.timing)
++        .ok_or("PAIR_DELTA")?;
++    validate_step(delta, size, cold, wall)?;
++    let count = if cold { 1 } else { 2 };
++    if after.launches != count
++        || after.guards != count
++        || after.uploads != 1
++        || after.live != size.weights
++    {
++        return Err("PAIR_REUSE");
++    }
++    Ok(TimedStep {
++        output: actual.y,
++        api_wall_ns: wall,
++        phases: delta,
++        launches: after.launches,
++        guard_checks: after.guards,
++        weight_uploads: after.uploads,
++        retained_bytes: after.live,
++    })
++}
++fn execute_pair(session: impl Session, input: &PairInput<'_>) -> Result<TimedPair, &'static str> {
++    let start = Instant::now();
++    let results = (|| {
++        let size = Sizes::checked(input)?;
++        let initial = session.observe().ok_or("PAIR_OBSERVE")?;
++        if initial.launches != 0
++            || initial.guards != 0
++            || initial.uploads != 0
++            || initial.live != 0
++            || initial.timing != TimingSnapshot::default()
++        {
++            return Err("PAIR_NOT_FRESH");
++        }
++        let cold = step(&session, input, size, true)?;
++        elapsed(start)?;
++        let warm = step(&session, input, size, false)?;
++        let before_release = session.observe().ok_or("PAIR_OBSERVE")?;
++        Ok(([cold, warm], before_release, size))
++    })();
++    // Cleanup is always attempted on both failure and success. Never return partial output.
++    let release_start = Instant::now();
++    let release = session.release();
++    let release_ns = elapsed(release_start);
++    let after_release = session.observe();
++    let close_start = Instant::now();
++    let close = session.close();
++    let close_ns = elapsed(close_start);
++    release.map_err(|_| "PAIR_RELEASE")?;
++    close.map_err(|_| "PAIR_CLOSE")?;
++    let (steps, before_release, size) = results?;
++    let after = after_release.ok_or("PAIR_OBSERVE")?;
++    let released = after
++        .timing
++        .delta_since(before_release.timing)
++        .ok_or("PAIR_DELTA")?;
++    if after.live != 0
++        || after.launches != 2
++        || after.guards != 2
++        || after.uploads != 1
++        || released.free.calls != 1
++        || released.free.bytes != size.weights
++        || released.free.ns == 0
++        || released.alloc.calls != 0
++        || released.h2d.calls != 0
++        || released.d2h.calls != 0
++        || released.launch_sync.calls != 0
++    {
++        return Err("PAIR_FINAL_RELEASE");
++    }
++    let release_weights_ns = release_ns?;
++    let close_ns = close_ns?;
++    if released.free.ns > release_weights_ns {
++        return Err("PAIR_RELEASE_TIME");
++    }
++    let wall = elapsed(start)?;
++    let summed = steps[0]
++        .api_wall_ns
++        .checked_add(steps[1].api_wall_ns)
++        .and_then(|v| v.checked_add(release_weights_ns))
++        .and_then(|v| v.checked_add(close_ns))
++        .ok_or("PAIR_PHASE_OVERFLOW")?;
++    if summed > wall {
++        return Err("PAIR_PHASE_OVERLAP");
++    }
++    Ok(TimedPair {
++        steps,
++        release_weights_ns,
++        close_ns,
++        execution_pair_wall_ns: wall,
++        release_count: released.free.calls,
++        final_live_bytes: after.live,
++    })
++}
++
++/// Execute a single bounded cold/warm pair in the supplied fresh loader.
++/// Does not open a driver or establish authorization. The native supervisor must
++/// separately enforce the aggregate deadline and verify all raw outputs and hashes.
++/// # Errors
++/// Fails closed on nonfresh loader, exactness, phase, resource, deadline or cleanup failure.
++pub fn measure_prepared_pair(
++    loader: PtxLoader,
++    input: &PairInput<'_>,
++) -> Result<TimedPair, &'static str> {
++    execute_pair(loader, input)
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use crate::PhaseMeasure;
++    use std::{cell::Cell, rc::Rc};
++    #[derive(Clone, Copy, PartialEq, Eq)]
++    enum Failure {
++        None,
++        WrongOutput,
++        Reupload,
++        Release,
++        Close,
++        Nonfresh,
++        MissingGuard,
++    }
++    struct Mock {
++        state: Cell<State>,
++        failure: Failure,
++        cleanup: Rc<Cell<u8>>,
++    }
++    impl Mock {
++        fn new(failure: Failure, cleanup: Rc<Cell<u8>>) -> Self {
++            let state = State {
++                timing: TimingSnapshot::default(),
++                launches: u32::from(failure == Failure::Nonfresh),
++                guards: 0,
++                uploads: 0,
++                live: 0,
++            };
++            Self {
++                state: Cell::new(state),
++                failure,
++                cleanup,
++            }
++        }
++    }
++    fn add(m: &mut PhaseMeasure, calls: u64, bytes: u64) {
++        m.calls += calls;
++        m.bytes += bytes;
++        m.ns += 1;
++    }
++    impl Session for Mock {
++        fn observe(&self) -> Option<State> {
++            Some(self.state.get())
++        }
++        fn compute(&self, input: &PairInput<'_>) -> Result<Executed, Error> {
++            let size = Sizes::checked(input).unwrap();
++            let mut s = self.state.get();
++            let cold = s.launches == 0;
++            let upload = cold || self.failure == Failure::Reupload;
++            let bytes = size.x + size.guarded_y + if upload { size.weights } else { 0 };
++            let calls = if upload { 3 } else { 2 };
++            add(&mut s.timing.alloc, calls, bytes);
++            add(&mut s.timing.h2d, calls, bytes);
++            add(&mut s.timing.launch_sync, 1, 0);
++            add(&mut s.timing.d2h, 1, size.guarded_y);
++            add(&mut s.timing.free, 2, size.x + size.guarded_y);
++            s.launches += 1;
++            s.guards += u32::from(self.failure != Failure::MissingGuard);
++            s.uploads += u32::from(upload);
++            s.live = size.weights;
++            self.state.set(s);
++            let mut y = input.expected.to_vec();
++            if self.failure == Failure::WrongOutput {
++                y[0] += 1;
++            }
++            Ok(Executed {
++                backend_id: BackendId::PtxPackedSm75V1,
++                gpu_output_attached: true,
++                y,
++            })
++        }
++        fn release(&self) -> Result<(), Error> {
++            self.cleanup.set(self.cleanup.get() + 1);
++            let mut s = self.state.get();
++            let bytes = s.live;
++            add(&mut s.timing.free, 1, bytes);
++            s.live = 0;
++            self.state.set(s);
++            if self.failure == Failure::Release {
++                Err(Error::BackendFault {
++                    id: "mock",
++                    reason: "release",
++                })
++            } else {
++                Ok(())
++            }
++        }
++        fn close(self) -> Result<(), Error> {
++            self.cleanup.set(self.cleanup.get() + 1);
++            if self.failure == Failure::Close {
++                Err(Error::BackendFault {
++                    id: "mock",
++                    reason: "close",
++                })
++            } else {
++                Ok(())
++            }
++        }
++    }
++    #[test]
++    fn cold_warm_exact_and_cleanup_fail_closed() {
++        // Real canonical encoding, including the tail, with a deterministic mock provider.
++        let w = vec![computing_oracle::Ternary::ZERO; 1024 * 1024];
++        let prepared = computing_oracle::backend::prepare_ternary(&w, 1024, 1024).unwrap();
++        let x = vec![0; 1024];
++        let expected = vec![0; 1024];
++        let input = PairInput {
++            prepared: &prepared,
++            activations: &x,
++            batch: 1,
++            expected: &expected,
++        };
++        let cleanup = Rc::new(Cell::new(0));
++        let result = execute_pair(Mock::new(Failure::None, Rc::clone(&cleanup)), &input).unwrap();
++        assert_eq!(result.steps[0].output, expected);
++        assert_eq!(result.steps[1].output, expected);
++        assert_eq!(result.steps[0].phases.alloc.calls, 3);
++        assert_eq!(result.steps[1].phases.alloc.calls, 2);
++        assert_eq!(result.steps[1].weight_uploads, 1);
++        assert_eq!(cleanup.get(), 2);
++        let cleanup = Rc::new(Cell::new(0));
++        let short = PairInput {
++            expected: &expected[..1],
++            ..input
++        };
++        assert_eq!(
++            execute_pair(Mock::new(Failure::None, Rc::clone(&cleanup)), &short).unwrap_err(),
++            "PAIR_LENGTH"
++        );
++        assert_eq!(cleanup.get(), 2);
++        for failure in [
++            Failure::WrongOutput,
++            Failure::Reupload,
++            Failure::Release,
++            Failure::Close,
++            Failure::Nonfresh,
++            Failure::MissingGuard,
++        ] {
++            let cleanup = Rc::new(Cell::new(0));
++            assert!(execute_pair(Mock::new(failure, Rc::clone(&cleanup)), &input).is_err());
++            assert_eq!(cleanup.get(), 2);
++        }
++    }
++}
+--- /dev/null
++++ b/optional/computing-ptx-sm75/src/pair_wire.rs
+@@ -0,0 +1,229 @@
++//! Bounded five-frame E29 output encoding, no socket, file access or live admission.
++use crate::TimedPair;
++use computing_oracle::backend::sha256;
++use std::fmt::Write;
++
++/// Binding from an independently admitted case. The receiver must compare every field.
++pub struct PairBinding<'a> {
++    /// Registered case identifier.
++    pub case_id: &'a str,
++    /// Single-use campaign nonce (32 lowercase hex digits).
++    pub campaign_nonce: &'a str,
++    /// Sealed worker SHA256.
++    pub worker_sha256: &'a str,
++    /// Sealed fixture manifest SHA256.
++    pub manifest_sha256: &'a str,
++    /// Sealed supervisor SHA256.
++    pub supervisor_sha256: &'a str,
++    /// Canonical packed weight digest.
++    pub packed_sha256: &'a str,
++    /// Activation digest.
++    pub x_sha256: &'a str,
++    /// Independent oracle result digest.
++    pub y_sha256: &'a str,
++    /// Exact Gold PCI identity.
++    pub pci: &'a str,
++}
++/// Host timings outside the paired execution core.
++#[derive(Clone, Copy)]
++pub struct PairOuterTiming {
++    /// Host packed preparation/validation wall interval.
++    pub host_prepare_ns: u64,
++    /// Fresh CUDA context/module opening wall interval.
++    pub context_init_ns: u64,
++    /// Total wall including prepare, open, two executions, release and close.
++    pub pair_wall_ns: u64,
++}
++const MAX_VALUES: usize = 27_648;
++const MAX_NS: u64 = 5_000_000_000;
++fn is_hex(s: &str, len: usize) -> bool {
++    s.len() == len
++        && s.bytes()
++            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
++}
++fn hex(raw: &[u8]) -> String {
++    raw.iter()
++        .fold(String::with_capacity(raw.len() * 2), |mut s, b| {
++            write!(s, "{b:02x}").expect("string writing is infallible");
++            s
++        })
++}
++/// Produce exactly five newline-terminated bounded frames:
++/// PAIR, STEP cold, DATA cold, STEP warm, DATA warm.
++/// Each output buffer is returned separately; no inferred or substituted results.
++/// # Errors
++/// Rejects malformed binding, wrong output digest, count, or out-of-bounds timing.
++pub fn encode_pair_frames(
++    pair: &TimedPair,
++    binding: &PairBinding<'_>,
++    timing: PairOuterTiming,
++) -> Result<[String; 5], &'static str> {
++    if binding.case_id.is_empty()
++        || binding.case_id.len() > 64
++        || !binding
++            .case_id
++            .bytes()
++            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
++        || !is_hex(binding.campaign_nonce, 32)
++        || binding.campaign_nonce.bytes().all(|b| b == b'0')
++        || binding.pci != "00000000:01:00.0"
++        || [
++            binding.worker_sha256,
++            binding.manifest_sha256,
++            binding.supervisor_sha256,
++            binding.packed_sha256,
++            binding.x_sha256,
++            binding.y_sha256,
++        ]
++        .iter()
++        .any(|s| !is_hex(s, 64))
++    {
++        return Err("PAIR_BINDING");
++    }
++    let minimum = timing
++        .host_prepare_ns
++        .checked_add(timing.context_init_ns)
++        .and_then(|n| n.checked_add(pair.execution_pair_wall_ns))
++        .ok_or("PAIR_TIME")?;
++    if timing.host_prepare_ns == 0
++        || timing.context_init_ns == 0
++        || timing.pair_wall_ns > MAX_NS
++        || timing.pair_wall_ns < minimum
++        || pair.final_live_bytes != 0
++        || pair.release_count != 1
++    {
++        return Err("PAIR_TIME_OR_RELEASE");
++    }
++    let header = format!(
++        "PAIR1 {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {}\n",
++        binding.case_id,
++        binding.campaign_nonce,
++        binding.worker_sha256,
++        binding.manifest_sha256,
++        binding.supervisor_sha256,
++        binding.packed_sha256,
++        binding.x_sha256,
++        binding.y_sha256,
++        binding.pci,
++        timing.host_prepare_ns,
++        timing.context_init_ns,
++        pair.release_weights_ns,
++        pair.close_ns,
++        timing.pair_wall_ns,
++        pair.final_live_bytes,
++        pair.release_count
++    );
++    let step_frames = |index: usize, mode: &str| -> Result<(String, String), &'static str> {
++        let step = &pair.steps[index];
++        if !(1..=MAX_VALUES).contains(&step.output.len()) {
++            return Err("PAIR_OUTPUT_COUNT");
++        }
++        let raw: Vec<u8> = step
++            .output
++            .iter()
++            .flat_map(|value| value.to_le_bytes())
++            .collect();
++        let hash = hex(&sha256(&raw));
++        if hash != binding.y_sha256 {
++            return Err("PAIR_OUTPUT_HASH");
++        }
++        let p = step.phases;
++        let step_frame = format!(
++            "STEP1 {mode} {} {} {hash} {} {} {} {} {} {} {} {} {} {} {} {} {}\n",
++            index + 1,
++            step.api_wall_ns,
++            step.launches,
++            step.guard_checks,
++            step.weight_uploads,
++            p.alloc.calls,
++            p.free.calls,
++            p.h2d.bytes,
++            p.d2h.bytes,
++            step.retained_bytes,
++            p.alloc.ns,
++            p.h2d.ns,
++            p.launch_sync.ns,
++            p.d2h.ns,
++            p.free.ns
++        );
++        let data_frame = format!("DATA1 {mode} {} {}\n", step.output.len(), hex(&raw));
++        Ok((step_frame, data_frame))
++    };
++    let (cold, cold_data) = step_frames(0, "cold")?;
++    let (warm, warm_data) = step_frames(1, "warm")?;
++    Ok([header, cold, cold_data, warm, warm_data])
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use crate::{PhaseMeasure, TimedStep, TimingSnapshot};
++    #[test]
++    fn two_full_frames_and_bound_hash() {
++        let output = vec![i64::MIN; MAX_VALUES];
++        let raw: Vec<u8> = output.iter().flat_map(|v| v.to_le_bytes()).collect();
++        let y = hex(&sha256(&raw));
++        let digest = "1".repeat(64);
++        let nonce = "2".repeat(32);
++        let binding = PairBinding {
++            case_id: "s3-ternary-6912x2560-b4",
++            campaign_nonce: &nonce,
++            worker_sha256: &digest,
++            manifest_sha256: &digest,
++            supervisor_sha256: &digest,
++            packed_sha256: &digest,
++            x_sha256: &digest,
++            y_sha256: &y,
++            pci: "00000000:01:00.0",
++        };
++        let phase = PhaseMeasure {
++            ns: 1,
++            calls: 1,
++            bytes: 1,
++        };
++        let step = |launches| TimedStep {
++            output: output.clone(),
++            api_wall_ns: 100,
++            phases: TimingSnapshot {
++                alloc: phase,
++                h2d: phase,
++                launch_sync: phase,
++                d2h: phase,
++                free: phase,
++            },
++            launches,
++            guard_checks: launches,
++            weight_uploads: 1,
++            retained_bytes: 1,
++        };
++        let mut pair = TimedPair {
++            steps: [step(1), step(2)],
++            release_weights_ns: 10,
++            close_ns: 10,
++            execution_pair_wall_ns: 300,
++            release_count: 1,
++            final_live_bytes: 0,
++        };
++        let timing = || PairOuterTiming {
++            host_prepare_ns: 10,
++            context_init_ns: 10,
++            pair_wall_ns: 400,
++        };
++        let frames = encode_pair_frames(&pair, &binding, timing()).unwrap();
++        assert_eq!(frames[0].split_whitespace().count(), 17);
++        assert_eq!(frames[1].split_whitespace().count(), 18);
++        assert_eq!(frames[3].split_whitespace().count(), 18);
++        assert!(frames[2].starts_with("DATA1 cold 27648 "));
++        assert!(frames[4].starts_with("DATA1 warm 27648 "));
++        assert!(frames[2].len() < 16 * MAX_VALUES + 128);
++        assert_eq!(
++            frames[2].split_whitespace().last(),
++            frames[4].split_whitespace().last()
++        );
++        pair.steps[1].output[0] = 0;
++        assert_eq!(
++            encode_pair_frames(&pair, &binding, timing()).unwrap_err(),
++            "PAIR_OUTPUT_HASH"
++        );
++    }
++}

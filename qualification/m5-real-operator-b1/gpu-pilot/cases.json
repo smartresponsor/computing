@@ -1,0 +1,17 @@
+[
+  {
+    "fixture": "m5-bitnet-ffn-up0-b1",
+    "output_sha256": "16bb585f5f8512bc2217814b85355aa4651deddb7542011f9e7b04125504bd2c",
+    "repeat": 1
+  },
+  {
+    "fixture": "m5-bitnet-ffn-up0-b1",
+    "output_sha256": "16bb585f5f8512bc2217814b85355aa4651deddb7542011f9e7b04125504bd2c",
+    "repeat": 2
+  },
+  {
+    "fixture": "m5-bitnet-ffn-up0-b1",
+    "output_sha256": "16bb585f5f8512bc2217814b85355aa4651deddb7542011f9e7b04125504bd2c",
+    "repeat": 3
+  }
+]

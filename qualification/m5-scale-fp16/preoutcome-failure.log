@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/home/alex/smartresponse/.worktrees/computing-e28-supervisor-20261226/qualification/m5-scale-fp16/screen.py", line 156, in <module>
+    elif mode.startswith("eval-"):evaluate(root,mode[5:])
+                                  ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/alex/smartresponse/.worktrees/computing-e28-supervisor-20261226/qualification/m5-scale-fp16/screen.py", line 133, in evaluate
+    rows=[];data,th=samples(tok,root)
+                    ^^^^^^^^^^^^^^^^^
+  File "/home/alex/smartresponse/.worktrees/computing-e28-supervisor-20261226/qualification/m5-scale-fp16/screen.py", line 119, in samples
+    assert len(set(ix))==64 and not old.intersection(ix)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

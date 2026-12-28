@@ -1,0 +1,33 @@
+import hashlib,json,os,pathlib,runpy,time,uuid
+D=pathlib.Path(__file__).resolve().parent;P=D/'profile';sha=lambda b:hashlib.sha256(b).hexdigest()
+W=runpy.run_path(str(P/'worker-contract.py'));A=W['A'];R=runpy.run_path(str(P/'stage2-worker-role.py'));reg=W['registry']();rows=json.loads((P/'cases.json').read_bytes());case=next(iter(reg.values()))
+now=int(time.time());grant=dict(version=2,scope='m5-real-pair-pilot',campaign='1'*32,boot='test-boot',not_before=now-1,not_after=now+599,matrix_sha256=W['MATRIX_SHA'],worker_sha256=W['WORKER_SHA'],supervisor_sha256=R['SUPERVISOR_SHA'],cases=rows)
+def parse(g):return A['parse'](A['encode'](g),reg,'test-boot',now,W['WORKER_SHA'],R['SUPERVISOR_SHA'])
+assert parse(grant)==grant
+for bad in [dict(grant,scope='e29-pair-pilot'),dict(grant,cases=rows[:1]),dict(grant,cases=list(reversed(rows))),dict(grant,worker_sha256='2'*64),dict(grant,matrix_sha256='2'*64),dict(grant,not_after=now)]:
+    try:parse(bad)
+    except ValueError:pass
+    else:raise AssertionError('ADMISSION_NEGATIVE')
+q=dict(op='worker-bind',campaign=grant['campaign'],fixture=case['id'],repeat=1,nonce='3'*32)
+job,e,full=W['bind'](q,grant,reg);assert full and e==case
+for bad in [dict(q,fixture='s3-ternary-6912x2560-b1'),dict(q,repeat=4),dict(q,nonce='0'*32)]:
+    try:W['bind'](bad,grant,reg)
+    except (ValueError,KeyError):pass
+    else:raise AssertionError('BIND_NEGATIVE')
+pair=dict(zip(W['PAIR']['contract'].IDENTITY,job.decode().strip().split()[1:10],strict=True))
+pair.update(schema=1,host_prepare_ns=100,context_init_ns=100,release_weights_ns=100,close_ns=100,pair_wall_ns=1000,final_live_bytes=0,release_count=1,steps=[])
+w=3538944;x=2560;y=(D/'real-y.bin').read_bytes();assert sha(y)==case['y_sha256'];g=len(y)+64
+for i,mode in enumerate(('cold','warm')):
+    pair['steps'].append(dict(mode=mode,iteration=i+1,api_wall_ns=100,output_sha256=case['y_sha256'],launches=i+1,guard_checks=i+1,weight_uploads=1,allocs=3-i,frees=2,h2d_bytes=x+g+(w if i==0 else 0),d2h_bytes=g,retained_bytes=w,alloc_ns=10,h2d_ns=10,launch_sync_ns=10,d2h_ns=10,free_ns=10))
+wire=W['PAIR'];head=('PAIR1 '+' '.join(pair[k] for k in wire['contract'].IDENTITY)+' '+' '.join(str(pair[k]) for k in wire['PAIR_NUMBERS'])+'\n').encode();frames=[head]
+for step in pair['steps']:
+    frames.append((' '.join(['STEP1',step['mode'],str(step['iteration']),str(step['api_wall_ns']),step['output_sha256'],*(str(step[k]) for k in wire['STEP_NUMBERS'])])+'\n').encode())
+    frames.append(f"DATA1 {step['mode']} {len(y)//8} {y.hex()}\n".encode())
+raw=b''.join(frames)
+p,out=W['exact_wire'](raw,job,e,full);assert p==pair and out==[y,y]
+for bad in [raw[:-1],raw+frames[-1],raw.replace(y.hex().encode(),('0' if y.hex()[0]!='0' else '1').encode()+y.hex()[1:].encode()),raw.replace(b'STEP1 warm',b'STEP1 cold')]:
+    try:W['exact_wire'](bad,job,e,full)
+    except ValueError:pass
+    else:raise AssertionError('WIRE_NEGATIVE')
+print('M5_REAL_PROFILE_OFFLINE_PASS',len(rows),len(y)*2,'6 admission negatives, 3 bind negatives, 4 wire negatives; synthetic timing; no GPU or service')
+

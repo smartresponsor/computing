@@ -239,3 +239,8 @@ See `docs/e04-model-projections.md`.
   remain blocked until the OS is installed and a host report from
   the machine itself is recorded under P11, with measurements
   under P09/P10 and separate owner permission naming the machine.
+
+## OD-2026-12-28-E30-MODEL-FIRST — Research sequence
+
+- Owner confirmed after E30 proceed to one real model (2026-12-27 20:03 CST), then reiterated continuation of the agreed plan; no additional synthetic campaigns merely for coverage.
+- E30 decision design only: CPU-first, explicit bounded selection, no production activation. Model choice, license, actual execution and any new live scope are separately reviewed. Physical server CPU qualification can progress independently. See [E30 decision](e30-device-selection-decision.md).

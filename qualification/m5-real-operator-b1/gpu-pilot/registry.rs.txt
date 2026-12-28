@@ -1,0 +1,55 @@
+//! Single actual `BitNet` B1 fixture; embedded canonical inputs, no file I/O at runtime.
+use super::Fixture;
+use std::sync::OnceLock;
+static CACHE: OnceLock<Fixture> = OnceLock::new();
+const ID: &str = "m5-bitnet-ffn-up0-b1";
+const OUT: &str = "16bb585f5f8512bc2217814b85355aa4651deddb7542011f9e7b04125504bd2c";
+pub(super) fn output_hash(id: &str) -> Option<&'static str> {
+    (id == ID).then_some(OUT)
+}
+pub(super) fn fixture(id: &str) -> Option<Fixture> {
+    if id != ID {
+        return None;
+    }
+    Some(*CACHE.get_or_init(|| {
+        let packed = include_bytes!("real-packed.bin");
+        let mut w = Vec::with_capacity(6912 * 2560);
+        for byte in packed {
+            for v in computing_oracle::codec::unpack_ternary(*byte).expect("pinned canonical code")
+            {
+                w.push(i8::try_from(v.value()).expect("ternary bound"));
+            }
+        }
+        let x: Vec<i8> = include_bytes!("real-x.bin")
+            .iter()
+            .map(|v| i8::from_ne_bytes([*v]))
+            .collect();
+        let y: Vec<i64> = include_bytes!("real-y.bin")
+            .as_chunks::<8>()
+            .0
+            .iter()
+            .map(|v| i64::from_le_bytes(*v))
+            .collect();
+        assert_eq!(w.len(), 6912 * 2560);
+        assert_eq!(x.len(), 2560);
+        assert_eq!(y.len(), 6912);
+        Fixture {
+            id: ID,
+            pentary: false,
+            batch: 1,
+            rows: 6912,
+            cols: 2560,
+            w: Box::leak(w.into_boxed_slice()),
+            x: Box::leak(x.into_boxed_slice()),
+            y: Box::leak(y.into_boxed_slice()),
+            x_hash: "ef9e82acde0292426adb52f8db042fc7008f444d27b7bd3b3a3dbb0354bde9b0",
+            w_hash: "85a3291eccfe6e6e8ab305c37a496c0d03721e0515ea15d29257316b3cb34ce4",
+            packed_hash: "6f416206aac69f3bd0d2b6324039950ec3683fd59f90ea01d05d319781a977e3",
+            y_hash: OUT,
+        }
+    }))
+}
+#[cfg(test)]
+pub(super) fn ids() -> impl Iterator<Item = &'static str> {
+    [ID].into_iter()
+}

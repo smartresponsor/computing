@@ -1,0 +1,110 @@
+{
+  "activation": "ffn_norm-0",
+  "artifacts": {
+    "activations.i8": {
+      "bytes": 15360,
+      "sha256": "0285ebcb2262af63d879e5c2f1253d6b47d58848a7feebd7f742c658df38f715"
+    },
+    "input.f32le": {
+      "bytes": 61440,
+      "sha256": "906e8f181af7c7d4a9fc1dd9f687fd3a2554265b7e0b4c847eb56e2f9dccf1e7"
+    },
+    "oracle-scaled.f32le": {
+      "bytes": 165888,
+      "sha256": "63ddf0175b1305764434dbd79d813709bdc0c073ea67d66518117b8b57dbf04f"
+    },
+    "oracle.i64le": {
+      "bytes": 331776,
+      "sha256": "2727e29516de633cd52607c0d636b3eab48526af81a5345039150a936cd0d984"
+    },
+    "quintrit-scaled.f32le": {
+      "bytes": 165888,
+      "sha256": "63ddf0175b1305764434dbd79d813709bdc0c073ea67d66518117b8b57dbf04f"
+    },
+    "quintrit.i64le": {
+      "bytes": 331776,
+      "sha256": "2727e29516de633cd52607c0d636b3eab48526af81a5345039150a936cd0d984"
+    },
+    "scales.f32le": {
+      "bytes": 28,
+      "sha256": "307f0d68b9ce1422fbf53276674d5fe197fe4ef01db5bf4f4a483423c9632560"
+    },
+    "upstream.f32le": {
+      "bytes": 165888,
+      "sha256": "63ddf0175b1305764434dbd79d813709bdc0c073ea67d66518117b8b57dbf04f"
+    },
+    "weight.i2s": {
+      "bytes": 4423712,
+      "sha256": "f6988d2badaa030c1b96032fa19b1da47665ee597951e93a12a7953151ec54ff"
+    },
+    "weights.i8": {
+      "bytes": 17694720,
+      "sha256": "85a3291eccfe6e6e8ab305c37a496c0d03721e0515ea15d29257316b3cb34ce4"
+    }
+  },
+  "candidate_prepare_ns": 184582062,
+  "candidate_prepared_bytes": 3538944,
+  "computing_baseline": "7306d9a3669835945f3ad6182d73501fbb544194",
+  "gpu_used": false,
+  "model_sha256": "13939ce5030319a35db346e5dba7a3a3bd599dfc18b113a2a97446ff964714c5",
+  "node": "ffn_up-0",
+  "production_ready": false,
+  "prompt": "The capital of France is",
+  "quintrit_float_repeats": 5,
+  "quintrit_full": {
+    "max_ns": 12565613,
+    "median_ns": 11313677,
+    "min_ns": 11217223,
+    "samples_ns": [
+      11272950,
+      12565613,
+      11217223,
+      11846291,
+      11313677
+    ]
+  },
+  "quintrit_integer": {
+    "max_ns": 12148039,
+    "median_ns": 10456286,
+    "min_ns": 10071078,
+    "samples_ns": [
+      12148039,
+      10380848,
+      11146238,
+      10456286,
+      10071078
+    ]
+  },
+  "quintrit_integer_repeats": 5,
+  "scalar_bit_equal": 41472,
+  "shape": [
+    6,
+    6912,
+    2560
+  ],
+  "status": "REAL_OPERATOR_EXACT_PARITY_PASS",
+  "token_ids": [
+    128000,
+    791,
+    6864,
+    315,
+    9822,
+    374
+  ],
+  "upstream": {
+    "max_ns": 10973720,
+    "median_ns": 10077814,
+    "min_ns": 8627362,
+    "samples_ns": [
+      10077814,
+      9860441,
+      10973720,
+      8627362,
+      10130500
+    ]
+  },
+  "upstream_graph_repeats": 5,
+  "upstream_weight_payload_bytes": 4423680,
+  "weight": "blk.0.ffn_up.weight",
+  "whole_model_replaced": false
+}

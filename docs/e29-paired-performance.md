@@ -1,6 +1,6 @@
 # E29 paired CPU/GPU projection and weight reuse screen
 
-Status: CPU reference and Quintrit AVX2 comparator measured; pure GPU timing receipt contract validated offline. Opt-in driver phase instrumentation passes offline; the paired worker producer, native integration and live runs remain pending.
+Status: CPU reference and Quintrit AVX2 comparator measured; pure GPU timing receipt contract validated offline. Opt-in driver phase instrumentation, paired execution core and cross-language wire codec pass offline. Native worker entry, supervised socket/role integration and live runs remain pending.
 Baseline: E28 final supervisor 28553ac1dac9b0e366fe6e4b503326a86c41b688;
 oracle/loader 3086137c232594fdd7e164d9f9d15441d38cfa78.
 No production configuration changes.
@@ -73,7 +73,7 @@ cannot authenticate native custody or authorize a launch by itself.
 
 Offline tests pass for all 16 registered fixture shapes and 32 negative mutations
 (25 schema/identity/count/time/transfer failures and seven framing/order/output failures).
-Driver phase instrumentation is now available as an offline-qualified patch. Paired worker producer, socket/role integration and sealed native audit are pending.
+Driver phase instrumentation is now available as an offline-qualified patch. Paired execution core and wire codec now pass offline. Native worker entry, socket/role integration and sealed native audit are pending.
 No live flag, device access or active profile changed.
 
 ## CUDA driver instrumentation (offline only)
@@ -94,6 +94,38 @@ both Clippy -D warnings, fmt and release build PASS. Mock verifies exact four-by
 upload/download, alloc/free and two launch+sync observations, checked delta and
 fault invalidation. [Receipt and hashes](../qualification/e28-external-supervisor/fixtures/e29-driver-timing-receipt.json).
 The built worker is **not** an E29 live worker: no cold/warm pair wire path or grant yet.
+
+## Paired execution and exact five-frame transport (offline)
+
+[Producer patch](../qualification/e28-external-supervisor/fixtures/e29-paired-producer.patch)
+SHA256 7fba6de6601fafcb53b4b044cd80b3bef7f828916822d1fe8d26d4d6e9d5d29c, applied
+after the pinned driver-timing patch. The opt-in Rust core accepts an existing fresh
+loader, not an authorization or a driver-open operation. It runs one cold and one warm
+exact computation on the same context, with a single device weight upload; checks
+allocation/free/transfer/launch/guard counts and every i64 result; on every error
+attempts weight release and context close, never emits partial results. Bounds
+execution pair to 5 seconds in-process; the external supervisor remains mandatory
+for a hard deadline including host preparation and context open.
+
+Rust wire encoder emits bounded PAIR1, STEP1 cold, DATA1 cold, STEP1 warm, DATA1 warm
+frames. Strict Python decoder binds case, nonce, hashes, exact device, all phases and
+counts; verifies both complete outputs independently. No transport provider,
+grant path or GPU-launch CLI added. The raw bytes remain separate through decoder.
+
+Fresh archive [replay](../qualification/e28-external-supervisor/tools/qualify-e29-paired-producer.sh):
+20 default/24 feature Rust tests passed, one real GPU test ignored per configuration,
+both Clippy -D warnings, fmt, release build and example build passed. A mock pair
+tests seven failures including wrong result, unexpected reupload, wrong length,
+nonfresh context, missing guard and release/close failures. Wire tests reject
+14 malformed/duplicated/corrupt/reordered frame variants. Actual Rust encoder
+to Python decoder passed all 16 registered fixture shapes and 2,088,960 actual
+independent reference bytes over 32 synthetic output frames. **Times in these
+wire-only fixtures are synthetic, not device measurements.**
+
+[Evidence receipt](../qualification/e28-external-supervisor/fixtures/e29-paired-producer-receipt.json).
+Next: integrate an explicitly held E29 entry and dedicated native worker/coordinator
+mode with separate trusted binding, sensor/thermal/idle controls and protected raw
+two-output custody. Existing E28 native one-launch path and consumed grant unchanged.
 
 ## Proposed paired device contract
 

@@ -300,6 +300,30 @@
           "url": "https://github.com/smartresponsor/computing/blob/f6c55687b91df2d7fb873dc8a17b44e0a406d70c/qualification/m5-pentary19/receipt.json"
         }
       ]
+    },
+    {
+      "commit": "28fcd7337c5a8610284baf601fa0271106e44fb9",
+      "commit_time": "2026-12-28T00:46:58-06:00",
+      "files": [
+        {
+          "bytes": 4495,
+          "path": "docs/m5-adaptive5-codebook.md",
+          "sha256": "9a2c2ccc89993e25b40499cba5d76723703c6b540c5c9660e280b76bb62cb924",
+          "url": "https://github.com/smartresponsor/computing/blob/28fcd7337c5a8610284baf601fa0271106e44fb9/docs/m5-adaptive5-codebook.md"
+        },
+        {
+          "bytes": 107665,
+          "path": "qualification/m5-adaptive5/receipt.json",
+          "sha256": "d71f385394eb0fff181d92087267a4dc143f3ba4d58a3482aa884f4a8261fc89",
+          "url": "https://github.com/smartresponsor/computing/blob/28fcd7337c5a8610284baf601fa0271106e44fb9/qualification/m5-adaptive5/receipt.json"
+        },
+        {
+          "bytes": 629928,
+          "path": "qualification/m5-adaptive5/selection.json",
+          "sha256": "b720246b0b90b9cb50e87518b495280b1ef0cee4e531e87a2cd7b453e7236621",
+          "url": "https://github.com/smartresponsor/computing/blob/28fcd7337c5a8610284baf601fa0271106e44fb9/qualification/m5-adaptive5/selection.json"
+        }
+      ]
     }
   ],
   "incremental_local_archives": [
@@ -329,6 +353,15 @@
       "files": 7,
       "local_custody": "/home/alex/smartresponse/computing-research-pentary19-20261228.J4Rbjo",
       "manifest_sha256": "3e61362662251bb70fd04f9b595511feb7ea16453bf4fc6be11486e0c3a63f9f"
+    },
+    {
+      "bytes": 127386643,
+      "campaign": "M5 adaptive5 PTQ",
+      "commit": "28fcd7337c5a8610284baf601fa0271106e44fb9",
+      "custody": "same host, outside Git; no external raw transfer",
+      "files": 76,
+      "local_custody": "/home/alex/smartresponse/computing-research-adaptive5-20261228.ztYTJW",
+      "manifest_sha256": "3cf314ad60ca8686de062d2f264bb01f70edba86b16bce2ece89a929c6db7872"
     }
   ],
   "local_archive": {

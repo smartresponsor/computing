@@ -486,6 +486,66 @@
           "url": "https://github.com/smartresponsor/computing/blob/3638284f1838ef875b1ee8eded56cdc8a256c7ec/qualification/m5-external-hellaswag/verify_receipt.py"
         }
       ]
+    },
+    {
+      "commit": "34fa761edce0399aa3a099dbe7771a41c54e49fa",
+      "commit_time": "2026-12-28T12:46:39-06:00",
+      "files": [
+        {
+          "bytes": 3610,
+          "path": "docs/m5-qat-mixed-allocation.md",
+          "sha256": "0781b558a17f0e5b54de55637a4ce5d42a4b90cad518d0bf4ff931ec73920ca6",
+          "url": "https://github.com/smartresponsor/computing/blob/34fa761edce0399aa3a099dbe7771a41c54e49fa/docs/m5-qat-mixed-allocation.md"
+        },
+        {
+          "bytes": 2216,
+          "path": "qualification/m5-qat-mixed-allocation/PROTOCOL.md",
+          "sha256": "72782e65eaff0862df591a54bf0a9a32ed867a1ff7f3001c850ead8096d38a1f",
+          "url": "https://github.com/smartresponsor/computing/blob/34fa761edce0399aa3a099dbe7771a41c54e49fa/qualification/m5-qat-mixed-allocation/PROTOCOL.md"
+        },
+        {
+          "bytes": 1550,
+          "path": "qualification/m5-qat-mixed-allocation/calibration.json",
+          "sha256": "7a9bd82467cdb20f993cba8f32b29cdaf36a4bf3dd0b780bfe594c6836c50223",
+          "url": "https://github.com/smartresponsor/computing/blob/34fa761edce0399aa3a099dbe7771a41c54e49fa/qualification/m5-qat-mixed-allocation/calibration.json"
+        },
+        {
+          "bytes": 10987,
+          "path": "qualification/m5-qat-mixed-allocation/mix.py",
+          "sha256": "63f34f307ea0f1dd93787a7c64a416c8bc92283bf1c7c35c27fba19e4ab38501",
+          "url": "https://github.com/smartresponsor/computing/blob/34fa761edce0399aa3a099dbe7771a41c54e49fa/qualification/m5-qat-mixed-allocation/mix.py"
+        },
+        {
+          "bytes": 5625,
+          "path": "qualification/m5-qat-mixed-allocation/proxy-receipt.json",
+          "sha256": "4c97427fd408aea4017ee8283f24040bf7c2555f0702288f2cf681e430e7cea8",
+          "url": "https://github.com/smartresponsor/computing/blob/34fa761edce0399aa3a099dbe7771a41c54e49fa/qualification/m5-qat-mixed-allocation/proxy-receipt.json"
+        },
+        {
+          "bytes": 1324,
+          "path": "qualification/m5-qat-mixed-allocation/proxy_check.py",
+          "sha256": "b10ac66c01c5dfcd86aadb66c6eee06821e31ef51c72927a40d278efd24d84d2",
+          "url": "https://github.com/smartresponsor/computing/blob/34fa761edce0399aa3a099dbe7771a41c54e49fa/qualification/m5-qat-mixed-allocation/proxy_check.py"
+        },
+        {
+          "bytes": 349322,
+          "path": "qualification/m5-qat-mixed-allocation/receipt.json",
+          "sha256": "a983b331e4add297f191f73097d0ad580d8caced548ae525d2313ab7e6c9040c",
+          "url": "https://github.com/smartresponsor/computing/blob/34fa761edce0399aa3a099dbe7771a41c54e49fa/qualification/m5-qat-mixed-allocation/receipt.json"
+        },
+        {
+          "bytes": 162875,
+          "path": "qualification/m5-qat-mixed-allocation/selection.json",
+          "sha256": "fc020d3fbe7e2bb679a44ee775129f067aaf9eabfc2d35306bcf4c97e8762e7d",
+          "url": "https://github.com/smartresponsor/computing/blob/34fa761edce0399aa3a099dbe7771a41c54e49fa/qualification/m5-qat-mixed-allocation/selection.json"
+        },
+        {
+          "bytes": 6858,
+          "path": "qualification/m5-qat-mixed-allocation/verify_receipt.py",
+          "sha256": "0a7663104fd99d256ecf50c65feab378d57dcb681ec83c39d422acba2cc1a7e8",
+          "url": "https://github.com/smartresponsor/computing/blob/34fa761edce0399aa3a099dbe7771a41c54e49fa/qualification/m5-qat-mixed-allocation/verify_receipt.py"
+        }
+      ]
     }
   ],
   "incremental_local_archives": [
@@ -560,6 +620,15 @@
       "files": 45,
       "local_custody": "/home/alex/smartresponse/computing-research-hellaswag-20261228.ZHWmc7",
       "manifest_sha256": "a445b4f68bdc9a7ead67561a882054a75b7bbafeaa787468078cc593b6d64c51"
+    },
+    {
+      "bytes": 999327,
+      "campaign": "m5-qat-mixed-allocation",
+      "commit": "34fa761edce0399aa3a099dbe7771a41c54e49fa",
+      "custody": "Ubuntu Gold local, outside Git; verified copied bytes, same host",
+      "files": 41,
+      "local_custody": "/home/alex/smartresponse/computing-research-qat-mixed-20261228.j6djgh",
+      "manifest_sha256": "86882c7ccb9e1315dbd5a473ce075630fff693e0b746bc4294dd8303fb378667"
     }
   ],
   "local_archive": {

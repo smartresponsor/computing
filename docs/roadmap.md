@@ -9,12 +9,14 @@ Session protocol: start with selected ID and latest receipt; verify exact source
 
 ## Progress checkpoint — 2026-12-28 UTC
 
+**Latest decision checkpoint:** [M5 registered conversion closeout and finite R730 decision plan](m5-campaign-closeout-r730-decision-plan.md). No further small conversion/QAT experiments on Gold. [Publication handoff for next parts](research-publication-followup-20261228.md). Three of six bounded decision stages addressed; R730 readiness, one bounded same-host workload/economics campaign, then decision/release review remain. No new live authorization.
+
 **Current critical path:** M3.G / E28 all registered Stage 1 cases passed (21/21 guarded GPU compute and 2/2 offline no-launch). Stage 2 registered GPU matrix passed (122/122 distinct cases, 366/366 required successful runs). Standalone metamorphic checks passed (90/90 runs, 18/18 relations across three repetitions); Stage 3 16/16 model-shaped CPU fixtures and 48/48 guarded GPU runs passed; final raw host-safety audit PASS (504/504 native cases); E29 CPU reference 16/16 cases (96 exact calls), Quintrit AVX2 8/8 supported ternary cases (80 exact calls); GPU timing contract, CUDA phase instrumentation, paired execution, cross-language wire codec, held worker/supervisor and synthetic native data plane pass offline; registered E29 GPU timing matrix 16/16 shapes, 48/48 pairs, 96 exact launches completed under consumed grants; protected raw audit 48/48 PASS; E30 decision design recorded (implementation held). The CPU-first research path and conditional build/reuse decision remain in scope.
 
 Counts are *coverage*, not estimated effort or percentage of product completion:
-- Planning: 19/22 packages drafted (86%); P19, P20, P21 outstanding; formal review not complete.
-- Execution: 7/31 packages have recorded work (23%): E01–E04, E28–E30. E01–E03 have demonstrated bounded capabilities; E04 has partial evidence; E28 and E29 have completed bounded qualification; E30 design is recorded; 24 packages are not started in the backlog. There is no completed status in the current schema. Some E05–E20 may be skipped on a reuse decision.
-- Combined: 26/53 planning or execution packages touched (49%); this is not product readiness.
+- Planning: 20/22 packages drafted (91%); P19 scorecard drafted, P20/P21 outstanding; formal review not complete.
+- Execution: 8/31 packages have recorded work (26%): E01–E04, E21, E28–E30. E21 has bounded model-quality evidence, not full qualification. E01–E03 have demonstrated bounded capabilities; E04 has partial evidence; E28 and E29 have completed bounded qualification; E30 design is recorded; 23 packages are not started in the backlog. There is no completed status in the current schema. Some E05–E20 may be skipped on a reuse decision.
+- Combined: 28/53 planning or execution packages touched (53%); this is not product readiness.
 
 | Milestone | Evidence-based status | Next exit criterion |
 | --- | --- | --- |

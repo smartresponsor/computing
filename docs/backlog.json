@@ -358,9 +358,10 @@
       "deliverable": "Acceptance scorecard",
       "acceptance": "At least one useful measured advantage and quality gate; no marketing claim from synthetic only.",
       "phase": "planning",
-      "status": "not_started",
+      "status": "drafted",
       "authorization": "planning_only",
-      "sessionBudget": "one specification checkpoint"
+      "sessionBudget": "one specification checkpoint",
+      "notes": "Finite R730 acceptance scorecard and stop criteria proposed in docs/m5-campaign-closeout-r730-decision-plan.md. No execution approval."
     },
     {
       "id": "P20",
@@ -767,9 +768,10 @@
       "deliverable": "Model quality receipts",
       "acceptance": "Quality threshold preregistered; no synthetic-only claim.",
       "phase": "execution",
-      "status": "not_started",
+      "status": "in_progress",
       "authorization": "HOLD_OWNER_GO",
-      "sessionBudget": "one bounded implementation/qualification checkpoint; split on limit"
+      "sessionBudget": "one bounded implementation/qualification checkpoint; split on limit",
+      "notes": "Bounded owner-approved M5 actual-model and SmolLM2 registered evidence. Conversion campaign complete with no competitive quality-size gate. Broader E21 scope/dependencies not qualified; HOLD_OWNER_GO remains for future execution. See docs/m5-campaign-closeout-r730-decision-plan.md."
     },
     {
       "id": "E22",

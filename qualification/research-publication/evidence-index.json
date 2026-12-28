@@ -258,6 +258,30 @@
           "url": "https://github.com/smartresponsor/computing/blob/aa647be8d3edd0c51fc60e84c8762a85bac8950f/qualification/m5-scale-fp16/receipt.json"
         }
       ]
+    },
+    {
+      "commit": "9dcca56e9e243d564a3be046e2ddc1ff6339f2ec",
+      "commit_time": "2026-12-28T00:17:22-06:00",
+      "files": [
+        {
+          "bytes": 4194,
+          "path": "docs/m5-matrix-allocation.md",
+          "sha256": "0f682b355dbbcd45f8f4aef6e4386c841b5761504d033569056b04e434c276f4",
+          "url": "https://github.com/smartresponsor/computing/blob/9dcca56e9e243d564a3be046e2ddc1ff6339f2ec/docs/m5-matrix-allocation.md"
+        },
+        {
+          "bytes": 312749,
+          "path": "qualification/m5-matrix-allocation/receipt.json",
+          "sha256": "a957f71d11eb631a448dd6c20d29f1750046604470ee96a2d22231367abe1b88",
+          "url": "https://github.com/smartresponsor/computing/blob/9dcca56e9e243d564a3be046e2ddc1ff6339f2ec/qualification/m5-matrix-allocation/receipt.json"
+        },
+        {
+          "bytes": 156992,
+          "path": "qualification/m5-matrix-allocation/selection.json",
+          "sha256": "2909016eaffd4efbc823a3df94de085835df07916211f043f745047c44ad630b",
+          "url": "https://github.com/smartresponsor/computing/blob/9dcca56e9e243d564a3be046e2ddc1ff6339f2ec/qualification/m5-matrix-allocation/selection.json"
+        }
+      ]
     }
   ],
   "incremental_local_archives": [
@@ -269,6 +293,15 @@
       "files": 35,
       "local_custody": "/home/alex/smartresponse/computing-research-scale-fp16-20261228.7VCI7w",
       "manifest_sha256": "3ff6f6771c719b4313005465a3681ad5fda5ac78d24df8ebcff585ca7e4db99b"
+    },
+    {
+      "bytes": 431952,
+      "campaign": "M5 matrix FP16",
+      "commit": "9dcca56e9e243d564a3be046e2ddc1ff6339f2ec",
+      "custody": "same host, outside Git; no external raw transfer",
+      "files": 31,
+      "local_custody": "/home/alex/smartresponse/computing-research-matrix-fp16-20261228.dCnTMM",
+      "manifest_sha256": "28793145de81887569edacba67fb76d53b4b50027341b2fb7cb0a59b9673aede"
     }
   ],
   "local_archive": {

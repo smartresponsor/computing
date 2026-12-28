@@ -1,0 +1,16 @@
+{
+  "status": "V1_STOPPED_RESOURCE_CAP_NO_MODEL_QUALIFICATION",
+  "execution_id": "52590fdb-c168-4f2b-b02e-28ff293d6f20",
+  "exit_code": 1,
+  "elapsed_ms": 27215,
+  "peak_rss_kib": [
+    3281504,
+    4758724
+  ],
+  "cap_kib": 3600000,
+  "steps_observed": 2,
+  "complete_training_arms": 0,
+  "final_evaluations": 0,
+  "gpu_launches": 0,
+  "v2_offline_ste_fixture_pass": true
+}

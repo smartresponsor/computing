@@ -1,0 +1,82 @@
+{
+  "status": "F1_SCALAR_EXACT_PASS_NO_GPU",
+  "protocol": "9e7c701",
+  "compiler": "GCC 13.3.0, -O3 -fno-tree-vectorize -std=c11 -Wall -Wextra -Werror -pedantic",
+  "host": "Gold i7-9750H",
+  "affinity": "logical CPU 0; not exclusive",
+  "full_groups": 1658880,
+  "full_digits": 106168320,
+  "operator_matrix_rows": 28,
+  "operator_verified_outputs": 140,
+  "codec_columns": [
+    "strict22",
+    "strict19",
+    "lut22",
+    "lut19"
+  ],
+  "operator_columns": [
+    "materialized22",
+    "materialized19",
+    "predecoded",
+    "local22",
+    "local19",
+    "prep22",
+    "prep19"
+  ],
+  "median_ns": {
+    "codec": [
+      85045959,
+      155005359,
+      54605183,
+      77063111
+    ],
+    "ops": {
+      "576x1536x1": [
+        1153241,
+        1315146,
+        753926,
+        1216515,
+        1327527,
+        379233,
+        573265
+      ],
+      "576x1536x4": [
+        3298503,
+        3106394,
+        2674001,
+        2907652,
+        3072937,
+        339200,
+        435546
+      ],
+      "1536x576x1": [
+        1070088,
+        1300906,
+        743308,
+        1191499,
+        1280291,
+        343310,
+        551672
+      ],
+      "1536x576x4": [
+        3674465,
+        3607227,
+        3030076,
+        3368322,
+        3486226,
+        500755,
+        549213
+      ]
+    }
+  },
+  "raw_log_sha256": "3fe2c064c3ff4ca80c382d2b1c2f06b513ed54007a42b0dce93dd23734f9f601",
+  "source_sha256": "1f7f40deba736375b96e0f939f1a73a49496756fa11134d4101c3e4a903a5a9b",
+  "binary_sha256": "4deb5d496a1ac8a7e57b24bf45ad9683a700e22333c539acc2ce9342e069deb0",
+  "raw_evidence_location": "/home/alex/smartresponse/computing-fused-f1.uoc4a4",
+  "limitations": [
+    "CPU scalar only, resident inputs; predecoded integer scale representation outside timed loop; no full model, no GPU, no energy",
+    "Codec historical 2.321x and this run strict 1.823x differ; use only within-run comparisons",
+    "No true cold cache claims or exclusive CPU; small noisy repetitions, rotating order"
+  ],
+  "live_authorized": false
+}

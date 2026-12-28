@@ -324,6 +324,30 @@
           "url": "https://github.com/smartresponsor/computing/blob/28fcd7337c5a8610284baf601fa0271106e44fb9/qualification/m5-adaptive5/selection.json"
         }
       ]
+    },
+    {
+      "commit": "37a139321113674f77bf7d95d45ec28576509b74",
+      "commit_time": "2026-12-28T01:27:19-06:00",
+      "files": [
+        {
+          "bytes": 5180,
+          "path": "docs/m5-adaptive-qat.md",
+          "sha256": "135b9285ee86621fb86830ea585bc195b5688efbcb60c8bc55294a25479433be",
+          "url": "https://github.com/smartresponsor/computing/blob/37a139321113674f77bf7d95d45ec28576509b74/docs/m5-adaptive-qat.md"
+        },
+        {
+          "bytes": 633943,
+          "path": "qualification/m5-adaptive-qat/receipt.json",
+          "sha256": "a184788ff3b78a5faa3e1912da5a280a9cddcfbde0d9a19d5763de06e575ef7e",
+          "url": "https://github.com/smartresponsor/computing/blob/37a139321113674f77bf7d95d45ec28576509b74/qualification/m5-adaptive-qat/receipt.json"
+        },
+        {
+          "bytes": 1642,
+          "path": "qualification/m5-adaptive-qat/trained-selection.json",
+          "sha256": "5372f748761158db74bccb8e02bfa7fb9f6b0b6a35549195110d2328f2bb9a5d",
+          "url": "https://github.com/smartresponsor/computing/blob/37a139321113674f77bf7d95d45ec28576509b74/qualification/m5-adaptive-qat/trained-selection.json"
+        }
+      ]
     }
   ],
   "incremental_local_archives": [
@@ -362,6 +386,15 @@
       "files": 76,
       "local_custody": "/home/alex/smartresponse/computing-research-adaptive5-20261228.ztYTJW",
       "manifest_sha256": "3cf314ad60ca8686de062d2f264bb01f70edba86b16bce2ece89a929c6db7872"
+    },
+    {
+      "bytes": 1017542506,
+      "campaign": "M5 adaptive QAT",
+      "commit": "37a139321113674f77bf7d95d45ec28576509b74",
+      "custody": "same host, outside Git; no external raw transfer",
+      "files": 83,
+      "local_custody": "/home/alex/smartresponse/computing-research-adaptive-qat-20261228.e5uqWk",
+      "manifest_sha256": "7b5aca5b15682c680899ac425b059ac56a6423f76f0bbc52833e6c44fd9a6bec"
     }
   ],
   "local_archive": {

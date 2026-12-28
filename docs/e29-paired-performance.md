@@ -1,6 +1,6 @@
 # E29 paired CPU/GPU projection and weight reuse screen
 
-Status: CPU reference and Quintrit AVX2 comparator measured; pure GPU timing receipt contract validated offline. Opt-in driver phase instrumentation, paired execution core and cross-language wire codec pass offline. Distinct worker entry, Rust paired supervisor and held native coordinator/relay draft now pass offline. Exact two-pair owner switch and client are prepared; owner activation, live pilot and real GPU measurements remain pending.
+Status: CPU reference and Quintrit AVX2 comparator measured; pure GPU timing receipt contract validated offline. Opt-in driver phase instrumentation, paired execution core and cross-language wire codec pass offline. Distinct worker entry, Rust paired supervisor and held native coordinator/relay draft now pass offline. Owner switch and exact two-pair live pilot PASS; 2/16 distinct GPU timing fixtures, one cold/warm pair per fixture. Additional repeat measurement and protected bulk audit pending.
 Baseline: E28 final supervisor 28553ac1dac9b0e366fe6e4b503326a86c41b688;
 oracle/loader 3086137c232594fdd7e164d9f9d15441d38cfa78.
 No production configuration changes.
@@ -179,6 +179,46 @@ digest and extent, complete phase contract and reconstructed wire/timing
 hash. Updated synthetic native rehearsal and two pilot client fixtures plus
 eight client negative cases pass. No live GPU timing or production readiness
 is claimed from preparation.
+
+## First two real GPU pairs — PASS (one sample per configuration)
+
+The owner activated the exact version-2 pilot grant, following a pre-mutation
+group-write custody refusal corrected by sealing staging files. The original
+E28 scope remained unchanged until the owner switch. Bootstrap ran both
+authorized pairs independently; the grant is consumed and all three sockets
+show 2 accepted and zero connections. No automatic retries or further launches.
+
+| 1024×1024, B1 | Ternary (ms) | Pentary (ms) |
+|---|---:|---:|
+| Host preparation (logical packing and validation) | 62.814 | 77.031 |
+| Context/module initialization | 588.240 | 479.397 |
+| Cold GPU API (includes allocation, upload and synchronized compute) | 2.407 | 1.097 |
+| Warm GPU API (same context and retained weights) | 0.289 | 0.302 |
+| Context close | 152.759 | 154.145 |
+| Entire measured pair | 806.752 | 712.197 |
+
+Warm execution transferred 9,280 bytes H2D versus cold 219,200 (ternary)
+and 359,488 (pentary). Both D2H copies include all 8,256 guarded bytes.
+One device weight upload per pair, two synchronized launches/two output
+guard checks; zero final live allocation. 32,768 exact numerical bytes,
+102 sensor samples and six role cleanup observations. Both outputs from
+each pair were independently verified by the client with input, wire,
+timing and artifact identities. The protected bulk raw audit is pending.
+
+The first ternary warm GPU API latency of 0.289 ms is slower than the
+existing exact optimized Quintrit AVX2 CPU warm median of 0.122 ms for this
+fixture. This is one exploratory GPU sample, not a crossover result; the
+pentary comparator is the packed CPU reference, not an equally optimized
+CPU pentary implementation. Cold context creation/close dominate the small
+fixture pair. Next measure additional registered sizes and repeats, then
+compare equivalent end-to-end scopes and amortized preparation. No speedup,
+p95 or production dispatch claim.
+
+[Live pilot consolidated receipt](../qualification/e28-external-supervisor/fixtures/e29-pilot-receipt.json)
+SHA256 177f8c5443b583753a6c37c66f3b32ae8057a33d2a3ad659822e915f6c89f5ca;
+[ternary raw client receipt](../qualification/e28-external-supervisor/fixtures/e29-pilot-case-0.json),
+[pentary raw client receipt](../qualification/e28-external-supervisor/fixtures/e29-pilot-case-1.json).
+Further GPU work requires a new bounded owner grant.
 
 ## Proposed paired device contract
 

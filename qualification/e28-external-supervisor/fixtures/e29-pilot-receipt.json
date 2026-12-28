@@ -1,0 +1,50 @@
+{
+  "active_socket_connections": 0,
+  "actual_launches": 4,
+  "actual_output_bytes": 32768,
+  "campaign": "80879f3de6564b5695e5531686f0aee6",
+  "cases": [
+    {
+      "close_ns": 152759391,
+      "cold_api_ns": 2407041,
+      "cold_h2d_bytes": 219200,
+      "context_init_ns": 588240484,
+      "fixture": "s3-ternary-1024x1024-b1",
+      "host_prepare_ns": 62814199,
+      "outputs_bytes": 16384,
+      "pair_wall_ns": 806752351,
+      "receipt": "e29-pilot-case-0.json",
+      "samples": 61,
+      "sha256": "7d8303aa9a27952834a9a5831b4932aea2eb7985525792d25f2c24ddb61803a7",
+      "warm_api_ns": 289424,
+      "warm_h2d_bytes": 9280
+    },
+    {
+      "close_ns": 154144661,
+      "cold_api_ns": 1096932,
+      "cold_h2d_bytes": 359488,
+      "context_init_ns": 479397294,
+      "fixture": "s3-pentary-1024x1024-b1",
+      "host_prepare_ns": 77030747,
+      "outputs_bytes": 16384,
+      "pair_wall_ns": 712196994,
+      "receipt": "e29-pilot-case-1.json",
+      "samples": 41,
+      "sha256": "030be05b1ae5f4993efbd6c1c7a87e6891be1ec68a7e90c42aeefbbfe557e91e",
+      "warm_api_ns": 302290,
+      "warm_h2d_bytes": 9280
+    }
+  ],
+  "cleanup_observations": 6,
+  "grant_consumed": true,
+  "independent_bulk_root_audit": "pending; protected supervisor and independent Bootstrap client verified each actual vector and timing receipt",
+  "pairs": 2,
+  "planned_distinct_shapes": 16,
+  "production_ready": false,
+  "repeat_depth": 1,
+  "schema": 1,
+  "scope": "2 distinct registered B1 1024x1024 cases, single cold/warm pair each, 4 actual supervised GPU launches",
+  "sensor_samples": 102,
+  "socket_accepted_each": 2,
+  "status": "E29_TWO_PAIR_PILOT_PASS_NOT_FULL_QUALIFICATION"
+}

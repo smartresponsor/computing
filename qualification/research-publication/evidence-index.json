@@ -1,0 +1,260 @@
+{
+  "baseline": "19877e977c2874160cdda45b0949f8c319457cfe",
+  "evidence": [
+    {
+      "commit": "639b54d3b2a5725f600a1d6e0fd3cc42a871bc32",
+      "commit_time": "2026-12-27T20:17:52-06:00",
+      "files": [
+        {
+          "bytes": 6150,
+          "path": "docs/e28-gpu-correctness-receipt.md",
+          "sha256": "5aabf01d2db3eaf4fbb45d03231c93c6748e872ddc46252e787625dcf1765d26",
+          "url": "https://github.com/smartresponsor/computing/blob/639b54d3b2a5725f600a1d6e0fd3cc42a871bc32/docs/e28-gpu-correctness-receipt.md"
+        },
+        {
+          "bytes": 278560,
+          "path": "qualification/e28-external-supervisor/fixtures/e28-stage2-matrix-receipt.json",
+          "sha256": "4f31de7ecb9479e9e6c109afbea3f9c415cd7b5d5736324a56c447f8c842aea5",
+          "url": "https://github.com/smartresponsor/computing/blob/639b54d3b2a5725f600a1d6e0fd3cc42a871bc32/qualification/e28-external-supervisor/fixtures/e28-stage2-matrix-receipt.json"
+        }
+      ]
+    },
+    {
+      "commit": "639b54d3b2a5725f600a1d6e0fd3cc42a871bc32",
+      "commit_time": "2026-12-27T20:17:52-06:00",
+      "files": [
+        {
+          "bytes": 24376,
+          "path": "docs/e29-paired-performance.md",
+          "sha256": "21129b2330a6b5b86d35a7048068cb5a6fa2cdd3c054366abd1ad8d908f56407",
+          "url": "https://github.com/smartresponsor/computing/blob/639b54d3b2a5725f600a1d6e0fd3cc42a871bc32/docs/e29-paired-performance.md"
+        },
+        {
+          "bytes": 15357,
+          "path": "qualification/e28-external-supervisor/fixtures/e29-protected-raw-audit.json",
+          "sha256": "358dd465bcccf5f4278c16822580d2be3954f3d3216842503b0b4281b397fda3",
+          "url": "https://github.com/smartresponsor/computing/blob/639b54d3b2a5725f600a1d6e0fd3cc42a871bc32/qualification/e28-external-supervisor/fixtures/e29-protected-raw-audit.json"
+        }
+      ]
+    },
+    {
+      "commit": "639b54d3b2a5725f600a1d6e0fd3cc42a871bc32",
+      "commit_time": "2026-12-27T20:17:52-06:00",
+      "files": [
+        {
+          "bytes": 6632,
+          "path": "docs/e30-device-selection-decision.md",
+          "sha256": "758ce096d7e25f16b7adb7e6a51040e5c2d2f97172cd40953be850cdd9c5d52b",
+          "url": "https://github.com/smartresponsor/computing/blob/639b54d3b2a5725f600a1d6e0fd3cc42a871bc32/docs/e30-device-selection-decision.md"
+        }
+      ]
+    },
+    {
+      "commit": "7306d9a3669835945f3ad6182d73501fbb544194",
+      "commit_time": "2026-12-27T20:36:10-06:00",
+      "files": [
+        {
+          "bytes": 4873,
+          "path": "docs/m5-bitnet-first-model-smoke.md",
+          "sha256": "8cd863bf7153c17ff2506949fad7d0e957961bbcb4cb828cc7aa83c08433e953",
+          "url": "https://github.com/smartresponsor/computing/blob/7306d9a3669835945f3ad6182d73501fbb544194/docs/m5-bitnet-first-model-smoke.md"
+        }
+      ]
+    },
+    {
+      "commit": "ea2ac6e59529d0bdf3749c28ddfafdb50dc68bce",
+      "commit_time": "2026-12-27T20:43:22-06:00",
+      "files": [
+        {
+          "bytes": 5454,
+          "path": "docs/m5-real-operator-parity.md",
+          "sha256": "6dfa14afda75e8b638c9169d7951e2cc75a6a337c1f827e6e8d21abc40c8f818",
+          "url": "https://github.com/smartresponsor/computing/blob/ea2ac6e59529d0bdf3749c28ddfafdb50dc68bce/docs/m5-real-operator-parity.md"
+        },
+        {
+          "bytes": 2780,
+          "path": "qualification/m5-real-operator/receipt.json",
+          "sha256": "a593418a946c4e0cd61612e8192aca0a9fa8a99421388b32c017d69e012ce90a",
+          "url": "https://github.com/smartresponsor/computing/blob/ea2ac6e59529d0bdf3749c28ddfafdb50dc68bce/qualification/m5-real-operator/receipt.json"
+        }
+      ]
+    },
+    {
+      "commit": "fb4b8ef3a5f187f9b269b34b8eb3d4658fd9e47c",
+      "commit_time": "2026-12-27T20:48:24-06:00",
+      "files": [
+        {
+          "bytes": 4124,
+          "path": "docs/m5-real-operator-b1.md",
+          "sha256": "a9d214271e68204939bd7303c5c7009e7368c79a81f3b292c8cced90dabb7341",
+          "url": "https://github.com/smartresponsor/computing/blob/fb4b8ef3a5f187f9b269b34b8eb3d4658fd9e47c/docs/m5-real-operator-b1.md"
+        },
+        {
+          "bytes": 3356,
+          "path": "qualification/m5-real-operator-b1/receipt.json",
+          "sha256": "9424438631a29e65e36a83eb96a1b8e09ad4fe33c2e0bca97d486a10d0bf40da",
+          "url": "https://github.com/smartresponsor/computing/blob/fb4b8ef3a5f187f9b269b34b8eb3d4658fd9e47c/qualification/m5-real-operator-b1/receipt.json"
+        }
+      ]
+    },
+    {
+      "commit": "194c3520c1f1e2c051a561fee283e7e8d5e44b35",
+      "commit_time": "2026-12-27T21:06:09-06:00",
+      "files": [
+        {
+          "bytes": 3076,
+          "path": "docs/m5-real-operator-gpu-pilot.md",
+          "sha256": "a65245eded4ebf866e5a33e61c5971cb6712885969bb1ffbc90e2de7a25bdd22",
+          "url": "https://github.com/smartresponsor/computing/blob/194c3520c1f1e2c051a561fee283e7e8d5e44b35/docs/m5-real-operator-gpu-pilot.md"
+        },
+        {
+          "bytes": 10958,
+          "path": "qualification/m5-real-operator-b1/gpu-pilot-receipt.json",
+          "sha256": "caef2edc6a6f42149c73f33a8faa43017159693ccba0072f3ac78c1db56defe6",
+          "url": "https://github.com/smartresponsor/computing/blob/194c3520c1f1e2c051a561fee283e7e8d5e44b35/qualification/m5-real-operator-b1/gpu-pilot-receipt.json"
+        }
+      ]
+    },
+    {
+      "commit": "091ae025f11f6d1c8a8951214002994d70a88513",
+      "commit_time": "2026-12-27T21:18:29-06:00",
+      "files": [
+        {
+          "bytes": 3548,
+          "path": "docs/m5-alphabet-quality-screen.md",
+          "sha256": "16a83213baa5d884fb526d214d36e85ee77ef25bad6680b48fd46614d4e87c63",
+          "url": "https://github.com/smartresponsor/computing/blob/091ae025f11f6d1c8a8951214002994d70a88513/docs/m5-alphabet-quality-screen.md"
+        },
+        {
+          "bytes": 247248,
+          "path": "qualification/m5-alphabet-screen/receipt.json",
+          "sha256": "c378708d829faaa72aca6a1e36acb211490a8b3f60c8b57cf8cf8aded253b7e0",
+          "url": "https://github.com/smartresponsor/computing/blob/091ae025f11f6d1c8a8951214002994d70a88513/qualification/m5-alphabet-screen/receipt.json"
+        }
+      ]
+    },
+    {
+      "commit": "a1717e4b147ce49968ff09af3a2a00fbc65397d7",
+      "commit_time": "2026-12-27T21:58:32-06:00",
+      "files": [
+        {
+          "bytes": 3263,
+          "path": "docs/m5-calibration-quality-screen.md",
+          "sha256": "86dfb01742b2eee60ee8108603203286ce6743ef539e5cb4256cf5c5187ec7d9",
+          "url": "https://github.com/smartresponsor/computing/blob/a1717e4b147ce49968ff09af3a2a00fbc65397d7/docs/m5-calibration-quality-screen.md"
+        },
+        {
+          "bytes": 794535,
+          "path": "qualification/m5-calibration-screen/receipt.json",
+          "sha256": "85c0ca56c15dcc19d3cc94c1263a690c2c345e85b69c5a73f15cef869c3c49f3",
+          "url": "https://github.com/smartresponsor/computing/blob/a1717e4b147ce49968ff09af3a2a00fbc65397d7/qualification/m5-calibration-screen/receipt.json"
+        }
+      ]
+    },
+    {
+      "commit": "ded7a21059fb7dec29d696b296e9e47f54d337a0",
+      "commit_time": "2026-12-27T22:14:47-06:00",
+      "files": [
+        {
+          "bytes": 4188,
+          "path": "docs/m5-scale-distillation-screen.md",
+          "sha256": "3e763222bc0f07ae443159b62c82ca0579527a18b20e46fadae9ef95e845f4a1",
+          "url": "https://github.com/smartresponsor/computing/blob/ded7a21059fb7dec29d696b296e9e47f54d337a0/docs/m5-scale-distillation-screen.md"
+        },
+        {
+          "bytes": 240899,
+          "path": "qualification/m5-scale-distillation/receipt.json",
+          "sha256": "a4ef74ce0f61741041ce14030416501c58c3797be82d1132312b6dd2cdf1e154",
+          "url": "https://github.com/smartresponsor/computing/blob/ded7a21059fb7dec29d696b296e9e47f54d337a0/qualification/m5-scale-distillation/receipt.json"
+        }
+      ]
+    },
+    {
+      "commit": "1fd6f8cd6f9801d981d6e220cbae05e6465148f7",
+      "commit_time": "2026-12-27T22:24:18-06:00",
+      "files": [
+        {
+          "bytes": 2086,
+          "path": "qualification/m5-code-qat/V1_BLOCKED.md",
+          "sha256": "af4ec9f1cb9ec460964c329821bdb80aaf136a8413bb5b9385177121c2ebd393",
+          "url": "https://github.com/smartresponsor/computing/blob/1fd6f8cd6f9801d981d6e220cbae05e6465148f7/qualification/m5-code-qat/V1_BLOCKED.md"
+        },
+        {
+          "bytes": 376,
+          "path": "qualification/m5-code-qat/v1-stop-receipt.json",
+          "sha256": "cf15db6c9778fb329bebe8288df8bfcb4423cc8d9688c0b2aa37cf5e3c50c144",
+          "url": "https://github.com/smartresponsor/computing/blob/1fd6f8cd6f9801d981d6e220cbae05e6465148f7/qualification/m5-code-qat/v1-stop-receipt.json"
+        }
+      ]
+    },
+    {
+      "commit": "4b1d5ffc98c9063c36382a40afe1d0e85e933b90",
+      "commit_time": "2026-12-27T22:33:25-06:00",
+      "files": [
+        {
+          "bytes": 1709,
+          "path": "qualification/m5-code-qat/V2_TIMEOUT_V3_SEGMENTED.md",
+          "sha256": "93f7c255457a487fcce04d88130ab98dd9f040d16c9fceaadf9be51647f87f88",
+          "url": "https://github.com/smartresponsor/computing/blob/4b1d5ffc98c9063c36382a40afe1d0e85e933b90/qualification/m5-code-qat/V2_TIMEOUT_V3_SEGMENTED.md"
+        },
+        {
+          "bytes": 391,
+          "path": "qualification/m5-code-qat/v2-timeout-receipt.json",
+          "sha256": "48c820c29a1628387fff9b22ab069294497d4b6b69baa36bc082ae85f93dc12a",
+          "url": "https://github.com/smartresponsor/computing/blob/4b1d5ffc98c9063c36382a40afe1d0e85e933b90/qualification/m5-code-qat/v2-timeout-receipt.json"
+        }
+      ]
+    },
+    {
+      "commit": "fa1cef45f50b04f0442aafb153f6ff0794d6bfb0",
+      "commit_time": "2026-12-27T23:01:17-06:00",
+      "files": [
+        {
+          "bytes": 4632,
+          "path": "docs/m5-code-qat-screen.md",
+          "sha256": "921824223db29e6c8f3b7cc5b2311f5e77c5c3a2472e30aa056baf74873628da",
+          "url": "https://github.com/smartresponsor/computing/blob/fa1cef45f50b04f0442aafb153f6ff0794d6bfb0/docs/m5-code-qat-screen.md"
+        },
+        {
+          "bytes": 374797,
+          "path": "qualification/m5-code-qat/v3-receipt.json",
+          "sha256": "cc71460553f053984316160f351dd0f84c7ec1b6973190845f95ca46e0dbe5a8",
+          "url": "https://github.com/smartresponsor/computing/blob/fa1cef45f50b04f0442aafb153f6ff0794d6bfb0/qualification/m5-code-qat/v3-receipt.json"
+        }
+      ]
+    },
+    {
+      "commit": "19877e977c2874160cdda45b0949f8c319457cfe",
+      "commit_time": "2026-12-27T23:14:55-06:00",
+      "files": [
+        {
+          "bytes": 4277,
+          "path": "docs/m5-mixed-precision-screen.md",
+          "sha256": "0622f160ece05370b977e7764ca3ba8bfd9742bcf0c464667494234a291cae5c",
+          "url": "https://github.com/smartresponsor/computing/blob/19877e977c2874160cdda45b0949f8c319457cfe/docs/m5-mixed-precision-screen.md"
+        },
+        {
+          "bytes": 119907,
+          "path": "qualification/m5-mixed-precision/receipt.json",
+          "sha256": "a0777ba54a95daf2b2ddeb9ba47b83737261c97b817e6a580ad1c05b9ca2061c",
+          "url": "https://github.com/smartresponsor/computing/blob/19877e977c2874160cdda45b0949f8c319457cfe/qualification/m5-mixed-precision/receipt.json"
+        }
+      ]
+    }
+  ],
+  "local_archive": {
+    "bytes": 2200356981,
+    "custody": "separate local copy on same host/disk; raw data stays local",
+    "files": 238,
+    "manifest_sha256": "b6a9bfa6aac7c1cf0f658f00222e0184e1b2b0a7b1092fed8b0f9b2956934c02"
+  },
+  "private_dialogue": {
+    "first_utc": "2026-12-26T02:47:12.939594+00:00",
+    "format": "private Markdown and JSONL; pagination flagged partial; not public",
+    "jsonl_sha256": "2da0bd81cab5f29db1db827d3fa2dd5c299227b47a2497ab1e9d7331ffbc0730",
+    "last_utc": "2026-12-28T05:19:19.281446+00:00",
+    "markdown_sha256": "f31376491a82d2dea83c3f5c83e6faed15cc2e434d5958e0042b2bd54c208e89",
+    "visible_messages": 671
+  },
+  "status": "RESEARCH_EVIDENCE_INDEX_V1"
+}

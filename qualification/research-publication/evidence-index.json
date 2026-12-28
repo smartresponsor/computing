@@ -240,6 +240,35 @@
           "url": "https://github.com/smartresponsor/computing/blob/19877e977c2874160cdda45b0949f8c319457cfe/qualification/m5-mixed-precision/receipt.json"
         }
       ]
+    },
+    {
+      "commit": "aa647be8d3edd0c51fc60e84c8762a85bac8950f",
+      "commit_time": "2026-12-27T23:58:32-06:00",
+      "files": [
+        {
+          "bytes": 4225,
+          "path": "docs/m5-scale-fp16-screen.md",
+          "sha256": "14782677285ea2ae58d95541dab0371b5c7fd160d81161d9d169037c6efff418",
+          "url": "https://github.com/smartresponsor/computing/blob/aa647be8d3edd0c51fc60e84c8762a85bac8950f/docs/m5-scale-fp16-screen.md"
+        },
+        {
+          "bytes": 588370,
+          "path": "qualification/m5-scale-fp16/receipt.json",
+          "sha256": "666d5176c23dcf7d354b3a2e2c9a19eafc62d671d90aee593abc6ba08c2c416f",
+          "url": "https://github.com/smartresponsor/computing/blob/aa647be8d3edd0c51fc60e84c8762a85bac8950f/qualification/m5-scale-fp16/receipt.json"
+        }
+      ]
+    }
+  ],
+  "incremental_local_archives": [
+    {
+      "bytes": 121617525,
+      "campaign": "M5 scale FP16",
+      "commit": "aa647be8d3edd0c51fc60e84c8762a85bac8950f",
+      "custody": "same host, outside Git; no external raw transfer",
+      "files": 35,
+      "local_custody": "/home/alex/smartresponse/computing-research-scale-fp16-20261228.7VCI7w",
+      "manifest_sha256": "3ff6f6771c719b4313005465a3681ad5fda5ac78d24df8ebcff585ca7e4db99b"
     }
   ],
   "local_archive": {

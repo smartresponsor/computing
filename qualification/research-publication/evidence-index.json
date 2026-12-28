@@ -444,6 +444,48 @@
           "url": "https://github.com/smartresponsor/computing/blob/b42e3aee984da5ff5224146dc40a160fd25ff2d5/qualification/m5-qat-lower-lr/verify_receipt.py"
         }
       ]
+    },
+    {
+      "commit": "3638284f1838ef875b1ee8eded56cdc8a256c7ec",
+      "commit_time": "2026-12-28T12:15:33-06:00",
+      "files": [
+        {
+          "bytes": 4118,
+          "path": "docs/m5-external-hellaswag.md",
+          "sha256": "fce62acecf6c7a753978cd886b18def0dc578d66b6a6fb992dc4516f3c228bd6",
+          "url": "https://github.com/smartresponsor/computing/blob/3638284f1838ef875b1ee8eded56cdc8a256c7ec/docs/m5-external-hellaswag.md"
+        },
+        {
+          "bytes": 2579,
+          "path": "qualification/m5-external-hellaswag/PROTOCOL.md",
+          "sha256": "55bbf38042c0371321105641fd1670b5512ec82cea6aa9060a1aa9b701f70979",
+          "url": "https://github.com/smartresponsor/computing/blob/3638284f1838ef875b1ee8eded56cdc8a256c7ec/qualification/m5-external-hellaswag/PROTOCOL.md"
+        },
+        {
+          "bytes": 5373,
+          "path": "qualification/m5-external-hellaswag/evaluate.py",
+          "sha256": "edaac8feabacaab77ec6c8651d757e487f274f1ab2b6b637f195493cfaa15976",
+          "url": "https://github.com/smartresponsor/computing/blob/3638284f1838ef875b1ee8eded56cdc8a256c7ec/qualification/m5-external-hellaswag/evaluate.py"
+        },
+        {
+          "bytes": 657272,
+          "path": "qualification/m5-external-hellaswag/receipt.json",
+          "sha256": "8005bec2a4271746e8dfb36a5c13f4aa3ec3de088f46cc2636da7ab8df9dfe65",
+          "url": "https://github.com/smartresponsor/computing/blob/3638284f1838ef875b1ee8eded56cdc8a256c7ec/qualification/m5-external-hellaswag/receipt.json"
+        },
+        {
+          "bytes": 25962,
+          "path": "qualification/m5-external-hellaswag/samples-receipt.json",
+          "sha256": "916bf7e31014853ea679a3e0f26f2612c03753b9890996d230a0cd085501a6fb",
+          "url": "https://github.com/smartresponsor/computing/blob/3638284f1838ef875b1ee8eded56cdc8a256c7ec/qualification/m5-external-hellaswag/samples-receipt.json"
+        },
+        {
+          "bytes": 4931,
+          "path": "qualification/m5-external-hellaswag/verify_receipt.py",
+          "sha256": "783d9235ac3cec87f59fa6c5af58495cebfb132cdc13816a35a4c7c7bc49e904",
+          "url": "https://github.com/smartresponsor/computing/blob/3638284f1838ef875b1ee8eded56cdc8a256c7ec/qualification/m5-external-hellaswag/verify_receipt.py"
+        }
+      ]
     }
   ],
   "incremental_local_archives": [
@@ -509,6 +551,15 @@
       "files": 89,
       "local_custody": "/home/alex/smartresponse/computing-research-qat-lower-lr-20261228.Ge79wq",
       "manifest_sha256": "c30511692e4720843128987c2a9e14c6b0eb4e43edb504e9d63820832a4ce86c"
+    },
+    {
+      "bytes": 8163866,
+      "campaign": "m5-external-hellaswag",
+      "commit": "3638284f1838ef875b1ee8eded56cdc8a256c7ec",
+      "custody": "Ubuntu Gold local, outside Git; verified copied bytes, same host",
+      "files": 45,
+      "local_custody": "/home/alex/smartresponse/computing-research-hellaswag-20261228.ZHWmc7",
+      "manifest_sha256": "a445b4f68bdc9a7ead67561a882054a75b7bbafeaa787468078cc593b6d64c51"
     }
   ],
   "local_archive": {

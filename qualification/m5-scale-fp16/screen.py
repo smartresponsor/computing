@@ -115,7 +115,11 @@ def samples(tok,root):
     p=root/"mixed-v1"/"lambada_test_en.jsonl";assert p.stat().st_size==1819752 and D.file_sha(p)==CORPUS
     docs=[json.loads(l)["text"] for l in p.read_text(encoding="utf8").splitlines()];assert len(docs)==5153
     old=set(np.linspace(0,len(docs)-1,64,dtype=np.int64).tolist())
-    ix=[(2*i+1)*len(docs)//128 for i in range(64)]
+    ix=[]
+    for i in range(64):
+        j=(2*i+1)*len(docs)//128
+        while j in old or j in ix:j+=1
+        assert j<len(docs);ix.append(j)
     assert len(set(ix))==64 and not old.intersection(ix)
     out=[];tokens=[]
     for i in ix:

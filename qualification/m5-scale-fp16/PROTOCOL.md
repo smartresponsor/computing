@@ -8,3 +8,6 @@ Arms: original dense BF16-source FP32 execution reference, all ternary, all pent
 
 Paired document bootstrap (10,000 draws, seed 20261228): report weighted PPL ratio and top1 delta intervals for FP16 versus own FP64 baseline; non-inferiority screen upper 95% ratio <=1.01 and lower top1 delta >=-0.005. Compare FP16 pentary/ranked3/ranked15/ternary versus FP16 INT4 using prior near-INT4 threshold upper ratio <=1.05 and lower top1 >=-0.01. No claim equivalent if either misses. Report every arm, including severe loss. Not a practical optimized GPTQ/AWQ baseline; future work, no claim of outperforming state of art. Stop on failed validation, OOM or timeout, retain receipts. No new GPU authorization.
 
+
+## Pre-outcome amendment A1
+First reference call failed the disjoint-index assertion before any forward pass or metric. Midpoint grid overlaps the old linspace grid at some central indices. Replace any overlap with the first higher integer not in old grid or earlier new selections, calculated from document count alone. No tokens, model scores or text content used to select replacements. Retain failed traceback; all other criteria unchanged.

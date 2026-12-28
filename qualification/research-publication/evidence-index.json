@@ -348,6 +348,54 @@
           "url": "https://github.com/smartresponsor/computing/blob/37a139321113674f77bf7d95d45ec28576509b74/qualification/m5-adaptive-qat/trained-selection.json"
         }
       ]
+    },
+    {
+      "commit": "a6255d18e543ad44a109ed9c9646af692013e483",
+      "commit_time": "2026-12-28T02:16:25-06:00",
+      "files": [
+        {
+          "bytes": 2955,
+          "path": "docs/m5-qat-learning-curve.md",
+          "sha256": "0cd65d5fbe1127e3775c7adf339655a4e8ef77034953f1ef8e399799eaecbf93",
+          "url": "https://github.com/smartresponsor/computing/blob/a6255d18e543ad44a109ed9c9646af692013e483/docs/m5-qat-learning-curve.md"
+        },
+        {
+          "bytes": 1780,
+          "path": "qualification/m5-qat-learning-curve/PROTOCOL.md",
+          "sha256": "62f7c19bcd1662912be5da71c507362ce576381190f8dfde45993807f15ef868",
+          "url": "https://github.com/smartresponsor/computing/blob/a6255d18e543ad44a109ed9c9646af692013e483/qualification/m5-qat-learning-curve/PROTOCOL.md"
+        },
+        {
+          "bytes": 12080,
+          "path": "qualification/m5-qat-learning-curve/curve.py",
+          "sha256": "f0f8a1eb38267c8b4daeb00524cbe6fda25593b6182b58d636a4183d00ee3226",
+          "url": "https://github.com/smartresponsor/computing/blob/a6255d18e543ad44a109ed9c9646af692013e483/qualification/m5-qat-learning-curve/curve.py"
+        },
+        {
+          "bytes": 610194,
+          "path": "qualification/m5-qat-learning-curve/receipt.json",
+          "sha256": "7e3fa4e74a62a7402a58f50412dfa1aaad4d17d14ba0d1dea8ca6175785eff73",
+          "url": "https://github.com/smartresponsor/computing/blob/a6255d18e543ad44a109ed9c9646af692013e483/qualification/m5-qat-learning-curve/receipt.json"
+        },
+        {
+          "bytes": 2877,
+          "path": "qualification/m5-qat-learning-curve/teacher-receipt.json",
+          "sha256": "41baf2651f721371236c983aa0bd9449f7cdce9b90bcef22456c6730696e4334",
+          "url": "https://github.com/smartresponsor/computing/blob/a6255d18e543ad44a109ed9c9646af692013e483/qualification/m5-qat-learning-curve/teacher-receipt.json"
+        },
+        {
+          "bytes": 1640,
+          "path": "qualification/m5-qat-learning-curve/trained-selection.json",
+          "sha256": "a371b9cf1ca89e6640715893de03ca0bb96a518292af76265d98c5977a8e65e8",
+          "url": "https://github.com/smartresponsor/computing/blob/a6255d18e543ad44a109ed9c9646af692013e483/qualification/m5-qat-learning-curve/trained-selection.json"
+        },
+        {
+          "bytes": 5447,
+          "path": "qualification/m5-qat-learning-curve/verify_receipt.py",
+          "sha256": "4481fa536aa3c98f96d1b6c746a7e792a5f9e183b6c989395b373453de552077",
+          "url": "https://github.com/smartresponsor/computing/blob/a6255d18e543ad44a109ed9c9646af692013e483/qualification/m5-qat-learning-curve/verify_receipt.py"
+        }
+      ]
     }
   ],
   "incremental_local_archives": [
@@ -395,6 +443,15 @@
       "files": 83,
       "local_custody": "/home/alex/smartresponse/computing-research-adaptive-qat-20261228.e5uqWk",
       "manifest_sha256": "7b5aca5b15682c680899ac425b059ac56a6423f76f0bbc52833e6c44fd9a6bec"
+    },
+    {
+      "bytes": 1319528498,
+      "campaign": "m5-qat-learning-curve",
+      "commit": "a6255d18e543ad44a109ed9c9646af692013e483",
+      "custody": "Ubuntu Gold local, outside Git; verified copied bytes, same host",
+      "files": 81,
+      "local_custody": "/home/alex/smartresponse/computing-research-qat-learning-curve-20261228.eo9YdQ",
+      "manifest_sha256": "f0401332b79a4b5e24b3e8dfcfae23d5983a945b050ef6f8f10be27cf504353f"
     }
   ],
   "local_archive": {

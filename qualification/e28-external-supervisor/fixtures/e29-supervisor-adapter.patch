@@ -1,0 +1,404 @@
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -11,6 +11,7 @@
+ [features]
+ default = []
+ e28-native-stage2 = []
++e29-native-pair = ["e28-native-stage2"]
+ 
+ [dependencies]
+ 
+--- a/src/native_collector.rs
++++ b/src/native_collector.rs
+@@ -778,6 +778,101 @@
+     }
+ 
+     #[cfg(target_os = "linux")]
++    #[test]
++    #[ignore = "held E29 coordinator-only native policy; no GPU authorization"]
++    fn owner_native_e29_capsule() {
++        use super::NativeCollector;
++        use crate::thermal_stream::{PersistentSource, ThermalStream};
++        use crate::{supervise, MonoClock, Policy, Status, Worker};
++        use std::fs;
++        use std::os::unix::net::UnixStream;
++        use std::path::PathBuf;
++
++        const STAGE2_NATIVE_ENTRY_ENABLED: bool = cfg!(feature = "e29-native-pair");
++        const {
++            assert!(!crate::LIVE_SUPERVISION_ENABLED);
++            assert!(!crate::PRODUCTION_READY);
++        }
++        // A separately reviewed native coordinator must enable this gate.
++        // In the current candidate no journal, sensor or worker is opened.
++        if !STAGE2_NATIVE_ENTRY_ENABLED {
++            println!("E29_NATIVE_ENTRY_HELD_NO_GPU");
++            return;
++        }
++        if !native_stage2_coordinator_role() {
++            println!("E29_COORDINATOR_ROLE_REQUIRED_NO_GPU");
++            return;
++        }
++        let session = std::env::var("E28_STAGE2_RUN").unwrap();
++        assert_eq!(session, "e29-gold-pair-held-v1");
++        let fixture = std::env::var("E28_STAGE2_FIXTURE").unwrap();
++        let (digest, expected) = crate::worker_ipc::stage3_case(&fixture).unwrap();
++        let address = PathBuf::from(std::env::var_os("E28_PERSISTENT_SENSOR_SOCKET").unwrap());
++        let output = PathBuf::from(std::env::var_os("E28_PERSISTENT_JOURNAL_DIR").unwrap());
++        let receipt = PathBuf::from(std::env::var_os("E28_NUMERIC_RECEIPT").unwrap());
++        assert!(address.is_absolute() && output.is_absolute() && receipt.is_absolute());
++        assert_eq!(fs::read_dir(&output).unwrap().count(), 0);
++        assert!(!receipt.exists());
++        let mut journal = OwnerJournalSource { output, count: 0 };
++        let (boot, chain, captured) =
++            preanchor(&mut journal, Instant::now() + Duration::from_millis(180))
++                .expect("pre-warmup journal anchor");
++        let mut sensor = ThermalStream::new_pull(UnixStream::connect(address).unwrap()).unwrap();
++        sensor
++            .warmup(Instant::now() + Duration::from_secs(5))
++            .unwrap();
++        let clock = OwnerClock(Instant::now());
++        let mut policy = Policy::e28_host();
++        policy.total_ms = 8_000;
++        policy.binding.session_id.clone_from(&session);
++        policy.binding.fixture_id.clone_from(&fixture);
++        policy.binding.output_sha256 = digest;
++        policy.binding.launches = 2;
++        let deadline = clock.0 + Duration::from_millis(policy.total_ms);
++        let source = PersistentSource::with_initial_sample(journal, sensor);
++        let mut collector = NativeCollector::new(source, deadline, 180).unwrap();
++        assert!(
++            captured.elapsed() <= Duration::from_secs(5),
++            "pre-warmup anchor expired"
++        );
++        collector.boot = Some(boot);
++        collector.chain = Some(chain);
++        let mut command = std::process::Command::new("/usr/bin/python3");
++        command
++            .args([
++                "-I",
++                "-B",
++                "/opt/aeqh-native/e28-gpu-capsule/e29-private-worker-relay.py",
++                "--pair-relay",
++            ])
++            .env("CUDA_VISIBLE_DEVICES", "");
++        let mut worker = crate::worker_ipc::IpcWorker::new_e29_pair(command, deadline);
++        let report = supervise(&policy, &mut collector, &mut worker, &clock, true);
++        let sensor = collector.into_source().into_thermal();
++        let gap = sensor.max_gap().as_micros();
++        println!("E29_GPU_PAIR status={:?} samples={} stream_frames={} gap_us={} journal={} started={} grant={} reaped={:?} values={:?} exit={:?} elapsed_ms={}",
++            report.status,report.thermal_samples_c.len(),sensor.observations(),gap,report.journal_witness,report.worker_started,report.launch_permission_issued,
++            report.worker_reaped,worker.verified_values().map(<[i64]>::len),worker.reaped_exit_code(),clock.now_ms());
++        assert_eq!(report.status, Status::CandidateNumericalPassNotQualified);
++        assert!(report.journal_witness && report.worker_started && report.launch_permission_issued);
++        let actual = worker.verified_values().unwrap();
++        assert_eq!(actual.len(), 2 * expected.len());
++        assert_eq!(&actual[..expected.len()], expected);
++        assert_eq!(&actual[expected.len()..], expected);
++        assert_eq!(worker.reaped_exit_code(), Some(0));
++        assert_eq!(report.worker_reaped, Some(true));
++        assert!(
++            !report.requires_owner_recovery
++                && !report.automatic_retry_allowed
++                && !report.production_ready
++        );
++        assert!((1..=200_000).contains(&gap));
++        assert!(receipt.is_file());
++        drop(sensor);
++        println!("E29_GPU_PAIR_SUPERVISOR_PASS");
++    }
++
++    #[cfg(target_os = "linux")]
+     fn native_stage2_coordinator_role() -> bool {
+         std::fs::read_to_string("/proc/self/status").is_ok_and(|status| {
+             status
+--- a/src/worker_ipc.rs
++++ b/src/worker_ipc.rs
+@@ -28,6 +28,8 @@
+ const STAGE3_FULL_SESSION: &str = "e28-gold-stage3-model-held-v1";
+ const STAGE3_MAX_VALUES: usize = 27648;
+ const STAGE3_FULL_LIMIT: usize = 16 * STAGE3_MAX_VALUES + 1024;
++const E29_PAIR_SESSION: &str = "e29-gold-pair-held-v1";
++const E29_PAIR_LIMIT: usize = 2 * STAGE3_FULL_LIMIT;
+ 
+ #[derive(PartialEq, Eq)]
+ enum Phase {
+@@ -48,6 +50,7 @@
+     Stage2Inline,
+     Stage2Full,
+     Stage3Full,
++    E29Pair,
+ }
+ 
+ /// One-shot direct worker with a bounded Unix-stream wire protocol.
+@@ -146,13 +149,28 @@
+         worker.mode = Mode::Stage3Full;
+         worker
+     }
++    /// Paired E29 terminal mode: two exact full outputs, two guards, containment.
++    /// No authorization or executable selection is performed here.
++    #[must_use]
++    pub fn new_e29_pair(command: Command, start_deadline: Instant) -> Self {
++        let mut worker = Self::new_managed_fixture(command, start_deadline);
++        worker.mode = Mode::E29Pair;
++        worker
++    }
+     fn full_output(&self) -> bool {
+         matches!(
+             self.mode,
+-            Mode::ManagedGuardedFull | Mode::Stage2Full | Mode::Stage3Full
++            Mode::ManagedGuardedFull | Mode::Stage2Full | Mode::Stage3Full | Mode::E29Pair
+         )
+     }
+ 
++    fn full_max_values(&self) -> usize {
++        if matches!(self.mode, Mode::Stage3Full | Mode::E29Pair) {
++            STAGE3_MAX_VALUES
++        } else {
++            FULL_MAX_VALUES
++        }
++    }
+     fn guarded(&self) -> bool {
+         matches!(
+             self.mode,
+@@ -161,6 +179,7 @@
+                 | Mode::Stage2Inline
+                 | Mode::Stage2Full
+                 | Mode::Stage3Full
++                | Mode::E29Pair
+         )
+     }
+ 
+@@ -185,6 +204,16 @@
+                     return None;
+                 }
+                 let (digest, values) = guarded_full_case(&binding.fixture_id)?;
++                (binding.output_sha256 == digest).then(|| values.to_vec())
++            }
++            Mode::E29Pair => {
++                if binding.session_id != E29_PAIR_SESSION
++                    || binding.pci != "00000000:01:00.0"
++                    || binding.launches != 2
++                {
++                    return None;
++                }
++                let (digest, values) = stage3_case(&binding.fixture_id)?;
+                 (binding.output_sha256 == digest).then(|| values.to_vec())
+             }
+             Mode::Stage3Full => {
+@@ -226,6 +255,7 @@
+                 | Mode::Stage2Inline
+                 | Mode::Stage2Full
+                 | Mode::Stage3Full
++                | Mode::E29Pair
+         )
+     }
+ 
+@@ -249,7 +279,9 @@
+ 
+     fn read_available(&mut self) -> Result<(), WorkerFault> {
+         let cap = if self.full_output() && self.phase == Phase::Result {
+-            if self.mode == Mode::Stage3Full {
++            if self.mode == Mode::E29Pair {
++                E29_PAIR_LIMIT
++            } else if self.mode == Mode::Stage3Full {
+                 STAGE3_FULL_LIMIT
+             } else {
+                 FULL_LIMIT
+@@ -294,24 +326,24 @@
+                 return Some(self.invalid());
+             };
+             if self.full_output() {
+-                let Some(frame) = full_frame(
+-                    &values,
+-                    if self.mode == Mode::Stage3Full {
+-                        STAGE3_MAX_VALUES
+-                    } else {
+-                        FULL_MAX_VALUES
+-                    },
+-                ) else {
++                let Some(frame) = full_frame(&values, self.full_max_values()) else {
+                     return Some(self.invalid());
+                 };
+                 expected.push_str(&frame);
++                if self.mode == Mode::E29Pair {
++                    expected.push_str(&frame);
++                }
+             } else {
+                 expected.push_str(&values_frame(&values));
+             }
+         }
+         let values_end = expected.len();
+         if self.guarded() {
+-            expected.push_str("GUARDS 1\n");
++            expected.push_str(if self.mode == Mode::E29Pair {
++                "GUARDS 2\n"
++            } else {
++                "GUARDS 1\n"
++            });
+         }
+         let expected = expected.as_bytes();
+         if self.input.len() < expected.len() {
+@@ -339,15 +371,11 @@
+         }
+         if self.numerical() {
+             let frame = &self.input[result_len..values_end];
+-            let actual = if self.full_output() {
+-                decode_full(
+-                    frame,
+-                    if self.mode == Mode::Stage3Full {
+-                        STAGE3_MAX_VALUES
+-                    } else {
+-                        FULL_MAX_VALUES
+-                    },
+-                )
++            let actual = if self.mode == Mode::E29Pair {
++                // Each frame is independently decoded, not duplicated from one result.
++                decode_pair_frames(frame)
++            } else if self.full_output() {
++                decode_full(frame, self.full_max_values())
+             } else {
+                 std::str::from_utf8(frame)
+                     .ok()
+@@ -378,6 +406,17 @@
+             live_bytes_after_close: 0,
+         }))
+     }
++}
++
++fn decode_pair_frames(frame: &[u8]) -> Option<Vec<i64>> {
++    let end = frame.iter().position(|b| *b == b'\n')? + 1;
++    let mut first = decode_full(&frame[..end], STAGE3_MAX_VALUES)?;
++    let second = decode_full(&frame[end..], STAGE3_MAX_VALUES)?;
++    if first != second {
++        return None;
++    }
++    first.extend(second);
++    Some(first)
+ }
+ 
+ // The relay is trusted fixture code, not a cryptographic verifier. Its
+@@ -1113,3 +1152,37 @@
+         assert!(full_frame(&[0; 1281], FULL_MAX_VALUES).is_none());
+     }
+ }
++
++#[cfg(test)]
++mod e29_pair_tests {
++    use super::*;
++    #[test]
++    fn e29_pair_binding_and_two_exact_terminal_frames() {
++        for (id, digest, values) in &stage3::CASES {
++            let mut binding = crate::Policy::e28_host().binding;
++            binding.session_id = E29_PAIR_SESSION.to_owned();
++            binding.fixture_id = (*id).to_owned();
++            binding.output_sha256 = *digest;
++            binding.launches = 2;
++            let pair = IpcWorker::new_e29_pair(Command::new("/bin/false"), Instant::now());
++            assert_eq!(pair.expected_values(&binding).as_deref(), Some(*values));
++            let frame = full_frame(values, STAGE3_MAX_VALUES).unwrap();
++            let joined = format!("{frame}{frame}");
++            assert!(joined.len() < E29_PAIR_LIMIT);
++            let actual = decode_pair_frames(joined.as_bytes()).unwrap();
++            assert_eq!(&actual[..values.len()], *values);
++            assert_eq!(&actual[values.len()..], *values);
++            assert!(decode_pair_frames(frame.as_bytes()).is_none());
++            assert!(decode_pair_frames(format!("{joined}{frame}").as_bytes()).is_none());
++            let mut wrong = values.to_vec();
++            wrong[0] ^= 1;
++            let wrong = full_frame(&wrong, STAGE3_MAX_VALUES).unwrap();
++            assert!(decode_pair_frames(format!("{frame}{wrong}").as_bytes()).is_none());
++            binding.launches = 1;
++            assert!(pair.expected_values(&binding).is_none());
++            binding.launches = 2;
++            binding.session_id = STAGE3_FULL_SESSION.to_owned();
++            assert!(pair.expected_values(&binding).is_none());
++        }
++    }
++}
+--- a/tests/worker_ipc.rs
++++ b/tests/worker_ipc.rs
+@@ -606,3 +606,57 @@
+         assert!(!report.production_ready && !report.automatic_retry_allowed);
+     }
+ }
++
++#[test]
++fn e29_maximum_pair_relay_and_negative_cases() {
++    let id = "s3-pentary-6912x2560-b4";
++    let (digest, values) = computing_gpu_supervisor::worker_ipc::stage3_case(id).unwrap();
++    assert_eq!(values.len(), 27648);
++    for mode in [
++        "pass",
++        "bad_second",
++        "missing",
++        "third",
++        "oversize",
++        "guard",
++        "tail",
++        "nonzero",
++    ] {
++        let mut command = Command::new("/usr/bin/python3");
++        command.args([
++            "-I",
++            "-B",
++            concat!(
++                env!("CARGO_MANIFEST_DIR"),
++                "/tests/fixtures/e29-supervisor-wire-mock.py"
++            ),
++            mode,
++        ]);
++        let clock = Clock(Instant::now());
++        let mut p = Policy::e28_host();
++        p.total_ms = 8000;
++        p.case_ms = 5000;
++        p.sample_ms = 5000;
++        p.binding.session_id = "e29-gold-pair-held-v1".to_owned();
++        p.binding.fixture_id = id.to_owned();
++        p.binding.output_sha256 = digest;
++        p.binding.launches = 2;
++        let mut worker = IpcWorker::new_e29_pair(command, clock.0 + Duration::from_secs(8));
++        let report = supervise(&p, &mut SyntheticProbe, &mut worker, &clock, true);
++        if mode == "pass" {
++            assert_eq!(report.status, Status::CandidateNumericalPassNotQualified);
++            let actual = worker.verified_values().unwrap();
++            assert_eq!(actual.len(), 2 * values.len());
++            assert_eq!(&actual[..values.len()], values);
++            assert_eq!(&actual[values.len()..], values);
++        } else {
++            assert_ne!(
++                report.status,
++                Status::CandidateNumericalPassNotQualified,
++                "{mode}"
++            );
++            assert!(worker.verified_values().is_none(), "{mode}");
++        }
++        assert!(!report.production_ready && !report.automatic_retry_allowed);
++    }
++}
+--- /dev/null
++++ b/tests/fixtures/e29-supervisor-wire-mock.py
+@@ -0,0 +1,23 @@
++"""Synthetic exact two-output maximum-shape relay; no GPU or native role."""
++import os,sys
++from pathlib import Path
++mode=sys.argv[1]
++job=sys.stdin.buffer.readline(513)
++assert job.startswith(b"JOB e29-gold-pair-held-v1 s3-pentary-6912x2560-b4 ") and job.endswith(b" 2\n")
++print("READY",flush=True)
++assert sys.stdin.buffer.readline(16)==b"GO\n"
++raw=(Path(os.environ["E28_STAGE3_REFERENCE_DIR"])/"s3-pentary-6912x2560.y.i64le").read_bytes()
++assert len(raw)==221184
++first=f"DATA i64le 27648 {raw.hex()}\n".encode(); second=first
++if mode=="bad_second":
++    changed=bytearray(raw);changed[0]^=1
++    second=f"DATA i64le 27648 {changed.hex()}\n".encode()
++elif mode=="missing":second=b""
++elif mode=="third":second=second+second
++elif mode=="oversize":second=second+b"x"*4096
++guards=b"GUARDS 1\n" if mode=="guard" else b"GUARDS 2\n"
++result=b"RESULT "+job[4:-1]+b" PASS 0 0\n"+first+second+guards+b"CONTAINED 11111111111111111111111111111111 123 456 removed ZERO\n"
++if mode=="tail":result+=b"EXTRA\n"
++try:sys.stdout.buffer.write(result);sys.stdout.buffer.flush()
++except BrokenPipeError:sys.exit(2)
++sys.exit(7 if mode=="nonzero" else 0)

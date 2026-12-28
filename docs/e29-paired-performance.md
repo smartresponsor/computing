@@ -1,6 +1,6 @@
 # E29 paired CPU/GPU projection and weight reuse screen
 
-Status: CPU reference and Quintrit AVX2 comparator measured; pure GPU timing receipt contract validated offline. Opt-in driver phase instrumentation, paired execution core and cross-language wire codec pass offline. Native worker entry, supervised socket/role integration and live runs remain pending.
+Status: CPU reference and Quintrit AVX2 comparator measured; pure GPU timing receipt contract validated offline. Opt-in driver phase instrumentation, paired execution core and cross-language wire codec pass offline. Distinct worker entry, Rust paired supervisor and held native coordinator/relay draft now pass offline. Owner activation, live pilot and real GPU measurements remain pending.
 Baseline: E28 final supervisor 28553ac1dac9b0e366fe6e4b503326a86c41b688;
 oracle/loader 3086137c232594fdd7e164d9f9d15441d38cfa78.
 No production configuration changes.
@@ -73,7 +73,7 @@ cannot authenticate native custody or authorize a launch by itself.
 
 Offline tests pass for all 16 registered fixture shapes and 32 negative mutations
 (25 schema/identity/count/time/transfer failures and seven framing/order/output failures).
-Driver phase instrumentation is now available as an offline-qualified patch. Paired execution core and wire codec now pass offline. Native worker entry, socket/role integration and sealed native audit are pending.
+Driver phase instrumentation is now available as an offline-qualified patch. Paired execution core, wire codec, distinct worker entry and held native data-plane draft pass offline. Sealed native live audit remains pending.
 No live flag, device access or active profile changed.
 
 ## CUDA driver instrumentation (offline only)
@@ -123,9 +123,46 @@ independent reference bytes over 32 synthetic output frames. **Times in these
 wire-only fixtures are synthetic, not device measurements.**
 
 [Evidence receipt](../qualification/e28-external-supervisor/fixtures/e29-paired-producer-receipt.json).
-Next: integrate an explicitly held E29 entry and dedicated native worker/coordinator
-mode with separate trusted binding, sensor/thermal/idle controls and protected raw
-two-output custody. Existing E28 native one-launch path and consumed grant unchanged.
+The separately held native data-plane draft is now implemented below. Existing E28
+native one-launch path and consumed grant remain unchanged.
+
+## Held native E29 draft (offline)
+
+Separate `e29-worker` executable accepts only native worker identity and exact
+`JOB29` case/nonce/artifact/manifest/input hashes/PCI/two-launch binding, then
+READY and exact GO. All 16 regenerated fixture inputs and outputs match original
+pins; denied GO and five wrong bindings invoke no backend. Release build with
+native role feature refuses UID 1000 before input. Original tested binary
+9f6b3a856815a5ae3f1b4230cdbd3112831ac32e9c58c9f6e0d038e7e7974b1d;
+fresh replay passes but binary hash differs due build context. No new entry in
+existing E28 worker. [Rebuild](../qualification/e28-external-supervisor/tools/qualify-e29-held-entry.sh).
+
+[Supervisor adapter patch](../qualification/e28-external-supervisor/fixtures/e29-supervisor-adapter.patch)
+adds distinct two-output mode and held native coordinator entry with two launch
+binding, two guard checks, both exact output vectors, trusted containment and
+actual zero exit. Existing E28 behavior unchanged; 60 tests in each default
+and E29-feature configurations pass, both Clippy and fmt pass. Maximum
+pair relay actual subprocess test accepts both 27,648-value outputs, rejects
+seven malformed/incorrect/oversized/unclean variants. Unprivileged release test
+refuses coordinator role before host/GPU access. Original exact supervisor binary
+03720353f865586474788f2fb65470db44b9221212e929bf8be3a779773b77d3.
+
+[Native draft generator](../qualification/e28-external-supervisor/tools/e29-generate-native-draft.py)
+derives pinned Stage3 source into a distinct held profile with version 2 E29-only
+pilot/batch scope, same protected ordered single-use ledger, same native role
+and sensor/journal/idle gates, separate raw cold/warm output files, exact raw
+pair wire and canonical timing receipt. The existing installed profile and grant
+are untouched. 16/16 fixture admission and exact paired wire checks, negative
+old scope/artifact/window/replay/custody checks, and four actual held entry
+refusals pass. Full synthetic coordinator data-plane rehearsal passes one good
+case; sensor thermal fault, wrong warm output and timing mutation fail without
+a final receipt. All data-plane timing/telemetry in this rehearsal are synthetic.
+
+[Draft evidence](../qualification/e28-external-supervisor/fixtures/e29-native-draft-receipt.json).
+Next: independently review held draft and stage a checksum-pinned owner switch
+with rollback for a small 1024x1024 B1 cold/warm pilot under a new explicit E29
+grant. No authorization, owner change or GPU performance result follows from
+the offline receipt.
 
 ## Proposed paired device contract
 

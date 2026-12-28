@@ -49,6 +49,7 @@ with tempfile.TemporaryDirectory() as t:
     assert proof is None and result["status"]=="SYNTHETIC_DATA_PLANE_REHEARSAL_ONLY" and not result["live_authorized"]
     assert result["pair"]["steps"][1]["weight_uploads"]==1
     assert (out/"actual-cold.i64le").read_bytes()==(out/"actual-warm.i64le").read_bytes()
+    assert [bytes.fromhex(v) for v in result["output_i64le"]]==[(out/"actual-cold.i64le").read_bytes(),(out/"actual-warm.i64le").read_bytes()]
     assert (out/"sensor.raw").stat().st_size>0
 for mode in ("sensor","bad-output","bad-timing"):
     completed[0]=False;fault[0]=mode

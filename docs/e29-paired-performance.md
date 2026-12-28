@@ -1,6 +1,6 @@
 # E29 paired CPU/GPU projection and weight reuse screen
 
-Status: CPU reference and Quintrit AVX2 comparator measured; pure GPU timing receipt contract validated offline. Opt-in driver phase instrumentation, paired execution core and cross-language wire codec pass offline. Distinct worker entry, Rust paired supervisor and held native coordinator/relay draft now pass offline. Owner activation, live pilot and real GPU measurements remain pending.
+Status: CPU reference and Quintrit AVX2 comparator measured; pure GPU timing receipt contract validated offline. Opt-in driver phase instrumentation, paired execution core and cross-language wire codec pass offline. Distinct worker entry, Rust paired supervisor and held native coordinator/relay draft now pass offline. Exact two-pair owner switch and client are prepared; owner activation, live pilot and real GPU measurements remain pending.
 Baseline: E28 final supervisor 28553ac1dac9b0e366fe6e4b503326a86c41b688;
 oracle/loader 3086137c232594fdd7e164d9f9d15441d38cfa78.
 No production configuration changes.
@@ -159,10 +159,26 @@ case; sensor thermal fault, wrong warm output and timing mutation fail without
 a final receipt. All data-plane timing/telemetry in this rehearsal are synthetic.
 
 [Draft evidence](../qualification/e28-external-supervisor/fixtures/e29-native-draft-receipt.json).
-Next: independently review held draft and stage a checksum-pinned owner switch
-with rollback for a small 1024x1024 B1 cold/warm pilot under a new explicit E29
-grant. No authorization, owner change or GPU performance result follows from
-the offline receipt.
+## Two-pair pilot prepared (not activated)
+
+[Prepared receipt](../qualification/e28-external-supervisor/fixtures/e29-pilot-prepared.json).
+Owner switch verifies all 48 prior model-shaped results and current consumed
+42-case grant, exact root artifacts, zero socket connections, no active roles,
+and unchanged MCP service PIDs. A single root-only transaction backs up the old
+profile, replaces only the sealed E29 artifacts (with the unchanged sensor
+contract), verifies all bytes and restarts only the three existing sockets;
+rollback restores old files and removes new files. The E29 version 2 pilot grant
+admits exactly one ternary and one pentary 1024×1024 B1 pair within 30 minutes.
+No compute at installation.
+
+Client uses the existing Bootstrap execution identity, stable external idle
+(two consecutive samples at or below 67 C), exact grant and profile hashes,
+separate single-use attempt records and no retry. Both actual numerical vectors
+are also exported by the protected coordinator: client verifies each exact
+digest and extent, complete phase contract and reconstructed wire/timing
+hash. Updated synthetic native rehearsal and two pilot client fixtures plus
+eight client negative cases pass. No live GPU timing or production readiness
+is claimed from preparation.
 
 ## Proposed paired device contract
 

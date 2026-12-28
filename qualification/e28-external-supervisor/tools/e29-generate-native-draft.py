@@ -117,7 +117,7 @@ s=s[:i]+'''        numeric=A["read_state"](out/"numeric-receipt.json")
 '''+s[j:]
 s=rep(s,'"idle_return":True}','"idle_return":True,"timing_pair":True}')
 s=rep(s,'"GPU_STAGE2_CASE_PASS_NOT_FULL_QUALIFICATION"','"GPU_E29_PAIR_PASS_NOT_FULL_QUALIFICATION"')
-s=rep(s,'"output_sha256":e["y_sha256"],"output_i64le":actual.hex()','"output_sha256":[e["y_sha256"],e["y_sha256"]],"pair":pair,"pair_wire_sha256":numeric["wire_sha256"],"pair_timing_sha256":numeric["timing_sha256"]')
+s=rep(s,'"output_sha256":e["y_sha256"],"output_i64le":actual.hex()','"output_sha256":[e["y_sha256"],e["y_sha256"]],"output_i64le":[actual.hex() for actual in outputs],"pair":pair,"pair_wire_sha256":numeric["wire_sha256"],"pair_timing_sha256":numeric["timing_sha256"]')
 p.write_text(s)
 # Exact E28 sensor and preflight contracts; the sensor entry is held in the draft.
 for name,digest in {

@@ -9,12 +9,12 @@ Session protocol: start with selected ID and latest receipt; verify exact source
 
 ## Progress checkpoint — 2026-12-27 UTC
 
-**Current critical path:** M3.G / E28 all registered Stage 1 cases passed (21/21 guarded GPU compute and 2/2 offline no-launch). Stage 2 registered GPU matrix passed (122/122 distinct cases, 366/366 required successful runs). Standalone metamorphic checks passed (90/90 runs, 18/18 relations across three repetitions); Stage 3 16/16 model-shaped CPU fixtures and 48/48 guarded GPU runs passed; final raw host-safety audit PASS (504/504 native cases); E29 and E30 have not started. The CPU-first research path and conditional build/reuse decision remain in scope.
+**Current critical path:** M3.G / E28 all registered Stage 1 cases passed (21/21 guarded GPU compute and 2/2 offline no-launch). Stage 2 registered GPU matrix passed (122/122 distinct cases, 366/366 required successful runs). Standalone metamorphic checks passed (90/90 runs, 18/18 relations across three repetitions); Stage 3 16/16 model-shaped CPU fixtures and 48/48 guarded GPU runs passed; final raw host-safety audit PASS (504/504 native cases); E29 CPU reference baseline started (16/16 cases, 96/96 exact CPU calls); GPU timing is not yet implemented or authorized; E30 remains held. The CPU-first research path and conditional build/reuse decision remain in scope.
 
 Counts are *coverage*, not estimated effort or percentage of product completion:
 - Planning: 19/22 packages drafted (86%); P19, P20, P21 outstanding; formal review not complete.
-- Execution: 5/31 packages have recorded work (16%): E01–E04 and E28. E01–E03 have demonstrated bounded capabilities; E04 has partial evidence; E28 has completed bounded qualification; 26 packages are not started in the backlog. There is no completed status in the current schema. Some E05–E20 may be skipped on a reuse decision.
-- Combined: 24/53 planning or execution packages touched (45%); this is not product readiness.
+- Execution: 6/31 packages have recorded work (19%): E01–E04, E28 and E29. E01–E03 have demonstrated bounded capabilities; E04 has partial evidence; E28 has completed bounded qualification; 25 packages are not started in the backlog. There is no completed status in the current schema. Some E05–E20 may be skipped on a reuse decision.
+- Combined: 25/53 planning or execution packages touched (47%); this is not product readiness.
 
 | Milestone | Evidence-based status | Next exit criterion |
 | --- | --- | --- |
@@ -31,7 +31,7 @@ Counts are *coverage*, not estimated effort or percentage of product completion:
 Immediate sequence:
 1. Reconcile and review the two draft GPU PRs against current master (`8fa5b455f13fb40852f86e505afbcced3726e6cc`; PR #31 archival evidence merged). PR #32 loader and PR #33 supervisor remain open; retain the exact executed SHAs and receipts.
 2. E28: 23/23 registered Stage 1 entries have applicable evidence (21/21 guarded GPU compute, 2/2 offline no-launch). Stage 2 worker/supervisor 122/122 offline binding and CPU oracle PASS. All registered Stage 2 shapes and three repeats each passed exact independent CPU oracle comparison: 122/122 distinct, 366/366 runs. Consolidated receipt records 357,984 exact numerical output bytes, 16,288 sensor samples and 1,098 role cleanup observations. Standalone metamorphic checks passed: 30/30 distinct, 90/90 GPU runs and 54/54 actual-output relation-repeat assertions; Stage 3 16/16 model-shaped fixtures and 48/48 GPU runs passed, with 3,133,440 exact numerical bytes. All registered numerical cases complete; protected host-safety audit 504/504 PASS for credited windows, see [E28 receipt](e28-gpu-correctness-receipt.md). Maintain exact ternary/pentary GEMV/GEMM, signed extrema, overflow/bounds, explicit unsupported/invalid/zero handling, raw telemetry, output and cleanup evidence. Stop on first fault, no automatic retry; every new live campaign requires bounded owner grant.
-3. E29: paired identical fixtures and cold/warm prepared weights, transfers and end-to-end timings; no speed claim from kernel-only timing.
+3. E29: CPU packed-oracle reference measured, 16/16 and 96 exact calls; [paired timing plan and receipt](e29-paired-performance.md). Next: optimized CPU comparator and offline bounded GPU timing protocol; no GPU timing or speedup claim yet.
 4. E30: derive device crossover and fail-closed fallback from E29, then final E04 reuse decision; do not implement needless kernels.
 5. When physical lab servers are available, qualify CPU baselines in parallel; proceed to real model quality, economics and release decision.
 

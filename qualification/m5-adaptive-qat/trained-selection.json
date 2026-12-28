@@ -1,0 +1,35 @@
+{
+  "arms": {
+    "adaptive": {
+      "changed_codes": 654686,
+      "final_stream_sha256": {
+        "adaptive-final.codes": "f1c8626f80b785ac949274aafcb68dd8b3671227b95a67eafeb63bb991af91d8",
+        "adaptive-final.ratios": "1307c77dbde32ca1e69817f4a03816be4f54719e10adcdf559992bb3e9dacaae",
+        "adaptive-final.scales": "e41528f271937e8514a22e69d8f5e18af6d6f50c32bc42ba03dd4fa6adf89211"
+      },
+      "projected_tensor_bytes": 91530276,
+      "train_receipt_sha256": "82e79d9ef070a7a21ba705728efb8dd5dd99a861e6d903ceb9d4ad66214828a1"
+    },
+    "fixed": {
+      "changed_codes": 793020,
+      "final_stream_sha256": {
+        "fixed-final.codes": "3023ada5de07938ab1b484ae77fc7545660487d8a7bce9d6311ea927481bb2ec",
+        "fixed-final.scales": "fae45a235d1a8e2c9e9860a299a0e0e47a7aed6ac725d26731044344d3b9f01e"
+      },
+      "projected_tensor_bytes": 91529856,
+      "train_receipt_sha256": "5b99211bb05bd62101a0af5101dcad8aa47a33452a7ca058c757b79305b2bcfa"
+    },
+    "int4": {
+      "changed_codes": 799082,
+      "final_stream_sha256": {
+        "int4-final.codes": "c48fc3581f340e2a466ced986b036cdabb4bdd26d6f6957e1c6d9ee4b8147acc",
+        "int4-final.scales": "98bd7063119c3c679b9ad3abbf3225ad2b4ae110537a3842a40b6ebfe9b4d20f"
+      },
+      "projected_tensor_bytes": 113095296,
+      "train_receipt_sha256": "af3fe29f291eb61ca0925ad31833be5844c5c8908b8bd648a01886cb8df5acd7"
+    }
+  },
+  "initial_selection_sha256": "b720246b0b90b9cb50e87518b495280b1ef0cee4e531e87a2cd7b453e7236621",
+  "status": "ALL_ADAPTIVE_QAT_FROZEN_BEFORE_EVAL",
+  "teacher_sha256": "e92042bc84b289c889f375e2f7b5f78ec4acb53fa536aa28cce3f9a59c540727"
+}

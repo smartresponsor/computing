@@ -594,6 +594,66 @@
           "url": "https://github.com/smartresponsor/computing/blob/ef488280de4fd6f1cc8168f10e1c65206aa1cbdc/qualification/m5-joint-mixed-qat/verify_receipt.py"
         }
       ]
+    },
+    {
+      "commit": "5c06b8538fb731b3320731d23b42b4845b725fa1",
+      "commit_time": "2026-12-28T13:54:40-06:00",
+      "files": [
+        {
+          "bytes": 3331,
+          "path": "docs/m5-group-allocation.md",
+          "sha256": "c6d6ecfe267c419b27aebb4b3b18ecf0945ea8f3b042a8af5f96f70c8c7a288d",
+          "url": "https://github.com/smartresponsor/computing/blob/5c06b8538fb731b3320731d23b42b4845b725fa1/docs/m5-group-allocation.md"
+        },
+        {
+          "bytes": 2557,
+          "path": "qualification/m5-group-allocation/PROTOCOL.md",
+          "sha256": "8da79ad210220c123b7fb51d7c18cfebd638ca189e5dc3a2898d9896e8ceb27c",
+          "url": "https://github.com/smartresponsor/computing/blob/5c06b8538fb731b3320731d23b42b4845b725fa1/qualification/m5-group-allocation/PROTOCOL.md"
+        },
+        {
+          "bytes": 24735,
+          "path": "qualification/m5-group-allocation/calibration.json",
+          "sha256": "ee31288f722e1a22b0d5f7a8177a2a716436b7ad123fcef68c98e356e1ded963",
+          "url": "https://github.com/smartresponsor/computing/blob/5c06b8538fb731b3320731d23b42b4845b725fa1/qualification/m5-group-allocation/calibration.json"
+        },
+        {
+          "bytes": 15315,
+          "path": "qualification/m5-group-allocation/group.py",
+          "sha256": "b7609a99713571ee66d38ad8510cc2d41cc1145c72f53211dd42a829a1c7653a",
+          "url": "https://github.com/smartresponsor/computing/blob/5c06b8538fb731b3320731d23b42b4845b725fa1/qualification/m5-group-allocation/group.py"
+        },
+        {
+          "bytes": 1411,
+          "path": "qualification/m5-group-allocation/payload-receipt.json",
+          "sha256": "270f96bd2b3a71b9c7308a2c989d32d38a8e40bd4b08746917e1c7a359b5d06c",
+          "url": "https://github.com/smartresponsor/computing/blob/5c06b8538fb731b3320731d23b42b4845b725fa1/qualification/m5-group-allocation/payload-receipt.json"
+        },
+        {
+          "bytes": 880050,
+          "path": "qualification/m5-group-allocation/receipt.json",
+          "sha256": "ef001464e9157b65954c5807f490aa39eafbc10ce7c912450b3fb77aa9949832",
+          "url": "https://github.com/smartresponsor/computing/blob/5c06b8538fb731b3320731d23b42b4845b725fa1/qualification/m5-group-allocation/receipt.json"
+        },
+        {
+          "bytes": 56031,
+          "path": "qualification/m5-group-allocation/selection.json",
+          "sha256": "6c57a9f588a16f9dd603d20cec2e5733ee5f62b331fbdc6afbb6841918b0a872",
+          "url": "https://github.com/smartresponsor/computing/blob/5c06b8538fb731b3320731d23b42b4845b725fa1/qualification/m5-group-allocation/selection.json"
+        },
+        {
+          "bytes": 2825,
+          "path": "qualification/m5-group-allocation/verify_payload.py",
+          "sha256": "7f06f6679be3de57395c82512fcf02195f5e13ee57e298858e22a7935d3465be",
+          "url": "https://github.com/smartresponsor/computing/blob/5c06b8538fb731b3320731d23b42b4845b725fa1/qualification/m5-group-allocation/verify_payload.py"
+        },
+        {
+          "bytes": 6423,
+          "path": "qualification/m5-group-allocation/verify_receipt.py",
+          "sha256": "abb9da0ef8ce4bbb97fa61ad6ba4c5487e65ee416ae98ee9a1e64f61760d3377",
+          "url": "https://github.com/smartresponsor/computing/blob/5c06b8538fb731b3320731d23b42b4845b725fa1/qualification/m5-group-allocation/verify_receipt.py"
+        }
+      ]
     }
   ],
   "incremental_local_archives": [
@@ -686,6 +746,15 @@
       "files": 120,
       "local_custody": "/home/alex/smartresponse/computing-research-joint-qat-20261228.etSWlY",
       "manifest_sha256": "60ca9f6905c603e6e7b924e7c6a00997049314b42cd356ee77d1fc9d40cec1fa"
+    },
+    {
+      "bytes": 308547274,
+      "campaign": "m5-group-allocation",
+      "commit": "5c06b8538fb731b3320731d23b42b4845b725fa1",
+      "custody": "Ubuntu Gold local, outside Git; verified copied bytes, same host",
+      "files": 283,
+      "local_custody": "/home/alex/smartresponse/computing-research-group-allocation-20261228.a0kJrO",
+      "manifest_sha256": "f54b4cf9c3e791ae5fc24901116f9939521bbe78fa92bdd7414a54d5755ed7c1"
     }
   ],
   "local_archive": {

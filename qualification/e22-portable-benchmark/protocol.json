@@ -1,0 +1,67 @@
+{
+  "schema": "computing.e22.benchmark.v1",
+  "status": "DRAFT_OFFLINE_NO_RUN_AUTHORITY",
+  "source_commit": "6d6b1812b2aaaae3bde7a905aa61a2ee86ada3f1",
+  "model": {
+    "name": "Microsoft BitNet b1.58-2B-4T GGUF I2_S",
+    "revision": "9f43072f69492cbd5bc5d5ebb085fec519686a93",
+    "sha256": "13939ce5030319a35db346e5dba7a3a3bd599dfc18b113a2a97446ff964714c5",
+    "bytes": 1844472032
+  },
+  "reference": {
+    "upstream": "fd9f1d6e46b476d449417d49851f50a569165835",
+    "llama_cpp": "a8ac7072ae02ffd68b4b661db0ebd2689fb82b7f",
+    "gold_binary_sha256": "ca54daa79803717179fadfba4e490650b939e2ca0e4dd725b15c41090003cda6",
+    "gold_generated_header_sha256": "62003dddb6f2433db61f71f14d2665f15415a4fc721a0ce830b9e11f9555cfe5",
+    "gold_generated_config_sha256": "598a820db94e2e6764bbb094a082f74b04a081cb8afb40152167b4b5effad6f0",
+    "gold_only_reference": true,
+    "candidate": "NOT_ADMITTED",
+    "single_sequence_only": true
+  },
+  "workload": {
+    "context_capacity": [
+      128,
+      512
+    ],
+    "concurrent_sequences": [
+      1,
+      4
+    ],
+    "socket_modes": [
+      "one",
+      "all"
+    ],
+    "backend_roles": [
+      "reference",
+      "candidate"
+    ],
+    "timed_repeats": 3,
+    "warmup_per_configuration": 1,
+    "predict_tokens": 32,
+    "sampling": "greedy",
+    "seed": 1,
+    "temperature": 0,
+    "allow_gpu": false
+  },
+  "budgets": {
+    "readiness_minutes": 30,
+    "campaign_seconds": 7200,
+    "timed_run_max": 48,
+    "review_minutes": 30
+  },
+  "quality": {
+    "same_model_token_parity": true,
+    "other_weight_comparison_separate": true
+  },
+  "gates": {
+    "minimum_throughput_ratio": 1.5,
+    "maximum_ttft_ratio": 1.1,
+    "maximum_energy_ratio": 0.7,
+    "maximum_rss_ratio": 0.9,
+    "minimum_speed_ratio_for_rss": 0.9
+  },
+  "prompts": {
+    "128": "The capital of France is",
+    "512": "A computer server receives a sequence of requests. Each request has a fixed input and expects a short answer. The server can reuse model weights between requests, but each request has its own context. A benchmark should distinguish the time to load weights, the time to process an input, and the time to generate output. It should record memory use, errors, and the number of completed tokens. Results for a single request should not be confused with results for several concurrent requests. Comparisons should use the same model and input, and should preserve the output. When measuring energy, use a real meter with a known measurement interval. When a measurement is unavailable, mark it as unavailable rather than estimating it. Based on the preceding passage, explain in one short paragraph why identical workloads matter in a performance comparison:"
+  }
+}

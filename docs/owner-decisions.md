@@ -184,6 +184,62 @@ See `docs/e04-model-projections.md`.
   open), release, or production activation. Draft PR #31 remains
   draft until brought into the recorded scope frame.
 
+## OD-2026-12-27-E28-STAGE1 — Stage 1 live-run permission recorded
+
+- Confirmation: on 2026-12-27 (America/Chicago) the owner confirmed
+  in chat, in answer to whether permission for the live Stage 1
+  runs recorded in draft PR #33 had been given through another
+  tool: "Да, разрешение было дано через другой инструмент —
+  зафиксируй это" ("Yes, the permission was given through another
+  tool — record it"). The original date, exact wording, and named
+  time window of that permission are not present in the repository
+  documents checked for this record and are not reconstructed
+  here; 2026-12-27 is the confirmation/recording date, not a
+  claimed original GO date.
+- Scope of this permission: the bounded E28 Stage 1 live runs on
+  the HP Spectre x360 / GTX 1650 Mobile recorded in draft PR #33
+  (external supervisor), under the frame of
+  `docs/e28-gpu-correctness-scope.md` and `OD-2026-12-26-E28`.
+  This record covers those Stage 1 runs only.
+- Evidence status: as claimed in draft PR #33 at recording time,
+  the Stage 1 registered matrix stands at 23/23 applicable cases
+  with evidence (21 guarded live GPU cases and 2 offline
+  no-launch cases), peak sampled temperature 67.84 °C, with idle
+  return after the runs. This is recorded at the level of that
+  claim, not independently re-verified here. It is not a
+  qualification of E28 as a whole: PR #33 itself records E28
+  still in progress, Stage 2 at 0/122, and repeat/metamorphic
+  requirements still outstanding. No speedup, readiness, or
+  production claim follows from this record.
+- Further live runs: Stage 2 and any further live GPU run require
+  a new owner permission and owner-named access route and time
+  window, under the scope's confirmed limits and stop conditions,
+  with no passwords, tokens, or private keys through chat. This
+  record does not itself grant that permission or name a window;
+  PR #33 likewise records no further live authorization.
+- Not authorized by this record: E29, E30, distributed/cluster
+  execution, real models or model weights, a product GPU backend
+  or production dispatch, speedup/readiness claims, license grant
+  (D08 remains open), release, or production activation.
+- Draft status: recording this permission does not accept or merge
+  draft PR #33 (or draft PR #32); both remain draft pending a
+  separate owner decision on bringing them into the recorded
+  scope frame.
+
+## Owner status note 2026-12-27 — R730 hardware checked, OS pending
+
+- Owner report: on 2026-12-27 (America/Chicago) the owner reported
+  the R730 is almost brought up, its hardware has at least been
+  checked, iDRAC is disabled, and some purchases are still awaited
+  before installing the operating system.
+- Evidence status: this is an owner status report, not a P11 host
+  report. Exact CPU, memory, storage, and instruction-flag
+  configuration are not recorded here and are not inferred from
+  earlier documents. Lab measurement claims for this machine
+  remain blocked until the OS is installed and a host report from
+  the machine itself is recorded under P11, with measurements
+  under P09/P10 and separate owner permission naming the machine.
+
 ## OD-2026-12-28-E30-MODEL-FIRST — Research sequence
 
 - Owner confirmed after E30 proceed to one real model (2026-12-27 20:03 CST), then reiterated continuation of the agreed plan; no additional synthetic campaigns merely for coverage.

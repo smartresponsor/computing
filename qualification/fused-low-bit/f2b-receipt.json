@@ -1,0 +1,109 @@
+{
+  "status": "F2B_EXACT_PASS_CPU_CONTINUATION_GATE_FAIL_NO_GPU",
+  "preregistration": "a6c82c0d76c77c7473972f6dee58e54da3cd5221",
+  "baseline": "180038ee0c6ddbd95770322ec91d4b70085d1b3b",
+  "compiler": "GCC 13.3.0 -O3 -mavx2 -fno-tree-vectorize -std=c11 -Wall -Wextra -Werror -pedantic",
+  "affinity": "CPU0 logical, not exclusive",
+  "input_sha256": {
+    "group22": "e88ecb4c0cbbea8744404e59c48825fac3fdb77f7987c1223dc0981e94f77536",
+    "group19": "045b06ef27a6dcf1ae9a149c3d04211b73ba3e4df2a595cd25d8f31286946cee",
+    "scale_fp16": "0e0c9155cf8950222aad52afc6934761168b50b41911c8c93ea15eb31fb6ad98"
+  },
+  "groups": 1658880,
+  "digits": 106168320,
+  "valid_block_fixtures": 390625,
+  "invalid_field_fixtures": 16,
+  "simd_fixtures": 5376,
+  "verified_vectors": 192,
+  "timed_vectors": 168,
+  "warmup_vectors": 24,
+  "columns": [
+    "materialized22",
+    "materialized8",
+    "predecoded",
+    "local22",
+    "local19",
+    "local8",
+    "prep22",
+    "prep8"
+  ],
+  "median_ns": {
+    "576x1536x1": [
+      613630,
+      552176,
+      151054,
+      604922,
+      806854,
+      718410,
+      473553,
+      456511
+    ],
+    "576x1536x4": [
+      745392,
+      736403,
+      286146,
+      901771,
+      1080590,
+      1010936,
+      465632,
+      457724
+    ],
+    "1536x576x1": [
+      563430,
+      554465,
+      106327,
+      610333,
+      811770,
+      756774,
+      465515,
+      457750
+    ],
+    "1536x576x4": [
+      762693,
+      812636,
+      612300,
+      919768,
+      1096082,
+      1027373,
+      465786,
+      459516
+    ]
+  },
+  "ratios": {
+    "576x1536x1": {
+      "blocks8_local_vs_local22": 1.187607658508039,
+      "blocks8_local_vs_local19": 0.890384133932533,
+      "blocks8_local_vs_materialized8": 1.301052562950943,
+      "blocks8_materialized_vs_materialized22": 0.8998517021658002
+    },
+    "576x1536x4": {
+      "blocks8_local_vs_local22": 1.1210562326799154,
+      "blocks8_local_vs_local19": 0.9355407693944975,
+      "blocks8_local_vs_materialized8": 1.3728026637588386,
+      "blocks8_materialized_vs_materialized22": 0.9879405735505613
+    },
+    "1536x576x1": {
+      "blocks8_local_vs_local22": 1.2399362315326223,
+      "blocks8_local_vs_local19": 0.932251746184264,
+      "blocks8_local_vs_materialized8": 1.364872444608767,
+      "blocks8_materialized_vs_materialized22": 0.9840885291872992
+    },
+    "1536x576x4": {
+      "blocks8_local_vs_local22": 1.1169914587156762,
+      "blocks8_local_vs_local19": 0.9373139965805478,
+      "blocks8_local_vs_materialized8": 1.2642474613480081,
+      "blocks8_materialized_vs_materialized22": 1.0654824418212834
+    }
+  },
+  "blocks8": {
+    "bytes": 31518720,
+    "sha256": "1581267b457141ca5d1b04f768a246ccf33eec29243cc2a54de4e6c57531a467",
+    "path": "/home/alex/smartresponse/computing-fused-f2b.Irze1F/blocks8.bin"
+  },
+  "source_sha256": "842be494f4d1a01779bf915815c79a457d3583f0c655e16d7b20cc36bced5b92",
+  "binary_sha256": "142ce1986596ea3d212020ddc5a527644b06e24ddd3c7c5124fc088028f756c7",
+  "log_sha256": "7b3c7def99597fcfbd9d7d6b5e738e56549c006f2f501e7e6f033348f07d01d8",
+  "raw_dir": "/home/alex/smartresponse/computing-fused-f2b.Irze1F",
+  "gate": "FAIL; no further Gold CPU optimization under this protocol",
+  "limitations": "Four cells, noisy shared CPU, ratio of medians not paired CI, no full model/GPU/energy/quality result"
+}

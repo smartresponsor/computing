@@ -1,0 +1,49 @@
+{
+  "nvrtc": [
+    13,
+    0
+  ],
+  "archs": [
+    75,
+    80,
+    86,
+    87,
+    88,
+    89,
+    90,
+    100,
+    103,
+    110,
+    120,
+    121
+  ],
+  "options": [
+    "--gpu-architecture=sm_75",
+    "--std=c++17",
+    "-no-cache"
+  ],
+  "pins": {
+    "libnvrtc.so.13.0.88": "a49e67e8e74590f1e98de55c39c6287efd3f59e3c3797464d7bbe0fe01349b11",
+    "libnvrtc-builtins.so.13.0.88": "91dcd944d01da9c0f08fff5d779db136a47f6d62bdb63bae900d2f481e92c3a2"
+  },
+  "inputs": {
+    "kernel.cu": "169fc2060f765939a849a184691493854aea7927e1ae00c63c99b00149409b62",
+    "layout.h": "0168c74daa19bab61d72b71bb6fa9019896cf7adf9cec6c3cd6a2afec5c26ba1",
+    "compile_offline.py": "e6b2c55f8a49156517d2c5fa49f50129b1eb0cf4d1caa05cec08398961333655"
+  },
+  "outputs": [
+    {
+      "bytes": 27560,
+      "sha256": "f43b63f3b06a92131c4e3f5392cc54b2783ad57ee498fd1467c072010e47b2d6",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 27560,
+      "sha256": "f43b63f3b06a92131c4e3f5392cc54b2783ad57ee498fd1467c072010e47b2d6",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "reproducible": true,
+  "driver_runtime_mapped": false
+}
+F3_NVRTC_SM75_OFFLINE_PASS_NO_DRIVER_MAPPING_NO_GPU

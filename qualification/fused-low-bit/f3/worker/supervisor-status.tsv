@@ -1,0 +1,8 @@
+default-test	0
+default-clippy	0
+feature-test	0
+feature-clippy	0
+fmt	0
+refusal	0
+native-refusal	0
+release-build	0

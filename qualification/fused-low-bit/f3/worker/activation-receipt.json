@@ -1,0 +1,46 @@
+{
+  "live_authorized": false,
+  "max_gpu_launches": 8,
+  "max_pairs": 4,
+  "old_changed": {
+    "admission.py": "93f089259fe36a45b2c8d894d4c80661a5f3a8eac30cc24bd218429572a0cc13",
+    "e28-matrix-v1.json": "94e9099e9a840062d718a7a705ba4361ca9633b45c2402271d8e75e7048abe8a",
+    "e29-pair-wire.py": "7fe77c688ea4313ea7b3e94654381fe1c0aa6f695b1ee1aa62f09f3f45f4390e",
+    "e29-private-worker-relay.py": "c7ec1819876cbd826e2f3ac3530c5462948adfbced0d7f62a293602fd2ca0849",
+    "e29-timing-contract.py": "a4d7b4b5bcabb4e27c0922d53deec980335521394a69cb195ce3cb867b1dd4b2",
+    "grant.json": "c40130297ce6f239c21e9517a9306c1a43c606820d990b02b009830abd78cbb0",
+    "stage2-coordinator.py": "b2ea8663e0e3f3676adf05d8a9841cbe83dfc8c8b8e79c1187a7e3a21430829b",
+    "stage2-supervisor": "db883decc5c67a1680ddf4210f48b8ada99c9ab5c170d76a06978f69ee06c0ef",
+    "stage2-worker": "4cfcc9ffd7124cd3422ad2e1bac478240775e2aea9da62cf6fcabe193637353c",
+    "stage2-worker-role.py": "b8694cd0c937c696998623f76c3527953b5d4a7caa4feebccc22c3d042982a0e",
+    "worker-contract.py": "99168d7dab9c1c5c9de4fc862ffc849d61ad3f5e6a25964e8acb9179f3803cff"
+  },
+  "owner_switch_sha256": "d9d1e2085dd4b2b77859a1712e44c3cf42555c56a38c3149840ef3793bc9bc4b",
+  "profile": "/home/alex/smartresponse/computing-f3-held-profile.FVT0Rk/activation-profile",
+  "profile_pins": {
+    "admission.py": "3c6869e41036d8676b833c5336f79a9d8cb01b93110fee64ccfe0006a42ff920",
+    "cases.json": "5e469d64e286e560d00f148a4fc1c791fbdb306a7672c4bd7494a28810a050ca",
+    "e28-matrix-v1.json": "4a2becc114c8ba9a4489cddf8cb5378e3c2875e61d7d147ae9c97c6bdf3edce9",
+    "e29-pair-wire.py": "81b1d027d9c92f42c38ffe105ee7d864893e48320dbbae163686739cf564c1df",
+    "e29-private-worker-relay.py": "9b7dac6d37e5481c074d0c8509030cf592fb8555459b7ec5447cda2c123cbb47",
+    "e29-timing-contract.py": "80d9b3f1bd445f75e51f00e6774677a6a6dc61631494ef01e398196ed3537643",
+    "roles.py": "5d39a0e6b9ca8ce833a25e8f02197e9270605992b6a93035a677e22e17a279f2",
+    "run-f3-case.py": "69801688895adaf0272f123a6d70c11855e42239db3c69f9c3878e40a8568e6e",
+    "sensor-contract.py": "15423926fe3af57eb2acd6dd8f11c5be44dfa706d07b714f9f5fb03adf151012",
+    "stage0-preflight.py": "d405ddd35c7342c804ff81d6a8c12b15aa17f1a5924f4ff9ee6e467a29b61e3c",
+    "stage2-coordinator.py": "39e95fa537da4b8311e6d0f20f3480725b1d267c7074da32be4cdb561e9f85fc",
+    "stage2-sensor-role.py": "9de1f9ddb3bcb56c1cbfbc8812a13fd9202bc6e66214357a2ffb482d9f4b06ce",
+    "stage2-supervisor": "6b475036d664eafa0a625b08c6f81f8f8072b1627d260e8b3cd68f5e9a69aa17",
+    "stage2-worker": "b2bdf6b15fae53b03b3bdf9c2b49d91a02875f65541812da44e1db022f58d25a",
+    "stage2-worker-role.py": "275052fce1878211dfe1cb8886c6dd9e12b3d04161ace51889958314fb2a4dbd",
+    "worker-contract.py": "eaae6546482d6a9b585ec993ac72271dec761f601c29fee39af252ba17d21123"
+  },
+  "stable": {
+    "roles.py": "5d39a0e6b9ca8ce833a25e8f02197e9270605992b6a93035a677e22e17a279f2",
+    "sensor-contract.py": "15423926fe3af57eb2acd6dd8f11c5be44dfa706d07b714f9f5fb03adf151012",
+    "stage0-preflight.py": "d405ddd35c7342c804ff81d6a8c12b15aa17f1a5924f4ff9ee6e467a29b61e3c",
+    "stage2-private-worker-relay.py": "86f31299d4d247d1e1cc54ae74582d3ae30da79cd59e3491959a16a73d92596f",
+    "stage2-sensor-role.py": "9de1f9ddb3bcb56c1cbfbc8812a13fd9202bc6e66214357a2ffb482d9f4b06ce"
+  },
+  "status": "F3_ACTIVATION_PACKAGE_PREPARED_NOT_AUTHORIZED"
+}

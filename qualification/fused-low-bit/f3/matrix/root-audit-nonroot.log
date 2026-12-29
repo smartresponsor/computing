@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/home/alex/smartresponse/computing-f3-matrix.2Jtmgr/audit-f3-48.py", line 149, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/home/alex/smartresponse/computing-f3-matrix.2Jtmgr/audit-f3-48.py", line 121, in main
+    need(os.getuid()==os.geteuid()==0 and sys.argv[1:]==['--audit-f3-48'],'OWNER_REQUIRED')
+  File "/home/alex/smartresponse/computing-f3-matrix.2Jtmgr/audit-f3-48.py", line 13, in need
+    if not ok:raise RuntimeError(why)
+              ^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: OWNER_REQUIRED

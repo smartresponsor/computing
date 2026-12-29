@@ -1,0 +1,11 @@
+default-test	0
+default-clippy	0
+f3-test	0
+f3-clippy	0
+fmt	0
+f3-build	0
+held	0
+native-test	0
+native-clippy	0
+native-build	0
+native-refusal	0

@@ -1,0 +1,7 @@
+qualification/fused-low-bit/f4/cpu-op.c:94:12: error: ‘matrix8’ defined but not used [-Werror=unused-function]
+   94 | static int matrix8(const uint8_t *old,const uint8_t *dense,const uint8_t *blocks,const uint8_t *sc,const uint8_t *ref,uint8_t *tmp,size_t M,size_t K,size_t B){
+      |            ^~~~~~~
+qualification/fused-low-bit/f4/cpu-op.c:72:13: error: ‘encode8’ defined but not used [-Werror=unused-function]
+   72 | static void encode8(const uint8_t *w,uint8_t *p){
+      |             ^~~~~~~
+cc1: all warnings being treated as errors

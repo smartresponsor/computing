@@ -1,0 +1,14 @@
+2026-12-28T21:58:33-06:00
+Linux 6.8.0-155-generic x86_64 GNU/Linux
+CPU(s):                                  12
+Model name:                              Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz
+Thread(s) per core:                      2
+Core(s) per socket:                      6
+Socket(s):                               1
+NUMA node(s):                            1
+NUMA node0 CPU(s):                       0-11
+1.63 1.86 1.78 3/2871 720693
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
+rustc 1.101.0 (4fe83d837 2026-12-22)
+pid 720698's current affinity list: 0
+0,6

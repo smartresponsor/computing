@@ -5,6 +5,8 @@ CPU-first low-bit and adaptive heterogeneous numerical computing R&D, with Rust 
 
 The CPU research baseline is preserved. Historical E28 unpacked and packed sm_75 PTX, inert Python source (DO NOT RUN), and sanitized receipts are archived at [qualification/e28-experimental](qualification/e28-experimental/RECEIPT.md); see [M3.G GPU qualification](docs/gpu-qualification.md). The separate [corrected candidate](qualification/e28-requalification-candidate/README.md) is offline-only pending owner qualification. The packed backend is not production-ready, and this repository contains no measured speedup claim. Distributed execution remains a medium-term direction.
 
+**Current R730 research scope (2027-01-01):** [continuation of consumer CPU-first single-inference research](qualification/e22-portable-benchmark/single-stream-amendment-20270101.md). Carry forward measured Gold CPU/GPU evidence; determine useful physical-core scaling and the evidence-based CPU/GPU decision boundary. Virtualization is only an optional measurement control. Live execution remains HOLD.
+
 Research goal: establish whether selected low-bit tensor representations and CPU kernels offer demonstrable value on commodity and older server CPUs, at equivalent quality, relative to the best existing libraries. Prefer adoption or upstream contribution where sufficient.
 
 - [Current implementation status and specification crosswalk](docs/implementation-status.md)

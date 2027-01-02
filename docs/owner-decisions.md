@@ -244,3 +244,9 @@ See `docs/e04-model-projections.md`.
 
 - Owner confirmed after E30 proceed to one real model (2026-12-27 20:03 CST), then reiterated continuation of the agreed plan; no additional synthetic campaigns merely for coverage.
 - E30 decision design only: CPU-first, explicit bounded selection, no production activation. Model choice, license, actual execution and any new live scope are separately reviewed. Physical server CPU qualification can progress independently. See [E30 decision](e30-device-selection-decision.md).
+
+
+## OD-2027-01-01-E22-SINGLE-STREAM - Scope clarification
+
+- Owner clarified the original consumer hypothesis: one agent/one inference sequence on an inexpensive single-processor system, then the same research on affordable older server CPUs with increasing core allocation. Carry forward measured Gold CPU/GPU comparisons within their original operator or model evidence boundaries. Determine useful CPU scaling and when GPU investment is justified at equivalent workload/quality; saturation alone does not establish GPU crossover. Virtualization is only an optional measurement control. Do not start a new research track or discard completed evidence.
+- [Prospective scope amendment](../qualification/e22-portable-benchmark/single-stream-amendment-20270101.md): documentation-only GO; separately authorize readiness, a frozen runnable matrix and timed execution. Historical multi-session proposals remain recorded but are deferred. No modification to archived results, original protocol or checksum files.
